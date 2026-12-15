@@ -107,17 +107,17 @@ class TestBug2ScreenAnalysisWiring(unittest.TestCase):
             )
             self.assertEqual(decision.layer, LAYER_1)
 
-    def test_02_screen_perception_ignores_santra_window(self):
-        """Verify that screen perception functions bypass SANTRA's own window."""
-        mock_santra = MagicMock()
-        mock_santra.Name = "SANTRA — Holographic HUD Core"
-        mock_santra.ProcessId = 99999
-        self.assertTrue(screen_perception.is_santra_control_or_window(mock_santra))
+    def test_02_screen_perception_ignores_jarvin_window(self):
+        """Verify that screen perception functions bypass JARVIN's own window."""
+        mock_jarvin = MagicMock()
+        mock_jarvin.Name = "JARVIN — Holographic HUD Core"
+        mock_jarvin.ProcessId = 99999
+        self.assertTrue(screen_perception.is_jarvin_control_or_window(mock_jarvin))
 
         mock_app = MagicMock()
         mock_app.Name = "Google Chrome"
         mock_app.ProcessId = 12345
-        self.assertFalse(screen_perception.is_santra_control_or_window(mock_app))
+        self.assertFalse(screen_perception.is_jarvin_control_or_window(mock_app))
 
 
 class TestBug3TargetWindowAndAffirmations(unittest.TestCase):
@@ -155,7 +155,7 @@ class TestBug3TargetWindowAndAffirmations(unittest.TestCase):
              patch("modules.system.gui_interactor.find_active_input_box", return_value=(True, {"center_x": 100, "center_y": 200}, "Notepad")):
 
             res = gui_interactor.type_into_input_box(
-                text="Hello from SANTRA pair programming",
+                text="Hello from JARVIN pair programming",
                 auto_locate=True,
                 submit=False,
                 runtime=mock_runtime

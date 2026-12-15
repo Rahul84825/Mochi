@@ -1,11 +1,11 @@
-"""State Assertion Engine and Root-Cause Failure Analyzer for the SANTRA Virtual Testing Room."""
+"""State Assertion Engine and Root-Cause Failure Analyzer for the JARVIN Virtual Testing Room."""
 
 import logging
 from typing import Dict, Any, Tuple, Optional
 from core.virtual_lab.models import CommandScenario, ScenarioResult, FailureCategory, TestStatus, ExecutionMode
 from core.virtual_lab.environment_simulator import EnvironmentSimulator
 
-logger = logging.getLogger("Santra.VirtualLab.Assert")
+logger = logging.getLogger("Jarvin.VirtualLab.Assert")
 
 
 class StateAssertionEngine:

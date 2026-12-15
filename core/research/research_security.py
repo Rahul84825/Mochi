@@ -1,4 +1,4 @@
-"""Security and Research Safety Engine for SANTRA Research Engine.
+"""Security and Research Safety Engine for JARVIN Research Engine.
 Defends against prompt injection in web pages, SSRF, local network scanning,
 DNS rebinding, unsafe file imports, arbitrary code execution, and unauthorized purchases.
 """

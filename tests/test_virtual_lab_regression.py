@@ -1,4 +1,4 @@
-"""Comprehensive Regression Test Suite for SANTRA Virtual Testing Room.
+"""Comprehensive Regression Test Suite for JARVIN Virtual Testing Room.
 
 Verifies:
 - Root-cause fixes for APP-002, NAV-001, NAV-002, NAV-003, NAV-004, FIL-001.

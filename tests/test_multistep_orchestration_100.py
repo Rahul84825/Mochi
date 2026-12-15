@@ -1,5 +1,5 @@
 # tests/test_multistep_orchestration_100.py
-"""Comprehensive suite of 100 Multi-Step Orchestration test cases for SANTRA.
+"""Comprehensive suite of 100 Multi-Step Orchestration test cases for JARVIN.
 
 Validates:
 - Compound command splitting via CommandNormalizer

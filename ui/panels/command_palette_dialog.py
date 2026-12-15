@@ -1,5 +1,5 @@
 """
-SANTRA — Categorized Command Palette & Capability Hub
+JARVIN — Categorized Command Palette & Capability Hub
 Authoritative, searchable capability launcher with structured command lifecycle,
 real-time status feedback, and zero-crash exception isolation.
 """
@@ -22,7 +22,7 @@ from PyQt6.QtGui import QFont, QColor
 
 from core.tool_registry import tool_registry, ToolDefinition
 
-logger = logging.getLogger("Santra.CommandPalette")
+logger = logging.getLogger("Jarvin.CommandPalette")
 
 
 class CommandLifecycleState(str, Enum):
@@ -210,7 +210,7 @@ class CommandCard(QFrame):
 
 
 class CommandPaletteDialog(QDialog):
-    """Categorized Modern Command Palette & Capability Hub for SANTRA."""
+    """Categorized Modern Command Palette & Capability Hub for JARVIN."""
 
     sig_command_dispatched = pyqtSignal(str)
 
@@ -277,7 +277,7 @@ class CommandPaletteDialog(QDialog):
         "standby_control": "enter standby",
         "run_terminal": "run terminal command git status",
         "check_port": "check port 5000",
-        "switch_project": "switch project to Santra",
+        "switch_project": "switch project to Jarvin",
         "draft_content": "draft an email about the meeting",
         "explain_concept": "explain binary search",
         "calculate_math": "calculate 25 times 4",
@@ -327,7 +327,7 @@ class CommandPaletteDialog(QDialog):
         super().__init__(parent)
         self.callbacks = callbacks or {}
         self.on_command_submit = on_command_submit
-        self.setWindowTitle("SANTRA — Command Palette & Capability Hub")
+        self.setWindowTitle("JARVIN — Command Palette & Capability Hub")
         self.resize(860, 640)
         self.setMinimumSize(740, 520)
         self.setModal(True)
@@ -394,7 +394,7 @@ class CommandPaletteDialog(QDialog):
         title_box = QVBoxLayout()
         title_box.setSpacing(2)
 
-        title_lbl = QLabel("SANTRA COMMAND PALETTE")
+        title_lbl = QLabel("JARVIN COMMAND PALETTE")
         title_lbl.setStyleSheet("color: #f8fafc; font-size: 16px; font-weight: 700; letter-spacing: 0.05em;")
         title_box.addWidget(title_lbl)
 
@@ -487,7 +487,7 @@ class CommandPaletteDialog(QDialog):
         hubs = [
             ("research", "✦ Universal Research Hub", "HUBS", "Open Universal Research & Live Knowledge Engine", "Ctrl+Shift+R", "LOW", True),
             ("code", "💻 Project Intelligence", "HUBS", "Open Project Architecture & Codebase Explorer", "Ctrl+Shift+C", "LOW", True),
-            ("lab", "🧪 Virtual Testing Lab", "HUBS", "Open Santra Virtual Testing Room & Scenario Lab", "Ctrl+Shift+L", "LOW", True),
+            ("lab", "🧪 Virtual Testing Lab", "HUBS", "Open Jarvin Virtual Testing Room & Scenario Lab", "Ctrl+Shift+L", "LOW", True),
             ("ai", "⚙️ AI Provider Settings", "HUBS", "Configure Nemotron, local Ollama, keys, and priority", "Ctrl+Shift+A", "LOW", True),
             ("screen", "🔍 Visual Screen Intelligence", "HUBS", "Analyze visible desktop screen and OCR content", "Ctrl+Shift+S", "LOW", True),
             ("accent", "🗣️ Accent & Pronunciation", "HUBS", "Configure Indian Accent & Wake-Word Intelligence", "Ctrl+Shift+P", "LOW", True),
@@ -495,7 +495,7 @@ class CommandPaletteDialog(QDialog):
             ("test_speakers", "🔊 Test Output Audio", "AUDIO", "Run diagnostic test tone on current speaker/headphones", "", "LOW", False),
             ("hianime", "🌐 HiAnime in Brave", "BROWSER", "Navigate to HiAnime streaming via Brave Browser", "", "LOW", False),
             ("chatgpt", "💬 Chrome ChatGPT", "BROWSER", "Open ChatGPT browser session in Google Chrome", "", "LOW", False),
-            ("wake", "⚡ Trigger Wake Word", "AUDIO", "Trigger SANTRA voice listener immediately", "Space", "LOW", False),
+            ("wake", "⚡ Trigger Wake Word", "AUDIO", "Trigger JARVIN voice listener immediately", "Space", "LOW", False),
         ]
 
         for key, title, cat, desc, sc, risk, is_hub in hubs:

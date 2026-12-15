@@ -1,5 +1,5 @@
 """
-Comprehensive Performance, Resource Management, and GPU Routing Regression Test Suite for SANTRA.
+Comprehensive Performance, Resource Management, and GPU Routing Regression Test Suite for JARVIN.
 Tests:
 1. SystemResourceManager thread-safety, sampling, and non-blocking snapshot API.
 2. Hardware capability detection, honest GPU reporting, and graceful CPU fallback.
@@ -56,7 +56,7 @@ class TestPerformanceAndResourceRegression(unittest.TestCase):
         self.assertIn(snap.acceleration_status, ["VERIFIED_CUDA", "VERIFIED_CPU_FALLBACK", "UNAVAILABLE"])
 
     def test_distinguishes_process_from_system_metrics(self):
-        """Verifies that Santra process metrics are strictly distinguished from host system metrics."""
+        """Verifies that Jarvin process metrics are strictly distinguished from host system metrics."""
         snap = self.mgr.get_snapshot()
         # Process RAM (RSS) is typically smaller than total system RAM used
         self.assertLessEqual(snap.process_rss_mb, snap.system_ram_total_mb)
@@ -199,8 +199,8 @@ class TestPerformanceAndResourceRegression(unittest.TestCase):
     # ==========================================
     def test_single_instance_guard_mutual_exclusion(self):
         """Verifies secondary instance is rejected when primary holds the lock."""
-        guard1 = SingleInstanceGuard(mutex_name="Global\\TEST_SANTRA_MUTEX_1", ipc_port=49198)
-        guard2 = SingleInstanceGuard(mutex_name="Global\\TEST_SANTRA_MUTEX_1", ipc_port=49198)
+        guard1 = SingleInstanceGuard(mutex_name="Global\\TEST_JARVIN_MUTEX_1", ipc_port=49198)
+        guard2 = SingleInstanceGuard(mutex_name="Global\\TEST_JARVIN_MUTEX_1", ipc_port=49198)
         
         primary_acquired = guard1.acquire()
         self.assertTrue(primary_acquired, "Primary instance should acquire lock.")

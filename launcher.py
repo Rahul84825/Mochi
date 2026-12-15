@@ -1,6 +1,6 @@
-"""SANTRA - Production Windows Startup Launcher.
+"""JARVIN - Production Windows Startup Launcher.
 
-Reliably launches Santra at Windows user login / startup:
+Reliably launches Jarvin at Windows user login / startup:
 - Resolves project root directory dynamically.
 - Selects the correct Python / Pythonw interpreter (preferring virtualenv if present).
 - Enforces correct working directory and Python module search paths.
@@ -36,7 +36,7 @@ def setup_startup_logging() -> logging.Logger:
     except Exception:
         pass
 
-    logger = logging.getLogger("Santra.StartupLauncher")
+    logger = logging.getLogger("Jarvin.StartupLauncher")
     logger.setLevel(logging.INFO)
     logger.handlers.clear()
 
@@ -134,12 +134,12 @@ def load_environment_safely(env_path: Path) -> Dict[str, str]:
 
 
 def is_already_running() -> bool:
-    """Checks whether another Santra instance is currently running using single-instance guard."""
+    """Checks whether another Jarvin instance is currently running using single-instance guard."""
     try:
         from core.single_instance import SingleInstanceGuard
         guard = SingleInstanceGuard()
         if not guard.acquire():
-            logger.info("[BOOT] Active Santra instance already detected on localhost IPC. Signaling restore.")
+            logger.info("[BOOT] Active Jarvin instance already detected on localhost IPC. Signaling restore.")
             guard.notify_existing("RESTORE_HUD")
             return True
         guard.release()
@@ -149,11 +149,11 @@ def is_already_running() -> bool:
         return False
 
 
-def launch_santra(args_list=None) -> int:
-    """Launches Santra with environment setup, single-instance verification, and bounded retry on boot errors."""
+def launch_jarvin(args_list=None) -> int:
+    """Launches Jarvin with environment setup, single-instance verification, and bounded retry on boot errors."""
     start_time = time.time()
     logger.info("============================================================")
-    logger.info("SANTRA APPLICATION LAUNCHER STARTING")
+    logger.info("JARVIN APPLICATION LAUNCHER STARTING")
     logger.info(f"Project Directory : {PROJECT_ROOT}")
     logger.info(f"Working Directory : {os.getcwd()}")
 
@@ -201,17 +201,17 @@ def launch_santra(args_list=None) -> int:
             main.main()
 
             duration = time.time() - start_time
-            logger.info(f"[EXIT] Santra completed cleanly after {duration:.2f}s.")
+            logger.info(f"[EXIT] Jarvin completed cleanly after {duration:.2f}s.")
             return 0
 
         except SystemExit as se:
             duration = time.time() - start_time
             code = se.code if isinstance(se.code, int) else 0
             if code == 0:
-                logger.info(f"[EXIT] Santra shut down cleanly (exit code 0) after {duration:.2f}s.")
+                logger.info(f"[EXIT] Jarvin shut down cleanly (exit code 0) after {duration:.2f}s.")
                 return 0
             else:
-                logger.warning(f"[EXIT] Santra exited with status code {code} after {duration:.2f}s.")
+                logger.warning(f"[EXIT] Jarvin exited with status code {code} after {duration:.2f}s.")
                 if attempt < max_retries:
                     logger.info(f"[RETRY] Waiting {retry_delay}s before retry attempt {attempt + 2}...")
                     time.sleep(retry_delay)
@@ -225,17 +225,17 @@ def launch_santra(args_list=None) -> int:
                 logger.info(f"[RETRY] Retrying launch in {retry_delay}s...")
                 time.sleep(retry_delay)
             else:
-                logger.critical(f"[ABORT] Santra startup failed after {max_retries + 1} bounded attempts.")
+                logger.critical(f"[ABORT] Jarvin startup failed after {max_retries + 1} bounded attempts.")
                 return 1
 
     return 0
 
 
 def main_cli():
-    parser = argparse.ArgumentParser(description="Santra Startup Launcher")
-    parser.add_argument("--minimized", action="store_true", help="Launch Santra minimized to system tray")
-    parser.add_argument("--hidden", action="store_true", help="Launch Santra hidden in system tray")
-    parser.add_argument("--ui", action="store_true", help="Launch Santra with HUD dashboard open")
+    parser = argparse.ArgumentParser(description="Jarvin Startup Launcher")
+    parser.add_argument("--minimized", action="store_true", help="Launch Jarvin minimized to system tray")
+    parser.add_argument("--hidden", action="store_true", help="Launch Jarvin hidden in system tray")
+    parser.add_argument("--ui", action="store_true", help="Launch Jarvin with HUD dashboard open")
     parser.add_argument("--headless", action="store_true", help="Launch in headless voice core mode")
     parser.add_argument("--verify", action="store_true", help="Perform pre-flight verification only without starting UI")
 
@@ -250,7 +250,7 @@ def main_cli():
         print(f"Already Running  : {is_already_running()}")
         sys.exit(0)
 
-    exit_code = launch_santra()
+    exit_code = launch_jarvin()
     sys.exit(exit_code)
 
 

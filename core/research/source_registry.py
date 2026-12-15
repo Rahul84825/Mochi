@@ -1,4 +1,4 @@
-"""Source Registry & Quality Assessment for SANTRA Research Engine.
+"""Source Registry & Quality Assessment for JARVIN Research Engine.
 Categorizes domains into authoritative source types, computes baseline
 credibility weights, tags Indian regional relevance, and filters low-quality sources.
 """

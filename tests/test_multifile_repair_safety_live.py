@@ -19,7 +19,7 @@ from core.project_intelligence.context_engine import ProjectContextEngine
 
 class TestMultiFileRepairSafetyLive(unittest.TestCase):
     def setUp(self):
-        self.test_dir = tempfile.mkdtemp(prefix="santra_repair_test_")
+        self.test_dir = tempfile.mkdtemp(prefix="jarvin_repair_test_")
         self.project_path = Path(self.test_dir)
         self.db_path = self.project_path / "project.db"
 
@@ -172,7 +172,7 @@ class TestMultiFileRepairSafetyLive(unittest.TestCase):
         self.assertTrue(patch_res["success"])
         patch_id = patch_res["patch_id"]
 
-        # 2. Simulate external user modification while SANTRA was running
+        # 2. Simulate external user modification while JARVIN was running
         external_user_code = "def calculate_total(a: int, b: int) -> int:\n    # User manually edited this line!\n    return a + b\n"
         self.math_file.write_text(external_user_code, encoding="utf-8")
 

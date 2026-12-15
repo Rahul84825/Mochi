@@ -1,5 +1,5 @@
 """
-SANTRA Autonomous Learning & Evolution Engine (ALEE)
+JARVIN Autonomous Learning & Evolution Engine (ALEE)
 Stage 6 Integration Verification Suite: Execution Bug Fixes, Active Rules & Evolution Center GUI
 """
 

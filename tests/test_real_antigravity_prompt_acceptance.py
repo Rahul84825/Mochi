@@ -1,4 +1,4 @@
-"""SANTRA Iteration 11 - Real Antigravity Prompt Acceptance Suite.
+"""JARVIN Iteration 11 - Real Antigravity Prompt Acceptance Suite.
 Tests live Antigravity IDE state, decoupling keystroke dispatch from prompt acceptance,
 background window handling, modal dialog interference, long prompts, and duplicate approval guards.
 """

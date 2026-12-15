@@ -1,4 +1,4 @@
-"""Comprehensive Unit and Integration Test Suite for Santra Spotify Integration.
+"""Comprehensive Unit and Integration Test Suite for Jarvin Spotify Integration.
 
 Tests:
 1. OAuth 2.0 PKCE flow (verifier, challenge, state verification, token refresh, disconnect).
@@ -198,7 +198,7 @@ class TestSpotifyService(unittest.TestCase):
         self.mock_client.post.return_value = {
             "id": "p_night_drive_1",
             "name": "Night Drive",
-            "description": "Created by Santra",
+            "description": "Created by Jarvin",
             "public": False
         }
 

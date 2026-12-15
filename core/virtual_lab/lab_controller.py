@@ -1,4 +1,4 @@
-"""Virtual Lab Controller — Central facade and orchestrator for the SANTRA Virtual Testing Room."""
+"""Virtual Lab Controller — Central facade and orchestrator for the JARVIN Virtual Testing Room."""
 
 import time
 import uuid
@@ -15,7 +15,7 @@ from core.virtual_lab.stress_manager import StressTestManager
 from core.virtual_lab.result_store import TestResultStore
 from core.virtual_lab.report_generator import ReportGenerator
 
-logger = logging.getLogger("Santra.VirtualLab.Controller")
+logger = logging.getLogger("Jarvin.VirtualLab.Controller")
 
 
 class VirtualLabController:

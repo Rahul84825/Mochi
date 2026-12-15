@@ -1,4 +1,4 @@
-"""SANTRA Virtual Testing Room — Complete AI Assistant Simulation, Command Testing,
+"""JARVIN Virtual Testing Room — Complete AI Assistant Simulation, Command Testing,
 Stress Testing & Capability Evaluation Lab.
 """
 

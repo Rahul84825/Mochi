@@ -9,7 +9,7 @@ from pathlib import Path
 
 from core.virtual_lab.models import ScenarioResult, ExecutionMode, TestStatus
 
-logger = logging.getLogger("Santra.VirtualLab.ResultStore")
+logger = logging.getLogger("Jarvin.VirtualLab.ResultStore")
 
 DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent.parent / "logs" / "virtual_lab_history.db"
 

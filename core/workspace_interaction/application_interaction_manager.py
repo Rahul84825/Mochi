@@ -1,4 +1,4 @@
-"""SANTRA Unified Interaction Layer - Application Interaction Manager.
+"""JARVIN Unified Interaction Layer - Application Interaction Manager.
 Inspects active windows and controls, locates editable fields in desktop applications (such as Antigravity IDE)
 and web browsers, inserts dictated text with full clipboard preservation, and verifies insertion.
 """
@@ -18,7 +18,7 @@ from core.workspace_interaction.interaction_models import (
     SubmissionVerificationStatus
 )
 
-logger = logging.getLogger("Santra.ApplicationInteractionManager")
+logger = logging.getLogger("Jarvin.ApplicationInteractionManager")
 
 
 class ApplicationInteractionManager:

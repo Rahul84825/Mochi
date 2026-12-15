@@ -1,4 +1,4 @@
-"""Document & Local File Knowledge Extractor for SANTRA Research Engine.
+"""Document & Local File Knowledge Extractor for JARVIN Research Engine.
 Safely extracts text, tables, and metadata from user-provided files (.txt, .md, .csv, .json, .pdf, .docx, .xlsx, images).
 Features:
 - Windows-native zero-dependency offline OCR (Windows.Media.Ocr) with pytesseract fallback.

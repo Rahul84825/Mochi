@@ -1,4 +1,4 @@
-"""Comprehensive Test Suite for Santra Windows Auto-Start and Background Service Recovery:
+"""Comprehensive Test Suite for Jarvin Windows Auto-Start and Background Service Recovery:
 - Launcher path resolution
 - Interpreter selection (venv vs system)
 - Working directory enforcement
@@ -60,21 +60,21 @@ class TestLauncherResolutionAndEnvironment(unittest.TestCase):
 
     def test_load_environment_safely_missing_file(self):
         """Missing .env file must be handled safely without error."""
-        non_existent = Path(tempfile.gettempdir()) / "non_existent_santra_env_file.env"
+        non_existent = Path(tempfile.gettempdir()) / "non_existent_jarvin_env_file.env"
         env = launcher.load_environment_safely(non_existent)
         self.assertEqual(env, {})
 
     def test_load_environment_safely_masks_secrets(self):
         """Sensitive API keys and tokens must never be exposed in startup logs."""
         with tempfile.NamedTemporaryFile("w+", delete=False, suffix=".env") as f:
-            f.write("SANTRA_NVIDIA_API_KEY=nvapi-secret123456789\n")
+            f.write("JARVIN_NVIDIA_API_KEY=nvapi-secret123456789\n")
             f.write("NORMAL_SETTING=production_mode\n")
             tmp_env = Path(f.name)
 
         try:
             with patch.object(launcher.logger, "info") as mock_info:
                 loaded = launcher.load_environment_safely(tmp_env)
-                self.assertIn("SANTRA_NVIDIA_API_KEY", loaded)
+                self.assertIn("JARVIN_NVIDIA_API_KEY", loaded)
                 self.assertIn("NORMAL_SETTING", loaded)
 
                 # Check log messages: raw secret string must not appear
@@ -91,7 +91,7 @@ class TestSingleInstanceEnforcement(unittest.TestCase):
 
     def test_single_instance_acquisition_and_release(self):
         """Primary instance acquires lock, secondary instance is rejected, release works."""
-        test_mutex = "Global\\Santra_Recovery_Test_Mutex"
+        test_mutex = "Global\\Jarvin_Recovery_Test_Mutex"
         test_port = 49195
 
         guard1 = SingleInstanceGuard(mutex_name=test_mutex, ipc_port=test_port)
@@ -115,7 +115,7 @@ class TestSingleInstanceEnforcement(unittest.TestCase):
     def test_launcher_detects_already_running(self):
         """Launcher must detect existing instance and exit cleanly without duplicates."""
         with patch("launcher.is_already_running", return_value=True):
-            code = launcher.launch_santra()
+            code = launcher.launch_jarvin()
             self.assertEqual(code, 0)
 
 

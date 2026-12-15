@@ -1,4 +1,4 @@
-"""Filesystem CRUD Module for SANTRA.
+"""Filesystem CRUD Module for JARVIN.
 
 Provides deterministic file and folder management with:
 - Intelligent path resolution (OneDrive, Desktop, Documents, Downloads, Workspaces)
@@ -17,7 +17,7 @@ import logging
 from pathlib import Path
 from typing import Dict, Any, Optional, List, Union
 
-logger = logging.getLogger("Santra.FilesystemCrud")
+logger = logging.getLogger("Jarvin.FilesystemCrud")
 
 try:
     import send2trash

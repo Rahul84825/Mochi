@@ -39,7 +39,7 @@ def measure_memory_cpu():
 
 def run_benchmark():
     print("=================================================================")
-    print("SANTRA SPEECH PIPELINE INTEGRATED BENCHMARK (MEASURED HARDWARE)")
+    print("JARVIN SPEECH PIPELINE INTEGRATED BENCHMARK (MEASURED HARDWARE)")
     print("=================================================================")
 
     start_mem, start_cpu = measure_memory_cpu()
@@ -87,7 +87,7 @@ def run_benchmark():
     print(f"  - False speech frame detections: {false_speech_frames} / {total_frames} (0.00%)")
 
     # Transcribe 30s silence with base model directly
-    segs, info = m_base.transcribe(silence_wav, vad_filter=True, initial_prompt="Santra, Hey Santra.")
+    segs, info = m_base.transcribe(silence_wav, vad_filter=True, initial_prompt="Jarvin, Hey Jarvin.")
     silence_transcripts = list(segs)
     print(f"  - Whisper segments produced on 30s pure silence: {len(silence_transcripts)}")
     if os.path.exists(silence_wav):
@@ -131,13 +131,13 @@ def run_benchmark():
 
         # Benchmark Base
         t0 = time.perf_counter()
-        segs_base, _ = m_base.transcribe(wav_file, beam_size=1, initial_prompt="Santra, Hey Santra. Common apps: Google, Chrome.")
+        segs_base, _ = m_base.transcribe(wav_file, beam_size=1, initial_prompt="Jarvin, Hey Jarvin. Common apps: Google, Chrome.")
         base_text = " ".join(s.text.strip() for s in segs_base)
         t_base_infer = (time.perf_counter() - t0) * 1000
 
         # Benchmark Small
         t0 = time.perf_counter()
-        segs_small, _ = m_small.transcribe(wav_file, beam_size=1, initial_prompt="Santra, Hey Santra. Common apps: Google, Chrome.")
+        segs_small, _ = m_small.transcribe(wav_file, beam_size=1, initial_prompt="Jarvin, Hey Jarvin. Common apps: Google, Chrome.")
         small_text = " ".join(s.text.strip() for s in segs_small)
         t_small_infer = (time.perf_counter() - t0) * 1000
 

@@ -1,4 +1,4 @@
-"""Unit and Integration Tests for Santra:
+"""Unit and Integration Tests for Jarvin:
 - Background Startup & Hidden HUD
 - Panel Visibility Controls (Show, Hide, Minimize, Restore)
 - Global Keyboard Shortcut (Ctrl+Shift+Space)
@@ -27,13 +27,13 @@ class TestPanelVisibilityIntentParsing(unittest.TestCase):
 
     def test_show_and_open_panel_intents(self):
         show_commands = [
-            "Open Santra panel.",
-            "Show Santra.",
-            "Show Santra dashboard.",
-            "Restore Santra.",
-            "open santra panel",
-            "show santra dashboard",
-            "restore santra dashboard",
+            "Open Jarvin panel.",
+            "Show Jarvin.",
+            "Show Jarvin dashboard.",
+            "Restore Jarvin.",
+            "open jarvin panel",
+            "show jarvin dashboard",
+            "restore jarvin dashboard",
             "show panel",
             "open panel",
             "restore panel"
@@ -45,12 +45,12 @@ class TestPanelVisibilityIntentParsing(unittest.TestCase):
 
     def test_hide_and_minimize_panel_intents(self):
         hide_commands = [
-            "Hide Santra panel.",
-            "Hide Santra.",
-            "Minimize Santra.",
-            "hide santra panel",
-            "hide santra dashboard",
-            "minimize santra dashboard",
+            "Hide Jarvin panel.",
+            "Hide Jarvin.",
+            "Minimize Jarvin.",
+            "hide jarvin panel",
+            "hide jarvin dashboard",
+            "minimize jarvin dashboard",
             "hide panel",
             "minimize panel"
         ]
@@ -61,11 +61,11 @@ class TestPanelVisibilityIntentParsing(unittest.TestCase):
 
     def test_explicit_exit_assistant_intents(self):
         exit_commands = [
-            "Exit Santra.",
-            "Shut down Santra.",
-            "Quit Santra.",
-            "exit santra",
-            "shut down santra"
+            "Exit Jarvin.",
+            "Shut down Jarvin.",
+            "Quit Jarvin.",
+            "exit jarvin",
+            "shut down jarvin"
         ]
         for cmd in exit_commands:
             node = self.intent_engine.parse(cmd)
@@ -95,7 +95,7 @@ class TestPanelVisibilityExecution(unittest.TestCase):
         res = self.executor.execute(node)
 
         self.assertTrue(res["success"])
-        self.assertIn("Opening Santra dashboard", res["message"])
+        self.assertIn("Opening Jarvin dashboard", res["message"])
         self.callback_mock.assert_called_once_with("show_panel")
 
     def test_execute_hide_panel(self):
@@ -103,7 +103,7 @@ class TestPanelVisibilityExecution(unittest.TestCase):
         res = self.executor.execute(node)
 
         self.assertTrue(res["success"])
-        self.assertIn("Santra panel hidden", res["message"])
+        self.assertIn("Jarvin panel hidden", res["message"])
         self.callback_mock.assert_called_once_with("hide_panel")
 
     def test_execute_exit_assistant(self):
@@ -111,7 +111,7 @@ class TestPanelVisibilityExecution(unittest.TestCase):
         res = self.executor.execute(node)
 
         self.assertTrue(res["success"])
-        self.assertIn("Shutting down Santra", res["message"])
+        self.assertIn("Shutting down Jarvin", res["message"])
         self.callback_mock.assert_called_once_with("exit_assistant")
 
 
@@ -197,7 +197,7 @@ class TestSingleInstanceAndDuplicationGuard(unittest.TestCase):
     """Phase 2 & 7: Verify single instance enforcement and deduplication."""
 
     def test_single_instance_guard_lifecycle(self):
-        guard = SingleInstanceGuard(mutex_name="Global\\Santra_Test_Mutex", ipc_port=49199)
+        guard = SingleInstanceGuard(mutex_name="Global\\Jarvin_Test_Mutex", ipc_port=49199)
         # First acquire succeeds
         acquired = guard.acquire()
         self.assertTrue(acquired)

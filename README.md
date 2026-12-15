@@ -1,20 +1,20 @@
-# SANTRA — Autonomous AI Desktop Assistant & Reasoning Brain
+# JARVIN — Autonomous AI Desktop Assistant & Reasoning Brain
 
-**SANTRA** is a native, local-first voice assistant and autonomous desktop copilot engineered in Python 3.14 and PyQt6 for Windows 11 (with Ubuntu compatibility).
+**JARVIN** is a native, local-first voice assistant and autonomous desktop copilot engineered in Python 3.14 and PyQt6 for Windows 11 (with Ubuntu compatibility).
 
 > [!IMPORTANT]
 > **Project Identity:**
-> **SANTRA** is the official system identity. All prompts, conversational responses, wake-word models, and desktop UI elements are unified under this name.
+> **JARVIN** is the official system identity. All prompts, conversational responses, wake-word models, and desktop UI elements are unified under this name.
 
 ---
 
 ## 1. ARCHITECTURE AT A GLANCE
 
-SANTRA combines three distinct intelligence layers to maximize speed, reliability, and cognitive power:
+JARVIN combines three distinct intelligence layers to maximize speed, reliability, and cognitive power:
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
-│                        SANTRA THREE-LAYER CORE                         │
+│                        JARVIN THREE-LAYER CORE                         │
 ├────────────────────┬──────────────────────────────────┬────────────────┤
 │ Layer              │ Engine & Technology              │ Latency Profile│
 ├────────────────────┼──────────────────────────────────┼────────────────┤
@@ -55,8 +55,8 @@ SANTRA combines three distinct intelligence layers to maximize speed, reliabilit
 ### Installation
 ```bash
 # Clone the repository
-git clone https://github.com/Rahul84825/Santra-.git
-cd Santra-
+git clone --branch codex/desktop-command-targets https://github.com/Rahul84825/Jarvin.git
+cd Jarvin
 
 # Create the project environment (Windows PowerShell)
 python -m venv .venv
@@ -71,11 +71,11 @@ NVIDIA_API_KEY=nvapi-your-key-here
 NVIDIA_MODEL=nvidia/nemotron-3.5-bolt-e4b
 
 # Speech & Voice Settings
-WAKEWORD_ENGINE=faster_whisper
-TTS_PROVIDER=edge  # edge or sapi
+JARVIS_WAKEWORD_ENGINE=jarvin
+TTS_PROVIDER=edge
 ```
 
-### Launching SANTRA
+### Launching JARVIN
 ```bash
 # Launch GUI Desktop Dashboard
 python main.py
@@ -85,11 +85,33 @@ python main.py --headless
 ```
 
 ### Voice Controls & AI Mode
+
+Say “Hey Jarvin, what can you do?” to hear the local feature catalogue. “Jarvis” remains a wake alias. Existing JARVIS_ environment variable names remain valid.
+
+### Optional Ubuntu reasoning host
+
+Keep the HUD, wake word, microphone, transcription and application control on Windows. A second computer can serve the existing Ollama provider. Start by testing a single short query and compare the time to an answer with the Windows setup.
+
+1. On Ubuntu, install [Ollama for Linux](https://docs.ollama.com/linux). Run `ollama run llama3.2` and confirm a local prompt works. This is the default Ollama model in Jarvin. Record the CPU, RAM and GPU with `lscpu`, `free -h` and, if installed, `nvidia-smi`.
+2. With SSH access to Ubuntu, run `ssh -N -L 127.0.0.1:11435:127.0.0.1:11434 user@ubuntu-host` in Windows PowerShell, substituting your login and hostname. Keep this terminal open. The model service can stay on Ubuntu loopback.
+3. In another PowerShell window in the Jarvin checkout, run the following for a single session.
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:11435/api/tags
+$env:OLLAMA_HOST = "http://127.0.0.1:11435"
+$env:JARVIS_AI_PROVIDER = "ollama"
+python main.py
+```
+
+Check that the response lists the model before launching Jarvin. Disable cloud providers in AI settings if you want to prevent cloud fallback. The model receives the prompts and context sent to the provider. Close the session to return to your usual environment.
+
+### Additional voice commands
+
 - **Activate AI Mode:** Say `"switch to AI mode"`, `"enable AI mode"`, or `"ask Nemotron"` (header displays `✦ AI MODE`). Technical queries route to Nemotron; local commands still execute locally.
 - **Deactivate AI Mode:** Say `"exit AI mode"`, `"disable AI mode"`, or `"return to normal mode"` (header displays `● NORMAL MODE`).
 - **Natural Affirmative Commands:** Speak naturally: `"Yes, open Chrome"`, `"Sure, open Notepad"`, `"Please check my battery"`.
 - **Negations & Cancellations:** Say `"No, cancel that"` or `"Actually don't open Chrome"` to safely abort commands.
-- **Educational Follow-ups:** Ask `"explain binary search"`, execute any intervening command like `"open Notepad"`, then say `"give another example"` or `"in C++"` — SANTRA preserves the educational topic seamlessly.
+- **Educational Follow-ups:** Ask `"explain binary search"`, execute any intervening command like `"open Notepad"`, then say `"give another example"` or `"in C++"` — JARVIN preserves the educational topic seamlessly.
 
 ---
 
@@ -112,32 +134,10 @@ python main.py --headless
 
 ## 5. DOCUMENTATION DIRECTORY
 
-- **[SANTRA_STAGE3_ACCEPTANCE_REPORT.md](SANTRA_STAGE3_ACCEPTANCE_REPORT.md):** Final Stage 3 Acceptance and Production Readiness Report.
-- **[SANTRA_STAGE3_RUNTIME_VALIDATION.md](SANTRA_STAGE3_RUNTIME_VALIDATION.md):** Stage 3 NVIDIA Nemotron Runtime Reliability and Failure Injection Audit (15/15 scenarios).
-- **[SANTRA_STAGE3_PRODUCT_RESEARCH.md](SANTRA_STAGE3_PRODUCT_RESEARCH.md):** Real-world product intelligence, price lineage, and trade-off verification report.
-- **[SANTRA_STAGE3_CITATION_QUALITY.md](SANTRA_STAGE3_CITATION_QUALITY.md):** Citation quality, contradiction detection, and bracket reference validation.
-- **[SANTRA_STAGE3_DOCUMENT_UNDERSTANDING.md](SANTRA_STAGE3_DOCUMENT_UNDERSTANDING.md):** Windows 11 zero-dependency local offline OCR and document deduplication report.
-- **[SANTRA_STAGE3_CONVERSATION_TESTS.md](SANTRA_STAGE3_CONVERSATION_TESTS.md):** Multi-turn conversational continuity across intervening local OS commands.
-- **[SANTRA_STAGE4_FINAL_ACCEPTANCE_REPORT.md](SANTRA_STAGE4_FINAL_ACCEPTANCE_REPORT.md):** Stage 4 Production Verification, Real-World Reliability & Acceptance (61/61 tests PASS, 100-cycle soak test).
-- **[SANTRA_STAGE4_SOAK_TEST_REPORT.md](SANTRA_STAGE4_SOAK_TEST_REPORT.md):** Stage 4 Soak & Concurrency Report (Zero thread/memory leaks, sub-50ms latency).
-- **[SANTRA_STAGE4_SECURITY_AUDIT.md](SANTRA_STAGE4_SECURITY_AUDIT.md):** Stage 4 SSRF numeric IP exploit defense and prompt injection sanitization.
-- **[SANTRA_STAGE4_NVIDIA_RUNTIME_AUDIT.md](SANTRA_STAGE4_NVIDIA_RUNTIME_AUDIT.md):** Stage 4 Nemotron runtime timeout clamping and barge-in socket teardown.
-- **[SANTRA_RESEARCH_ARCHITECTURE.md](SANTRA_RESEARCH_ARCHITECTURE.md):** Architecture of the Universal Research, Live Knowledge & Intelligence Engine.
-- **[SANTRA_RESEARCH_BASELINE_AUDIT.md](SANTRA_RESEARCH_BASELINE_AUDIT.md):** Initial capability audit and reuse assessment of search/browser tools.
-- **[SANTRA_SOURCE_REGISTRY.md](SANTRA_SOURCE_REGISTRY.md):** Directory of 100+ domains with authority weights and Indian regional relevance.
-- **[SANTRA_EVIDENCE_VERIFICATION.md](SANTRA_EVIDENCE_VERIFICATION.md):** Evidence extraction, contradiction detection, and citation standards.
-- **[SANTRA_RESEARCH_MEMORY.md](SANTRA_RESEARCH_MEMORY.md):** SQLite database schema and domain-specific freshness TTL policies.
-- **[SANTRA_RESEARCH_SECURITY.md](SANTRA_RESEARCH_SECURITY.md):** SSRF protection, prompt injection defenses, and shopping permissions.
-- **[SANTRA_RESEARCH_TEST_REPORT.md](SANTRA_RESEARCH_TEST_REPORT.md):** Comprehensive test results (75/75 passing automated regression tests).
-- **[SANTRA_RESEARCH_IMPLEMENTATION_REPORT.md](SANTRA_RESEARCH_IMPLEMENTATION_REPORT.md):** Final engineering implementation and deployment report.
-- **[SANTRA_CRITICAL_INCIDENT_ROOT_CAUSE.md](SANTRA_CRITICAL_INCIDENT_ROOT_CAUSE.md):** Forensic audit of WAITING_FOR_NVIDIA freeze, configuration overwrite, and cancellation bugs.
-- **[SANTRA_PROVIDER_CONFIGURATION_AUDIT.md](SANTRA_PROVIDER_CONFIGURATION_AUDIT.md):** Authoritative audit of AI provider hierarchy, runtime diagnostics, and security.
-- **[SANTRA_RUNTIME_CANCELLATION_AUDIT.md](SANTRA_RUNTIME_CANCELLATION_AUDIT.md):** Audit of cooperative task cancellation, TTS flag decoupling, and UI state cleanup.
-- **[SANTRA_INCIDENT_REPAIR_REPORT.md](SANTRA_INCIDENT_REPAIR_REPORT.md):** Engineering repair report, benchmarks, and verification evidence.
-- **[SANTRA_REGRESSION_TEST_REPORT.md](SANTRA_REGRESSION_TEST_REPORT.md):** Automated regression test results (54/54 passing tests).
-- **[SANTRA_STAGE_2_IMPLEMENTATION_REPORT.md](SANTRA_STAGE_2_IMPLEMENTATION_REPORT.md):** Stage 2 report: Unified Intelligence Routing, Command Execution & Conversational Reliability.
-- **[SANTRA_ARCHITECTURE.md](SANTRA_ARCHITECTURE.md):** Complete architectural specification, state machine, and perception models.
-- **[SANTRA_STAGE_1_AUDIT_REPORT.md](SANTRA_STAGE_1_AUDIT_REPORT.md):** Comprehensive Stage 1 audit report covering routing, memory, and telemetry.
+- [Windows feature verification](docs/windows-feature-verification.md) lists each registered command and the evidence collected.
+- [Architecture](docs/architecture.md) describes the desktop app.
+- [Voice baseline](JARVIN_VOICE_BASELINE_AUDIT.md) documents earlier voice checks.
+
 - **[BACKLOG.md](BACKLOG.md):** Active engineering backlog and future implementation roadmap.
 - **[CHANGELOG.md](CHANGELOG.md):** Version history, bugfixes, and release candidate milestones.
 

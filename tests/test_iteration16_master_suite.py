@@ -1,9 +1,9 @@
 """
-SANTRA — ITERATION 16 MASTER TEST SUITE
+JARVIN — ITERATION 16 MASTER TEST SUITE
 Comprehensive verification of:
 1. Authoritative State Machine & Standby Leakage Elimination
 2. Conversational Intelligence & Follow-up Continuations (Detail, Re-explain, Simplify, Example, Compare, Continue)
-3. Strict SANTRA Identity & Grounded Local Application Discovery
+3. Strict JARVIN Identity & Grounded Local Application Discovery
 4. Single-Voice Persona Consistency across EdgeTTS, Windows SAPI, and pyttsx3
 5. Command Palette Architecture & Non-Clipped UI Layout
 6. Brave-Only HiAnime Navigation Mappings
@@ -24,7 +24,7 @@ class TestIteration16MasterSuite(unittest.TestCase):
     # 1. Authoritative State Machine Verification
     # -------------------------------------------------------------------------
     def test_state_machine_authoritative_states(self):
-        from ui.state_machine import SantraRuntimeState, JarvisUIState, STATE_CONFIGS, map_runtime_status_to_ui_state
+        from ui.state_machine import JarvinRuntimeState, JarvisUIState, STATE_CONFIGS, map_runtime_status_to_ui_state
 
         # Verify all 10 authoritative states exist
         expected_states = [
@@ -33,7 +33,7 @@ class TestIteration16MasterSuite(unittest.TestCase):
             "ERROR", "SHUTTING_DOWN"
         ]
         for s in expected_states:
-            self.assertTrue(hasattr(SantraRuntimeState, s), f"Missing SantraRuntimeState.{s}")
+            self.assertTrue(hasattr(JarvinRuntimeState, s), f"Missing JarvinRuntimeState.{s}")
             self.assertTrue(hasattr(JarvisUIState, s), f"Missing JarvisUIState.{s}")
 
         # Verify SLEEPING title does NOT leak "STANDBY"
@@ -104,7 +104,7 @@ class TestIteration16MasterSuite(unittest.TestCase):
     # -------------------------------------------------------------------------
     def test_identity_contract_direct_response(self):
         res = self.cm.process_query("Who are you?")
-        self.assertIn("SANTRA", res["text"])
+        self.assertIn("JARVIN", res["text"])
         self.assertNotIn("NVIDIA", res["text"])
         self.assertNotIn("large language model trained by", res["text"].lower())
 
@@ -128,7 +128,7 @@ class TestIteration16MasterSuite(unittest.TestCase):
             self.assertTrue(len(captured_messages) >= 2)
             sys_msg = captured_messages[0]
             self.assertEqual(sys_msg["role"], "system")
-            self.assertIn("You are SANTRA", sys_msg["content"])
+            self.assertIn("You are JARVIN", sys_msg["content"])
             self.assertIn("NVIDIA Nemotron is merely an external cognition provider", sys_msg["content"])
         finally:
             if orig_pm is not None:
@@ -174,7 +174,7 @@ class TestIteration16MasterSuite(unittest.TestCase):
             "ai": lambda: executed_actions.append("ai")
         }
         dialog = CommandPaletteDialog(callbacks=callbacks)
-        self.assertEqual(dialog.windowTitle(), "SANTRA — Command Palette & Capability Hub")
+        self.assertEqual(dialog.windowTitle(), "JARVIN — Command Palette & Capability Hub")
         dialog._handle_action("code")
         self.assertIn("code", executed_actions)
 

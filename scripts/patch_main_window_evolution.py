@@ -27,7 +27,7 @@ def patch():
 
         # ALEE Autonomous Evolution Status Card
         card_evolution = QFrame()
-        card_evolution.setProperty("class", "santraCard")
+        card_evolution.setProperty("class", "jarvinCard")
         card_evo_layout = QVBoxLayout(card_evolution)
         card_evo_layout.setContentsMargins(10, 8, 10, 8)
         card_evo_layout.setSpacing(4)

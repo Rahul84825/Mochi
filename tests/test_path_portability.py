@@ -20,7 +20,7 @@ class TestPathPortability(unittest.TestCase):
         self.assertTrue(BASE_DIR.exists())
         self.assertTrue(LOGS_DIR.exists())
         self.assertTrue(MEMORY_DIR.exists())
-        self.assertEqual(BASE_DIR.name.lower(), "santra")
+        self.assertEqual(BASE_DIR.name.lower(), "jarvin")
 
     def test_02_config_json_zero_stale_hardcoded_paths(self):
         """Verifies config.json contains zero hardcoded 'jarvis' or 'C:\\Users\\activ' paths."""
@@ -50,11 +50,11 @@ class TestPathPortability(unittest.TestCase):
     def test_04_project_registry_portability(self):
         """Verifies project registry loads and resolves '.' to BASE_DIR."""
         pr = ProjectRegistry()
-        santra_path = pr.get_project_path("santra")
+        jarvin_path = pr.get_project_path("jarvin")
         jarvis_path = pr.get_project_path("jarvis")
 
-        self.assertIsNotNone(santra_path)
-        self.assertEqual(Path(santra_path).resolve(), BASE_DIR)
+        self.assertIsNotNone(jarvin_path)
+        self.assertEqual(Path(jarvin_path).resolve(), BASE_DIR)
         self.assertIsNotNone(jarvis_path)
         self.assertEqual(Path(jarvis_path).resolve(), BASE_DIR)
 

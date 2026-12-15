@@ -1,4 +1,4 @@
-"""Automated Test Suite for the SANTRA Virtual Testing Room Subsystem."""
+"""Automated Test Suite for the JARVIN Virtual Testing Room Subsystem."""
 
 import os
 import unittest
@@ -145,7 +145,7 @@ class TestVirtualLab(unittest.TestCase):
         self.assertTrue(len(results) >= 4)
         passed = sum(1 for r in results if r.status == TestStatus.PASSED)
         self.assertEqual(passed, len(results))
-        self.assertIn("# SANTRA VIRTUAL TESTING ROOM", md_report)
+        self.assertIn("# JARVIN VIRTUAL TESTING ROOM", md_report)
 
     def test_stress_manager_concurrency(self):
         """Verify stress test manager coordinates concurrent workloads with bounded threads."""

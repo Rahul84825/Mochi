@@ -1,4 +1,4 @@
-"""Base Search Adapter Interface for SANTRA Research Engine.
+"""Base Search Adapter Interface for JARVIN Research Engine.
 Defines standardized search signatures, result containers, and error telemetry.
 """
 

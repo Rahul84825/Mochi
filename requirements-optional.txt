@@ -1,5 +1,5 @@
 # ============================================================
-# SANTRA OPTIONAL & ACCELERATION DEPENDENCIES
+# JARVIN OPTIONAL & ACCELERATION DEPENDENCIES
 # Install for GPU acceleration, deep document parsing & computer vision:
 #   pip install -r requirements-optional.txt
 # ============================================================

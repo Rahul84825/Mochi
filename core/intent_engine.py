@@ -379,7 +379,7 @@ class IntentEngine:
         if spotify_node:
             return spotify_node
 
-        # Check Panel Visibility Commands (Show / Hide / Minimize / Restore Santra)
+        # Check Panel Visibility Commands (Show / Hide / Minimize / Restore Jarvin)
         panel_node = self._parse_panel_visibility_command(raw_text, clean, effective_raw)
         if panel_node:
             return panel_node
@@ -598,7 +598,7 @@ class IntentEngine:
             return {"intent": "social_chat", "action": "nice_to_meet", "target": "nice_to_meet", "confidence": 0.98, "query": clean, "raw_text": raw_text}
 
         # 4.4 Identity & Truthful Self-Awareness Queries
-        if any(q in clean or q in raw_clean for q in ["what does santra stand for", "what's santra stand for", "what does jarvis stand for", "what's jarvis stand for", "what does stand for", "what does the name santra stand for", "what does the name jarvis stand for", "what does your name stand for", "santra acronym", "jarvis acronym", "full form of santra", "full form of jarvis", "stand for"]):
+        if any(q in clean or q in raw_clean for q in ["what does jarvin stand for", "what's jarvin stand for", "what does jarvis stand for", "what's jarvis stand for", "what does stand for", "what does the name jarvin stand for", "what does the name jarvis stand for", "what does your name stand for", "jarvin acronym", "jarvis acronym", "full form of jarvin", "full form of jarvis", "stand for"]):
             return {"intent": "identity", "action": "explain_identity", "sub_type": "acronym", "target": "acronym", "confidence": 0.98, "query": clean, "raw_text": raw_text}
 
         if any(q in clean or q in raw_clean for q in ["who created you", "who built you", "who is your developer", "who developed you", "who made you", "who is your creator", "who designed you"]):
@@ -619,7 +619,7 @@ class IntentEngine:
         if any(q in clean or q in raw_clean for q in ["are you always listening", "are you recording me", "do you store my voice", "what about my privacy", "how do you listen"]):
             return {"intent": "identity", "action": "explain_identity", "sub_type": "listening_privacy", "target": "listening_privacy", "confidence": 0.98, "query": clean, "raw_text": raw_text}
 
-        if any(clean == q or clean.startswith(q + " ") or raw_clean == q or raw_clean.startswith(q + " ") for q in ["can you hear me", "can you hear me santra", "can you hear me jarvis", "hear me"]):
+        if any(clean == q or clean.startswith(q + " ") or raw_clean == q or raw_clean.startswith(q + " ") for q in ["can you hear me", "can you hear me jarvin", "can you hear me jarvis", "hear me"]):
             return {"intent": "identity", "action": "explain_identity", "sub_type": "can_you_hear_me", "target": "can_you_hear_me", "confidence": 0.98, "query": clean, "raw_text": raw_text}
 
         if any(q in clean or q in raw_clean for q in ["can you control my computer", "can you control this pc", "can you control the computer"]):
@@ -645,7 +645,7 @@ class IntentEngine:
         if any(clean == q or clean.startswith(q + " ") for q in ["can you search the web", "can you search google", "can you search internet", "can you search online"]):
             return {"intent": "help", "action": "explain_capability", "scope": "search", "target": "search", "confidence": 0.98, "query": clean, "raw_text": raw_text}
 
-        if any(clean == q or clean.startswith(q + " ") for q in ["what can you do offline", "what can santra do offline", "what can jarvis do offline", "offline capabilities", "what can you do without internet", "show offline features"]):
+        if any(clean == q or clean.startswith(q + " ") for q in ["what can you do offline", "what can jarvin do offline", "what can jarvis do offline", "offline capabilities", "what can you do without internet", "show offline features"]):
             return {"intent": "help", "action": "explain_capability", "scope": "offline", "target": "offline", "confidence": 0.98, "query": clean, "raw_text": raw_text}
 
         if any(clean == q or clean.startswith(q + " ") for q in ["what features are currently unavailable", "what is unavailable", "unavailable features", "what features are disabled"]):
@@ -694,7 +694,7 @@ class IntentEngine:
             }
 
         help_exact = {
-            "help", "help me", "what can you do", "what can santra do", "what can jarvis do", "what do you do",
+            "help", "help me", "what can you do", "what can jarvin do", "what can jarvis do", "what do you do",
             "what are your capabilities", "what commands do you know", "show commands", 
             "commands", "capabilities", "show capabilities", "show me your capabilities",
             "what are your features", "how can you help me", "how can you help",
@@ -709,7 +709,7 @@ class IntentEngine:
             return {"intent": "help", "action": "show_help", "target": None, "scope": "overview", "confidence": 0.98, "query": clean, "raw_text": raw_text}
 
         about_queries = [
-            "about", "about santra", "about goliya", "about jarvis", "version", 
+            "about", "about jarvin", "about goliya", "about jarvis", "version",
             "system info", "system information", "system details"
         ]
         if clean in about_queries:
@@ -1129,8 +1129,8 @@ class IntentEngine:
             r"^(?:please\s+)?(?:go\s+to\s+sleep|take\s+a\s+nap)$",
             r"^(?:please\s+)?enter\s+sleep(?:\s+mode)?$",
             r"^(?:please\s+)?sleep\s+mode$",
-            r"^(?:please\s+)?(?:sleep|nap)(?:\s+(?:now|santra|jarvis|assistant))?$",
-            r"^(?:santra|jarvis\s+)?(?:go\s+to\s+sleep|sleep|enter\s+sleep\s+mode)$",
+            r"^(?:please\s+)?(?:sleep|nap)(?:\s+(?:now|jarvin|jarvis|assistant))?$",
+            r"^(?:jarvin|jarvis\s+)?(?:go\s+to\s+sleep|sleep|enter\s+sleep\s+mode)$",
             r"^(?:can\s+you|could\s+you|please)?\s*(?:go\s+to\s+sleep|take\s+a\s+nap|enter\s+sleep\s+mode)$"
         ]
         for pat in assistant_sleep_patterns:
@@ -1595,7 +1595,7 @@ class IntentEngine:
                 return {"intent": "file_management.create_file", "action": "save_file", "target": dest_name, "destination": dest_name, "confidence": 0.98, "query": clean, "raw_text": effective_raw}
 
         # Wake acknowledgment when assistant name is addressed alone
-        if clean in ["santra", "samtra", "suntra", "jarvis", "hey santra", "hey samtra", "hey jarvis"]:
+        if clean in ["jarvin", "samtra", "suntra", "jarvis", "hey jarvin", "hey samtra", "hey jarvis"]:
             return {"intent": "status_request", "action": "wake_acknowledgment", "target": "assistant", "confidence": 0.99, "query": clean, "raw_text": effective_raw}
 
         # Workspace Launch and Listing Patterns
@@ -2506,7 +2506,7 @@ class IntentEngine:
         return None
 
     def _parse_panel_visibility_command(self, raw_text: str, clean: str, effective_raw: str) -> Optional[dict]:
-        """Parses voice and text commands for showing, hiding, minimizing, and restoring Santra HUD panel."""
+        """Parses voice and text commands for showing, hiding, minimizing, and restoring Jarvin HUD panel."""
         import re
 
         clean_clean = clean.lower().strip()
@@ -2516,13 +2516,13 @@ class IntentEngine:
         candidates = [t for t in (clean_clean, norm_raw, raw_clean) if t]
 
         # 1. SHOW / OPEN / RESTORE COMMANDS
-        # "Open Santra panel.", "Show Santra.", "Show Santra dashboard.", "Restore Santra."
+        # "Open Jarvin panel.", "Show Jarvin.", "Show Jarvin dashboard.", "Restore Jarvin."
         show_patterns = [
-            r"^(?:open|show|restore)\s+(?:the\s+)?santra\s+(?:panel|dashboard)\.?$",
-            r"^(?:open|show|restore)\s+santra\.?$",
+            r"^(?:open|show|restore)\s+(?:the\s+)?jarvin\s+(?:panel|dashboard)\.?$",
+            r"^(?:open|show|restore)\s+jarvin\.?$",
             r"^(?:open|show|restore)\s+(?:the\s+)?(?:dashboard|panel|hud)\.?$",
             r"^(?:show|restore)\s+(?:the\s+)?(?:window|ui)\.?$",
-            r"^(?:bring\s+up|open\s+up)\s+(?:the\s+)?(?:santra|dashboard|panel)\.?$"
+            r"^(?:bring\s+up|open\s+up)\s+(?:the\s+)?(?:jarvin|dashboard|panel)\.?$"
         ]
 
         for cand in candidates:
@@ -2531,7 +2531,7 @@ class IntentEngine:
                     return {
                         "intent": "panel_visibility",
                         "action": "show_panel",
-                        "target": "santra_panel",
+                        "target": "jarvin_panel",
                         "confidence": 1.0,
                         "query": cand,
                         "raw_text": effective_raw,
@@ -2539,10 +2539,10 @@ class IntentEngine:
                     }
 
         # 2. HIDE / MINIMIZE COMMANDS
-        # "Hide Santra panel.", "Hide Santra.", "Minimize Santra.", "Hide Santra dashboard."
+        # "Hide Jarvin panel.", "Hide Jarvin.", "Minimize Jarvin.", "Hide Jarvin dashboard."
         hide_patterns = [
-            r"^(?:hide|minimize)\s+(?:the\s+)?santra\s+(?:panel|dashboard)\.?$",
-            r"^(?:hide|minimize)\s+santra\.?$",
+            r"^(?:hide|minimize)\s+(?:the\s+)?jarvin\s+(?:panel|dashboard)\.?$",
+            r"^(?:hide|minimize)\s+jarvin\.?$",
             r"^(?:hide|minimize)\s+(?:the\s+)?(?:dashboard|panel|hud)\.?$",
             r"^(?:hide|minimize)\s+(?:the\s+)?(?:window|ui)\.?$",
             r"^(?:send\s+to\s+tray|minimize\s+to\s+tray)\.?$"
@@ -2554,7 +2554,7 @@ class IntentEngine:
                     return {
                         "intent": "panel_visibility",
                         "action": "hide_panel",
-                        "target": "santra_panel",
+                        "target": "jarvin_panel",
                         "confidence": 1.0,
                         "query": cand,
                         "raw_text": effective_raw,
@@ -2562,9 +2562,9 @@ class IntentEngine:
                     }
 
         # 3. EXPLICIT EXIT / SHUTDOWN COMMANDS
-        # "Exit Santra", "Shut down Santra", "Quit Santra"
+        # "Exit Jarvin", "Shut down Jarvin", "Quit Jarvin"
         exit_patterns = [
-            r"^(?:exit|shut\s*down|quit|kill)\s+santra\.?$",
+            r"^(?:exit|shut\s*down|quit|kill)\s+jarvin\.?$",
             r"^(?:shut\s*down|exit|quit)\s+(?:the\s+)?assistant\.?$"
         ]
         for cand in candidates:
@@ -2573,7 +2573,7 @@ class IntentEngine:
                     return {
                         "intent": "panel_visibility",
                         "action": "exit_assistant",
-                        "target": "santra",
+                        "target": "jarvin",
                         "confidence": 1.0,
                         "query": cand,
                         "raw_text": effective_raw,
@@ -2701,7 +2701,7 @@ class IntentEngine:
                         "spoken": True
                     }
 
-                # 3.3 Open in Antigravity: "open the folder in Antigravity" / "open this project in Antigravity" / "open the Santra project folder in Antigravity"
+                # 3.3 Open in Antigravity: "open the folder in Antigravity" / "open this project in Antigravity" / "open the Jarvin project folder in Antigravity"
                 m_open_antigravity_that = re.match(r"^(?:open|launch)\s+(?:the\s+)?(?:folder|project|this\s+project|that\s+project|it)\s+in\s+antigravity\.?$", cand, re.IGNORECASE)
                 if m_open_antigravity_that:
                     return {
@@ -2740,13 +2740,13 @@ class IntentEngine:
                     }
 
 
-                # 3.6 Pinned Conversation: "open my pinned SANTRA chat" / "open pinned SANTRA chat"
-                m_pinned = re.match(r"^open\s+(?:my\s+)?pinned\s+(?:santra\s+)?chat\.?$", cand, re.IGNORECASE)
+                # 3.6 Pinned Conversation: "open my pinned JARVIN chat" / "open pinned JARVIN chat"
+                m_pinned = re.match(r"^open\s+(?:my\s+)?pinned\s+(?:jarvin\s+)?chat\.?$", cand, re.IGNORECASE)
                 if m_pinned:
                     return {
                         "intent": "browser.open_pinned_chat",
                         "action": "open_pinned_chat",
-                        "target": "SANTRA",
+                        "target": "JARVIN",
                         "confidence": 1.0,
                         "raw_text": effective_raw,
                         "spoken": True

@@ -45,7 +45,7 @@ class TestALEEStage2(unittest.TestCase):
         for section_idx in range(1, 5):
             doc_content.append(f"# Section {section_idx}: Architecture Overview\n")
             doc_content.append(
-                f"SANTRA subsystem {section_idx} provides core deterministic execution. "
+                f"JARVIN subsystem {section_idx} provides core deterministic execution. "
                 "The engine operates without PyTorch or SentenceTransformers to protect system RAM headroom. "
                 "All vector operations are performed through native SQLite FTS5 with BM25 ranking. " * 10
             )
@@ -156,9 +156,9 @@ class TestALEEStage2(unittest.TestCase):
             "velorant": "valorant",
             "anti gravity": "antigravity",
             "ante gravity": "antigravity",
-            "samtra": "santra",
-            "sandra": "santra",
-            "santa": "santra",
+            "samtra": "jarvin",
+            "sandra": "jarvin",
+            "santa": "jarvin",
             "nemo tron": "nemotron",
             "vs code": "vscode",
             "visual studio": "vscode"
@@ -174,9 +174,9 @@ class TestALEEStage2(unittest.TestCase):
         """Verifies AgentBrain system prompt incorporates ALEE verified knowledge context."""
         from core.ai.agent_brain import AgentBrain
         brain = AgentBrain()
-        prompt = brain._build_system_prompt("Tell me about SANTRA architecture and subsystems")
+        prompt = brain._build_system_prompt("Tell me about JARVIN architecture and subsystems")
         self.assertIsInstance(prompt, str)
-        self.assertIn("SANTRA", prompt)
+        self.assertIn("JARVIN", prompt)
 
 
 if __name__ == "__main__":

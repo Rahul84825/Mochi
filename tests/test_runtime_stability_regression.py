@@ -1,4 +1,4 @@
-"""SANTRA Runtime Stability and Duplicate Response Regression Test Suite.
+"""JARVIN Runtime Stability and Duplicate Response Regression Test Suite.
 Tests Groups A, B, C, D, E, F and Concurrency / Stress Scenarios.
 """
 
@@ -181,7 +181,7 @@ class TestGroupC_InterruptionAndExplanationResumption(unittest.TestCase):
         # Call process_query with 'continue'
         res = cm.process_query("continue")
 
-        self.assertEqual(res.get("source"), "SANTRA Explanation Engine")
+        self.assertEqual(res.get("source"), "JARVIN Explanation Engine")
         self.assertEqual(res.get("tool_used"), "resume_explanation")
         self.assertIn("Step two is configuration.", res["text"])
         self.assertIn("Step three is execution.", res["text"])

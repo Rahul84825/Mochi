@@ -1,5 +1,5 @@
 """
-SANTRA Autonomous Learning & Evolution Engine (ALEE)
+JARVIN Autonomous Learning & Evolution Engine (ALEE)
 Stage 5 Verification Suite: Controlled Evolution Pipeline, Approval Manager & Versioned Rollbacks
 """
 

@@ -1,7 +1,7 @@
-# SANTRA Autonomous Architecture & ALEE Specifications
+# JARVIN Autonomous Architecture & ALEE Specifications
 
 ## Overview
-SANTRA is an autonomous native AI desktop assistant for Windows 11 built with Python, PyQt6, SQLite, Faster-Whisper, and NVIDIA Nemotron.
+JARVIN is an autonomous native AI desktop assistant for Windows 11 built with Python, PyQt6, SQLite, Faster-Whisper, and NVIDIA Nemotron.
 
 ## Subsystems
 1. **Voice Pipeline:**

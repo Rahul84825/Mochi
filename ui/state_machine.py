@@ -8,8 +8,8 @@ from dataclasses import dataclass
 from PyQt6.QtGui import QColor
 from ui.theme import HUDColors
 
-class SantraRuntimeState(str, Enum):
-    """Authoritative Runtime States for SANTRA."""
+class JarvinRuntimeState(str, Enum):
+    """Authoritative Runtime States for JARVIN."""
     INITIALIZING = "INITIALIZING"
     STANDBY = "STANDBY"
     LISTENING = "LISTENING"
@@ -87,7 +87,7 @@ STATE_CONFIGS = {
     ),
     JarvisUIState.STANDBY: StateVisualConfig(
         title="STANDBY",
-        subtext="READY - SAY 'SANTRA' TO ACTIVATE",
+        subtext="READY - SAY 'JARVIN' TO ACTIVATE",
         primary_color=HUDColors.CYAN_PRIMARY,
         glow_color=HUDColors.CYAN_GLOW,
         rotation_speed=0.5,
@@ -231,7 +231,7 @@ STATE_CONFIGS = {
     ),
     JarvisUIState.SLEEPING: StateVisualConfig(
         title="SYSTEM SLEEPING",
-        subtext="LOW-POWER IDLE - SAY 'SANTRA' OR CLICK WAKE",
+        subtext="LOW-POWER IDLE - SAY 'JARVIN' OR CLICK WAKE",
         primary_color=QColor(70, 120, 210),
         glow_color=QColor(30, 70, 160, 90),
         rotation_speed=0.15,

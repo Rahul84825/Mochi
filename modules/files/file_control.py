@@ -86,7 +86,7 @@ def open_text_document(text_content: str, filesystem_mgr=None) -> dict:
     import subprocess
     import tempfile
 
-    with tempfile.NamedTemporaryFile(mode="w", prefix="santra_", suffix=".txt", encoding="utf-8", delete=False) as document:
+    with tempfile.NamedTemporaryFile(mode="w", prefix="jarvin_", suffix=".txt", encoding="utf-8", delete=False) as document:
         document.write(text_content)
         path = document.name
     try:

@@ -10,7 +10,7 @@ from core.project_intelligence.code_repair_engine import CodeRepairEngine
 
 class TestAutonomousMultiFileEngineering(unittest.TestCase):
     def setUp(self):
-        self.temp_dir = tempfile.mkdtemp(prefix="santra_polyglot_repair_")
+        self.temp_dir = tempfile.mkdtemp(prefix="jarvin_polyglot_repair_")
         self.proj_path = Path(self.temp_dir)
         self.scanner = ProjectScanner()
         self.context_engine = ProjectContextEngine(

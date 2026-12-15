@@ -9,7 +9,7 @@ from core.project_intelligence.models import SymbolType
 
 class TestProjectIntelligenceDeepRelationships(unittest.TestCase):
     def setUp(self):
-        self.temp_dir = tempfile.mkdtemp(prefix="santra_test_proj_")
+        self.temp_dir = tempfile.mkdtemp(prefix="jarvin_test_proj_")
         self.proj_path = Path(self.temp_dir)
         self.scanner = ProjectScanner()
         self.engine = ProjectContextEngine(
@@ -149,7 +149,7 @@ class SessionAuthMiddleware:
         (self.proj_path / "credentials.json").write_text(cred_content, encoding="utf-8")
 
         # 2. Create normal python file
-        (self.proj_path / "main.py").write_text("print('Santra Core Running')", encoding="utf-8")
+        (self.proj_path / "main.py").write_text("print('Jarvin Core Running')", encoding="utf-8")
 
         self.engine.index_project(str(self.proj_path), project_name="SecuredApp")
 

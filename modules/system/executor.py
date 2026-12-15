@@ -90,7 +90,7 @@ class CommandExecutor:
             self._record_history(intent_node, result)
             return result
 
-        # Dedicated handling for Panel Visibility (Show / Hide / Minimize / Restore Santra)
+        # Dedicated handling for Panel Visibility (Show / Hide / Minimize / Restore Jarvin)
         if intent == "panel_visibility":
             act = action or "show_panel"
             if self.panel_visibility_cb:
@@ -100,11 +100,11 @@ class CommandExecutor:
                     logger.error(f"Error in panel visibility callback: {cb_err}")
 
             if act in ["show_panel", "show", "restore"]:
-                msg = "Opening Santra dashboard, Sir."
+                msg = "Opening Jarvin dashboard, Sir."
             elif act in ["hide_panel", "hide", "minimize"]:
-                msg = "Santra panel hidden to system tray."
+                msg = "Jarvin panel hidden to system tray."
             elif act in ["exit_assistant", "exit", "quit", "shutdown"]:
-                msg = "Shutting down Santra. Goodbye, Sir."
+                msg = "Shutting down Jarvin. Goodbye, Sir."
             else:
                 msg = f"Panel visibility set to {act}."
 
@@ -739,7 +739,7 @@ class CommandExecutor:
                     outcome = CommandOutcome.SUCCESS if success else CommandOutcome.EXECUTION_FAILED
 
                 elif intent == "browser.open_pinned_chat":
-                    pinned_n = intent_node.get("target") or target or "SANTRA"
+                    pinned_n = intent_node.get("target") or target or "JARVIN"
                     res = browser_interaction_manager.open_pinned_chat(pinned_n)
                     success = bool(res.get("success", False))
                     message = res.get("message", "")
@@ -852,7 +852,7 @@ class CommandExecutor:
                 else:
                     fn = intent_node.get("filename") or "script.py"
                     dest = intent_node.get("destination") or "Desktop"
-                    content = intent_node.get("content") or intent_node.get("text") or "# Created by JARVIS\n"
+                    content = intent_node.get("content") or intent_node.get("text") or "# Created by JARVIN\n"
                     lang = intent_node.get("language")
                     allow_ow = bool(confirm or intent_node.get("allow_overwrite", False))
 
@@ -952,7 +952,7 @@ class CommandExecutor:
                 stats = nemotron_cache.get_stats()
                 success = True
                 message = (
-                    f"JARVIS AI Cache Statistics:\n"
+                    f"JARVIN AI Cache Statistics:\n"
                     f"- Total Lookups: {stats.total_lookups}\n"
                     f"- Total Cache Hits: {stats.total_hits} (Exact: {stats.exact_hits}, Semantic: {stats.semantic_hits}, Knowledge: {stats.knowledge_hits}, Task: {stats.task_hits})\n"
                     f"- Outbound API Calls Saved: {stats.api_calls_saved} ({stats.duplicates_avoided} concurrent calls coalesced)\n"
@@ -1126,7 +1126,7 @@ class CommandExecutor:
                     success = res["success"]
                     output = res["stdout"] or res["stderr"] or "Command completed."
                     if len(output) > 150:
-                        message = "I found the output. I've displayed it in the Jarvis interface."
+                        message = "I found the output. I've displayed it in the Jarvin interface."
                     else:
                         message = f"Command output: {output}"
 
@@ -1422,7 +1422,7 @@ class CommandExecutor:
             elif intent == "identity":
                 success = True
                 owner = getattr(config, "owner_name", "Active Gamer")
-                name = getattr(config, "assistant_name", "Jarvis")
+                name = getattr(config, "assistant_name", "Jarvin")
                 message = f"I am {name}, your personal AI desktop assistant. I was designed and built by {owner} as a long-term personal AI operating system."
 
             elif intent == "help":
@@ -1441,7 +1441,7 @@ class CommandExecutor:
                 success = True
                 cpu = psutil.cpu_percent()
                 ram = psutil.virtual_memory().percent
-                name = getattr(config, 'assistant_name', 'Jarvis')
+                name = getattr(config, 'assistant_name', 'Jarvin')
                 version = getattr(config, 'version', '1.1')
                 owner = getattr(config, 'owner_name', 'Active Gamer')
                 whisper_size = getattr(config, 'whisper_model_size', 'small')
@@ -1676,7 +1676,7 @@ class CommandExecutor:
         elif action in ["lock", "lock_pc"]:
             return system_control.lock_pc()
         elif action in ["sleep_assistant", "enter_sleep", "sleep_mode"]:
-            return True, "Entering sleep mode, Sir. Say 'Jarvis' to wake me."
+            return True, "Entering sleep mode, Sir. Say 'Jarvin' to wake me."
         elif action in ["sleep", "sleep_pc"]:
             return system_control.sleep_pc()
         elif action in ["hibernate", "hibernate_pc"]:
@@ -1696,22 +1696,22 @@ class CommandExecutor:
             from core.startup import enable_startup
             ok = enable_startup()
             if ok:
-                return True, "Jarvis is now configured to start automatically with Windows minimized to the system tray, Sir."
+                return True, "Jarvin is now configured to start automatically with Windows minimized to the system tray, Sir."
             return False, "I was unable to update the Windows startup registry. Please ensure permissions are granted."
         elif action in ["disable_startup", "stop_starting_with_windows"]:
             from core.startup import disable_startup
             ok = disable_startup()
             if ok:
-                return True, "Automatic Windows startup has been disabled for Jarvis, Sir."
-            return False, "I was unable to remove Jarvis from the Windows startup registry."
+                return True, "Automatic Windows startup has been disabled for Jarvin, Sir."
+            return False, "I was unable to remove Jarvin from the Windows startup registry."
         elif action in ["startup_status", "check_startup", "is_startup_enabled"]:
             from core.startup import is_startup_enabled
             enabled = is_startup_enabled()
             if enabled:
-                return True, "Jarvis is currently configured to start automatically with Windows in minimized standby."
-            return True, "Automatic Windows startup is currently disabled for Jarvis."
+                return True, "Jarvin is currently configured to start automatically with Windows in minimized standby."
+            return True, "Automatic Windows startup is currently disabled for Jarvin."
         elif action in ["enter_standby", "standby"]:
-            return True, "Entering standby mode, Sir. Say 'Hey Jarvis' or press Talk to activate me."
+            return True, "Entering standby mode, Sir. Say 'Hey Jarvin' or press Talk to activate me."
         elif action in ["disable_listening", "mute_mic", "stop_listening"]:
             return True, "Microphone muted. Hands-free listening disabled. Use the talk button to resume."
         elif action in ["enable_listening", "unmute_mic", "resume_listening"]:
@@ -1784,7 +1784,7 @@ class CommandExecutor:
             return {
                 "success": False,
                 "outcome": CommandOutcome.EXECUTION_FAILED.value,
-                "message": "Spotify is not connected. Please connect your Spotify account in Santra settings or click the Spotify button.",
+                "message": "Spotify is not connected. Please connect your Spotify account in Jarvin settings or click the Spotify button.",
                 "intent": "spotify_control",
                 "action": action
             }

@@ -1,4 +1,4 @@
-"""AI Provider Abstraction Framework for Santra.
+"""AI Provider Abstraction Framework for Jarvin.
 Provides unified interface and provider manager for conversational AI capabilities.
 """
 

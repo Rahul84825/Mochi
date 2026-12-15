@@ -336,7 +336,7 @@ class SpeechListener:
                 return
             
             if self._recording:
-                # Already recording speech in progress (e.g. VAD caught 'Santra...').
+                # Already recording speech in progress (e.g. VAD caught 'Jarvin...').
                 # Preserve existing audio buffer so subsequent command words are not wiped!
                 logger.info(f"Speech recording already in progress (manual={manual}). Preserving {len(self._audio_buffer)} existing audio chunks.")
                 self._manual_recording = manual

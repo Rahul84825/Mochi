@@ -1,4 +1,4 @@
-"""Comprehensive Command Scenario Library for the SANTRA Virtual Testing Room.
+"""Comprehensive Command Scenario Library for the JARVIN Virtual Testing Room.
 Contains data-driven test scenarios across all 10 core categories with natural variations.
 """
 
@@ -7,7 +7,7 @@ from core.virtual_lab.models import CommandScenario, ScenarioCategory
 
 
 class ScenarioLibrary:
-    """Repository of standardized, reproducible test scenarios for Santra."""
+    """Repository of standardized, reproducible test scenarios for Jarvin."""
 
     @staticmethod
     def get_all_scenarios() -> List[CommandScenario]:
@@ -57,7 +57,7 @@ class ScenarioLibrary:
                 command="Switch to Chrome",
                 natural_variations=["Focus the Chrome window", "Bring Chrome to front"],
                 description="Verify switching window sets focus without launching duplicate process.",
-                expected_intent="window_control",
+                expected_intent="desktop.switch_window",
                 expected_action="switch",
                 expected_tool="app_control",
                 initial_state={"running_apps": ["chrome"]}
@@ -263,25 +263,25 @@ class ScenarioLibrary:
             CommandScenario(
                 scenario_id="SLP-001",
                 category=ScenarioCategory.SLEEP_WAKE_AUDIO,
-                command="Santra, go to sleep",
-                natural_variations=["Santra, sleep", "Go to sleep Santra", "Enter sleep mode"],
-                description="Verify sleep command puts Santra into low-resource SLEEPING state.",
+                command="Jarvin, go to sleep",
+                natural_variations=["Jarvin, sleep", "Go to sleep Jarvin", "Enter sleep mode"],
+                description="Verify sleep command puts Jarvin into low-resource SLEEPING state.",
                 expected_intent=["system_control", "sleep_mode"],
                 expected_action=["sleep_assistant", "enter_sleep"]
             ),
             CommandScenario(
                 scenario_id="SLP-002",
                 category=ScenarioCategory.SLEEP_WAKE_AUDIO,
-                command="Santra, wake up",
-                natural_variations=["Wake up Santra", "Santra wake up"],
+                command="Jarvin, wake up",
+                natural_variations=["Wake up Jarvin", "Jarvin wake up"],
                 description="Verify wake command transitions state machine back to ACTIVE.",
                 expected_intent=["wake_mode", "conversation"]
             ),
             CommandScenario(
                 scenario_id="SLP-003",
                 category=ScenarioCategory.SLEEP_WAKE_AUDIO,
-                command="Hey Santra, open Chrome",
-                natural_variations=["Santra open Notepad", "Santra, open VS Code"],
+                command="Hey Jarvin, open Chrome",
+                natural_variations=["Jarvin open Notepad", "Jarvin, open VS Code"],
                 description="Verify wake phrase with trailing command wakes and executes trailing command.",
                 expected_intent="open_app",
                 expected_action="open",

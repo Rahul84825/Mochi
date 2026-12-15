@@ -1,4 +1,4 @@
-"""SANTRA Universal Research & Live Intelligence Panel.
+"""JARVIN Universal Research & Live Intelligence Panel.
 Interactive PyQt6 panel displaying real-time research stages, source citations,
 extracted evidence, conflict statuses, and persistent knowledge retrieval.
 """

@@ -175,17 +175,17 @@ class TestBug3GreetingReflex(unittest.TestCase):
     """Test suite for Bug 3: Fast-Path JARVIS / F.R.I.D.A.Y. Reflex Greetings."""
 
     def test_01_greeting_reflex_routing_latency_sub_millisecond(self):
-        """Verifies GREETING_REFLEX routes 'hello santra', 'hey santra', 'hi santra', 'good morning' in < 1ms."""
+        """Verifies GREETING_REFLEX routes 'hello jarvin', 'hey jarvin', 'hi jarvin', 'good morning' in < 1ms."""
         intelligence_router.route("warmup")
         cases = [
-            "hello santra",
-            "hey santra",
-            "hi santra",
+            "hello jarvin",
+            "hey jarvin",
+            "hi jarvin",
             "good morning",
-            "santra, hello",
-            "good evening santra",
+            "jarvin, hello",
+            "good evening jarvin",
             "good afternoon",
-            "greetings santra"
+            "greetings jarvin"
         ]
         for phrase in cases:
             # Warm up once
@@ -223,8 +223,8 @@ class TestBug3GreetingReflex(unittest.TestCase):
 
         intent_node = {
             "intent": "GREETING_REFLEX",
-            "target": "hello santra",
-            "raw": "hello santra"
+            "target": "hello jarvin",
+            "raw": "hello jarvin"
         }
 
         res = runtime._execute_intent(intent_node, speak=False, utterance_id="test-greeting-1")

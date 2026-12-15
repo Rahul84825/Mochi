@@ -83,18 +83,20 @@ class TestUniversalCommandSystemRegression(unittest.TestCase):
         """'Open ChatGPT in Chrome' must resolve ChatGPT URL and target Chrome browser."""
         node = self.intent_engine.parse("Open ChatGPT in Chrome")
 
-        self.assertEqual(node["intent"], "open_website")
-        self.assertEqual(node["action"], "open_in_browser")
-        self.assertEqual(node["target"].lower(), "chatgpt")
+        self.assertEqual(node["intent"], "browser.open_chatgpt")
+        self.assertEqual(node["action"], "open")
+        self.assertEqual(node["target"], "chatgpt")
         self.assertEqual(node["browser"], "chrome")
         self.assertEqual(node["url"], "https://chatgpt.com")
 
-        with patch.object(self.executor.browser_mgr, "open_browser", return_value={"success": True, "message": "Opening Chrome."}) as mock_open:
-            res = self.executor.execute(node)
-            self.assertTrue(res["success"])
-            self.assertEqual(res["outcome"], CommandOutcome.SUCCESS.value)
-            self.assertIn("Opening Chatgpt in Chrome", res["message"])
-            mock_open.assert_called_once_with(browser_name="chrome", url="https://chatgpt.com")
+        from core.workspace_interaction import browser_interaction_manager
+        for verified in (True, False):
+            result = {"success": verified, "message": "Selected ChatGPT" if verified else "Tab verification failed"}
+            with patch.object(browser_interaction_manager, "open_or_focus_chatgpt", return_value=result) as select:
+                res = self.executor.execute(node)
+                self.assertEqual(res["success"], verified)
+                self.assertEqual(res["message"], result["message"])
+                select.assert_called_once_with()
 
     # =========================================================================
     # 4. Applications distinct from website navigation

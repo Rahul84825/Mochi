@@ -1,4 +1,4 @@
-"""Central Universal Research Engine Orchestrator for SANTRA.
+"""Central Universal Research Engine Orchestrator for JARVIN.
 Coordinates intent classification, source discovery, content extraction,
 evidence verification, conflict resolution, Nemotron reasoning, and persistent memory.
 """
@@ -127,7 +127,7 @@ class ResearchManager:
                         research_id=session.research_id,
                         source_id="freshness_verifier",
                         claim_text=claim_text,
-                        source_url=prod.product_url or "https://santra.internal/freshness",
+                        source_url=prod.product_url or "https://jarvin.internal/freshness",
                         source_domain=prod.retailer or "Retailer Listing",
                         source_type=SourceType.RETAILER_MARKETPLACE,
                         evidence_excerpt=claim_text,
@@ -211,7 +211,7 @@ class ResearchManager:
 
         # Dispatch reasoning call to NVIDIA Nemotron
         reasoning_output = ""
-        system_content = "You are SANTRA's Universal Research and Knowledge Engine. Provide factual, cited answers based on provided evidence."
+        system_content = "You are JARVIN's Universal Research and Knowledge Engine. Provide factual, cited answers based on provided evidence."
         messages = [
             {"role": "system", "content": system_content},
             {"role": "user", "content": evidence_prompt}

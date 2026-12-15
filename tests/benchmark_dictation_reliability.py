@@ -1,4 +1,4 @@
-"""SANTRA Iteration 10 — Long-Form Voice Dictation Reliability Benchmark.
+"""JARVIN Iteration 10 — Long-Form Voice Dictation Reliability Benchmark.
 
 Evaluates:
 - Exact Match %
@@ -121,7 +121,7 @@ def count_dropped_and_duplicates(reference: str, hypothesis: str) -> Tuple[int, 
 
 def run_dictation_benchmark() -> Dict[str, Any]:
     print("================================================================================")
-    print("SANTRA ITERATION 10 — LONG-FORM VOICE DICTATION RELIABILITY BENCHMARK")
+    print("JARVIN ITERATION 10 — LONG-FORM VOICE DICTATION RELIABILITY BENCHMARK")
     print("================================================================================")
 
     # Initialize a clean mock coordinator
@@ -176,10 +176,10 @@ def run_dictation_benchmark() -> Dict[str, Any]:
             "category": "4. File paths (Windows paths with backslashes, spaces, extensions)",
             "mode": TypingMode.DRAFT,
             "inputs": [
-                "C: \\ Users \\ activ \\ Desktop \\ Santra Projects \\ config . json",
+                "C: \\ Users \\ activ \\ Desktop \\ Jarvin Projects \\ config . json",
                 "D: \\ Workspace \\ jarvis \\ core \\ transcriber . py"
             ],
-            "expected": "C:\\Users\\activ\\Desktop\\Santra Projects\\config.json D:\\Workspace\\jarvis\\core\\transcriber.py"
+            "expected": "C:\\Users\\activ\\Desktop\\Jarvin Projects\\config.json D:\\Workspace\\jarvis\\core\\transcriber.py"
         },
         # Category 5: URLs (HTTPS, query params, subdomains)
         {
@@ -196,9 +196,9 @@ def run_dictation_benchmark() -> Dict[str, Any]:
             "category": "6. Punctuation handling (period, comma, newline, quote)",
             "mode": TypingMode.DRAFT,
             "inputs": [
-                "Hello comma this is SANTRA period open quote Voice automation ready close quote exclamation mark"
+                "Hello comma this is JARVIN period open quote Voice automation ready close quote exclamation mark"
             ],
-            "expected": 'Hello, this is SANTRA. "Voice automation ready"!'
+            "expected": 'Hello, this is JARVIN. "Voice automation ready"!'
         },
         # Category 7: Numbers and versions (v2.1.0, 10.5ms, 1,000,000)
         {

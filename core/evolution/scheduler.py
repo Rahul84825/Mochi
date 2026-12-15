@@ -1,5 +1,5 @@
 """
-SANTRA Autonomous Learning & Evolution Engine (ALEE)
+JARVIN Autonomous Learning & Evolution Engine (ALEE)
 Evolution Scheduler Module
 
 Runs 15-minute periodic background maintenance under ResourceGuard supervision.
@@ -17,7 +17,7 @@ from core.evolution.storage import EvolutionStorage, evolution_storage
 from core.evolution.resource_guard import ResourceGuard, resource_guard
 from core.evolution.collector import ExperienceCollector, evolution_collector
 
-logger = logging.getLogger("Santra.Evolution.Scheduler")
+logger = logging.getLogger("Jarvin.Evolution.Scheduler")
 
 
 class EvolutionScheduler:

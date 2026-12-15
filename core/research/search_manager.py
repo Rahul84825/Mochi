@@ -1,4 +1,4 @@
-"""Search Manager for SANTRA Research Engine.
+"""Search Manager for JARVIN Research Engine.
 Coordinates search adapters, applies regional India-first filters, expands queries,
 deduplicates results, and converts search telemetry into typed Source records.
 """

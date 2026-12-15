@@ -183,13 +183,13 @@ class BrowserManager:
                 exec_path = win._probe_browser_executable(resolved)
                 if exec_path:
                     # Secure restriction: CDP bound strictly to local port 9222
-                    profile_root = Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "Santra" / "Browser"
+                    profile_root = Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "Jarvin" / "Browser"
                     cmd = [exec_path, f"--user-data-dir={profile_root}", "--remote-debugging-address=127.0.0.1",
                            "--remote-debugging-port=9222", "--no-first-run"]
                     if url:
                         cmd.append(url)
                     subprocess.Popen(cmd)
-                    return {"success": True, "message": f"Opening {resolved.title()} for page inspection in the Santra browser profile."}
+                    return {"success": True, "message": f"Opening {resolved.title()} for page inspection in the Jarvin browser profile."}
             except Exception as ce:
                 logger.warning(f"Could not launch browser with CDP flag ({ce}), falling back to standard launch.")
 

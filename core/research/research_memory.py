@@ -1,4 +1,4 @@
-"""SQLite Knowledge and Research Persistence for SANTRA Research Engine.
+"""SQLite Knowledge and Research Persistence for JARVIN Research Engine.
 Houses research sessions, sources, evidence provenance, product cataloging,
 price observations, and user research preferences inside memory/jarvis_memory.db.
 """

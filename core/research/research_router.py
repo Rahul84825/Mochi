@@ -1,4 +1,4 @@
-"""Research Intent Router and Parameter Extraction for SANTRA Research Engine.
+"""Research Intent Router and Parameter Extraction for JARVIN Research Engine.
 Classifies incoming inquiries into distinct research domains, extracts budget
 and platform constraints, and identifies conversational research follow-ups.
 Guarantees local deterministic OS commands are never classified as research.

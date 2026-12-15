@@ -1,5 +1,5 @@
 """
-SANTRA Autonomous Learning & Evolution Engine (ALEE)
+JARVIN Autonomous Learning & Evolution Engine (ALEE)
 Knowledge Explorer & Hybrid Retrieval Module
 
 Provides zero-VRAM, pure SQLite FTS5 BM25 retrieval, semantic document chunking,
@@ -16,7 +16,7 @@ from typing import List, Dict, Any, Optional, Tuple
 
 from core.evolution.storage import EvolutionStorage, evolution_storage
 
-logger = logging.getLogger("Santra.Evolution.KnowledgeExplorer")
+logger = logging.getLogger("Jarvin.Evolution.KnowledgeExplorer")
 
 # Adversarial prompt-injection detection regex patterns
 PROMPT_INJECTION_PATTERNS = [
@@ -263,7 +263,7 @@ class KnowledgeExplorer:
         chunks = chunk_document(full_content, target_word_count=400, overlap_words=40)
         ingested = 0
         now = time.time()
-        primary_source = (source_urls[0] if source_urls else "santra:research_engine")
+        primary_source = (source_urls[0] if source_urls else "jarvin:research_engine")
 
         for idx, chunk in enumerate(chunks):
             chunk_hash = compute_sha256(chunk)

@@ -1,5 +1,5 @@
 """
-SANTRA — Two-Tier Local Reflex Brain
+JARVIN — Two-Tier Local Reflex Brain
 Authoritative Tier 1 reflex engine operating strictly offline at < 2ms latency and 0 MB VRAM.
 Handles greetings, identity, status, polite etiquette, time/date, hardware telemetry,
 and local verified ALEE knowledge retrieval before escalating to Tier 2 (NVIDIA Nemotron).
@@ -11,11 +11,11 @@ import datetime
 import logging
 from typing import Optional, Dict, Any
 
-logger = logging.getLogger("Santra.LocalReflexBrain")
+logger = logging.getLogger("Jarvin.LocalReflexBrain")
 
 # Compiled Fast Regex Matchers (< 0.2ms evaluation)
 RE_GREETING = re.compile(
-    r"^(?:hey|hello|hi|namaste|greetings|yo)?\s*(?:santra|jarvis|buddy)?\s*(?:good\s+(?:morning|afternoon|evening|day))?\s*(?:hey|hello|hi|namaste|yo)?\s*(?:santra|jarvis|buddy)?$",
+    r"^(?:hey|hello|hi|namaste|greetings|yo)?\s*(?:jarvin|jarvis|buddy)?\s*(?:good\s+(?:morning|afternoon|evening|day))?\s*(?:hey|hello|hi|namaste|yo)?\s*(?:jarvin|jarvis|buddy)?$",
     re.IGNORECASE
 )
 
@@ -106,8 +106,8 @@ class LocalReflexBrain:
         ):
             return True
 
-        # Greetings with santra/jarvis
-        if clean in ["santra", "hey santra", "hello santra", "hi santra", "jarvis", "hey jarvis"]:
+        # Greetings with jarvin/jarvis
+        if clean in ["jarvin", "hey jarvin", "hello jarvin", "hi jarvin", "jarvis", "hey jarvis"]:
             return True
 
         return False
@@ -126,7 +126,7 @@ class LocalReflexBrain:
         hour = now.hour
 
         # 1. Greetings (Time-aware)
-        if RE_GREETING.match(clean) or clean in ["santra", "hey santra", "hello santra", "hi santra", "jarvis", "hey jarvis"]:
+        if RE_GREETING.match(clean) or clean in ["jarvin", "hey jarvin", "hello jarvin", "hi jarvin", "jarvis", "hey jarvis"]:
             if 4 <= hour < 12:
                 salutation = "Good morning"
             elif 12 <= hour < 17:
@@ -135,12 +135,12 @@ class LocalReflexBrain:
                 salutation = "Good evening"
             else:
                 salutation = "Good night"
-            response_text = f"{salutation}, sir. SANTRA systems are operational and standing by."
+            response_text = f"{salutation}, sir. JARVIN systems are operational and standing by."
             intent = "GREETING"
 
         # 2. Identity Queries
         elif RE_IDENTITY.match(clean):
-            response_text = "I am SANTRA, your autonomous AI desktop assistant and cognitive reasoning system, engineered for high-performance computer control and research."
+            response_text = "I am JARVIN, your autonomous AI desktop assistant and cognitive reasoning system, engineered for high-performance computer control and research."
             intent = "IDENTITY"
 
         # 3. Capability Queries
@@ -153,7 +153,7 @@ class LocalReflexBrain:
             if "how are you" in clean:
                 response_text = "Functioning at optimal parameters, sir. Core systems and hardware telemetry are fully operational."
             else:
-                response_text = "SANTRA is fully online, sir. Reflex core and local perception are standing by."
+                response_text = "JARVIN is fully online, sir. Reflex core and local perception are standing by."
             intent = "STATUS"
 
         # 5. Courtesy & Acknowledgments

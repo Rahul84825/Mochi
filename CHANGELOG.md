@@ -1,6 +1,6 @@
-# SANTRA — ENGINEERING CHANGELOG
+# JARVIN — ENGINEERING CHANGELOG
 
-All notable changes, bug fixes, architecture overhauls, and verification milestones for SANTRA are documented in this file.
+All notable changes, bug fixes, architecture overhauls, and verification milestones for JARVIN are documented in this file.
 
 ---
 
@@ -133,7 +133,7 @@ All notable changes, bug fixes, architecture overhauls, and verification milesto
   - Removed false pre-dispatch cancellation caused by checking `self.tts_manager._interrupt_event.is_set()` and `self._active_utterance_id != uid` in worker threads.
   - Resolved persistent `WAITING_FOR_NVIDIA` UI hang (> 10 mins) by enclosing all AI request dispatch within `try ... finally` blocks guaranteeing terminal transitions to `STANDBY` or `SLEEPING`.
 - **Anti-Hallucination Regex Tokenization (`core/transcript_validator.py`, `core/jarvis_runtime.py`):**
-  - Fixed tokenizer bug where comma-separated wake words (`Santra,Santra...`) bypassed split-whitespace checks; implemented `re.findall(r'[a-zA-Z0-9]+', text)` to eliminate 75x wake-word loops.
+  - Fixed tokenizer bug where comma-separated wake words (`Jarvin,Jarvin...`) bypassed split-whitespace checks; implemented `re.findall(r'[a-zA-Z0-9]+', text)` to eliminate 75x wake-word loops.
   - Hardened input gate in worker thread to drop low-information fragments (`And else.`, `Or else.`) before dispatching to AI.
 
 #### Added
@@ -147,7 +147,7 @@ All notable changes, bug fixes, architecture overhauls, and verification milesto
 #### Added
 - **Master Latency & STT Regression Suite (`tests/test_latency_and_stt_regression.py`):** 15 unit/integration tests verifying anti-hallucination STT filters, zero-delay routing (< 10ms), truthful timeout attribution, prompt cancellation pass-through, reasoning markdown stripping, and fine-grained UI state transitions.
 - **Granular Pipeline State Machine (`ui/state_machine.py`, `core/jarvis_runtime.py`, `ui/main_window.py`):** Introduced transparent latency stages: `VALIDATING_INPUT`, `ROUTING`, `WAITING_FOR_NVIDIA`, `GENERATING_RESPONSE`, `STREAMING_RESPONSE`, `COMPLETED`, `CANCELLED`, `TIMED_OUT` with distinct HUD visual themes.
-- **Whisper Hallucination Suppression Filters (`core/transcript_validator.py`, `core/transcriber.py`):** Multi-factor rejection for repetitive wake-word loops (e.g. 75x "Santra"), decoder `compression_ratio > 2.4` threshold enforcement, low-info prepositional fragments ("And else."), and pure wake-word addresses ("Santra", "Hey Santra").
+- **Whisper Hallucination Suppression Filters (`core/transcript_validator.py`, `core/transcriber.py`):** Multi-factor rejection for repetitive wake-word loops (e.g. 75x "Jarvin"), decoder `compression_ratio > 2.4` threshold enforcement, low-info prepositional fragments ("And else."), and pure wake-word addresses ("Jarvin", "Hey Jarvin").
 
 #### Optimized & Fixed
 - **NVIDIA NIM Model & TTFT Overhaul (`config.json`, `config.py`, `.env`, `core/ai/providers/nvidia_provider.py`):**
@@ -206,8 +206,8 @@ All notable changes, bug fixes, architecture overhauls, and verification milesto
 ### Master Engineering Stage 1: Architecture Audit & Intelligence Blueprint
 
 #### Audited & Documented
-- **System Architecture Baseline:** Completed comprehensive forensic audit across all 95 tool capabilities, routing engines, memory layers, and UI Automation services ([`SANTRA_STAGE_1_AUDIT_REPORT.md`](SANTRA_STAGE_1_AUDIT_REPORT.md)).
-- **System Architecture Blueprint:** Authored authoritative specification covering 3-Layer Intelligence Routing, Unified 5-Tier Memory, Desktop Perception, and the Interaction State Machine ([`SANTRA_ARCHITECTURE.md`](SANTRA_ARCHITECTURE.md)).
+- **System Architecture Baseline:** Completed comprehensive forensic audit across all 95 tool capabilities, routing engines, memory layers, and UI Automation services ([`JARVIN_STAGE_1_AUDIT_REPORT.md`](JARVIN_STAGE_1_AUDIT_REPORT.md)).
+- **System Architecture Blueprint:** Authored authoritative specification covering 3-Layer Intelligence Routing, Unified 5-Tier Memory, Desktop Perception, and the Interaction State Machine ([`JARVIN_ARCHITECTURE.md`](JARVIN_ARCHITECTURE.md)).
 - **Project Backlog:** Formulated prioritized implementation backlog across Stages 2 through 5 ([`BACKLOG.md`](BACKLOG.md)).
 
 #### Fixed (Pre-Stage 1 Baseline Hardening)
@@ -230,7 +230,7 @@ All notable changes, bug fixes, architecture overhauls, and verification milesto
 #### Fixed
 - **Process Exit Code 3221226505:** Eliminated unsafe background C-extension crashes during audio device polling.
 - **Audio Hot-Swap Stream Recovery:** Built automatic stream recovery and resampler reinitialization upon USB/Bluetooth headphone disconnection.
-- **Indian Accent Wake-Word Adaptation:** Tuned phonetic normalizer and acoustic models to reliably trigger on `"Santra"`, `"Samtra"`, and `"Suntra"`.
+- **Indian Accent Wake-Word Adaptation:** Tuned phonetic normalizer and acoustic models to reliably trigger on `"Jarvin"`, `"Samtra"`, and `"Suntra"`.
 
 ---
 

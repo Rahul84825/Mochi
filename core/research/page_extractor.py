@@ -1,4 +1,4 @@
-"""Page Content & Specification Extractor for SANTRA Research Engine.
+"""Page Content & Specification Extractor for JARVIN Research Engine.
 Extracts clean, sandboxed text, structured pricing, specifications, and metadata
 from accessible web pages with redirect validation and bot-challenge detection.
 """

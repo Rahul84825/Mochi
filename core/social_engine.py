@@ -106,8 +106,8 @@ class SocialEngine:
     def get_identity_response(self, sub_type: str = "general") -> str:
         """Returns accurate, truthful identity responses based on system config."""
         self._last_social_type = "identity"
-        name = getattr(config, "assistant_name", "Santra")
-        full_name = getattr(config, "full_name", "Santra AI Desktop Assistant")
+        name = getattr(config, "assistant_name", "Jarvin")
+        full_name = getattr(config, "full_name", "Jarvin AI Desktop Assistant")
         creator = getattr(config, "creator_name", "").strip()
         purpose = getattr(config, "project_purpose", "local computer control and intelligent automation.")
 
@@ -207,7 +207,7 @@ class SocialEngine:
                 "evening": "Good evening, Sir. Atmospheric and system status optimal. Ready for commands.",
                 "afternoon": "Good afternoon, Sir. Subroutines synchronized. What is our objective?",
                 "night": "Good night, Sir. Entering low-power surveillance mode.",
-                "general": "SANTRA online and standing by. What shall we achieve today, Sir?",
+                "general": "JARVIN online and standing by. What shall we achieve today, Sir?",
                 "how_are_you": "Fully charged and functioning at peak computational capability, Sir.",
                 "whats_up": "Scanning local environment... all quiet, Sir. Awaiting your lead.",
                 "thanks": "Always an honor to serve, Sir.",
@@ -353,7 +353,7 @@ class SocialEngine:
     def get_dramatic_intro(self) -> str:
         """Returns a dramatic, futuristic AI self-introduction."""
         self._last_social_type = "intro"
-        name = getattr(config, "assistant_name", "Santra")
+        name = getattr(config, "assistant_name", "Jarvin")
         full_name = getattr(config, "full_name", "Just A Rather Very Intelligent System")
         return (
             f"I am {name} — {full_name}. Engineered for precision desktop control, "

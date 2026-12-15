@@ -1,6 +1,14 @@
-# Windows feature verification, 4 December 2026
+# Jarvin Windows feature verification
 
-Santra on Windows, Python 3.14. Each of the 95 registered command-palette phrases passed its routing assertion. The table records the strongest additional evidence collected for that feature. Some examples use different data or applications from the palette phrase.
+## 15 December 2026 regression run
+
+Python 3.14.7 on Windows. All 624 tests in the five feature-check groups passed. The 37-test catalog rerun also passed after adding a migration test for the previous name. Another 145 checks passed across browser, messaging, OS, application discovery, search, workspace, speech, cache and system-information modules. The first run exceeded the 5 ms local retrieval budget once at 6.93 ms. The threshold stayed at 5 ms for the passing rerun.
+
+Text checks verified “Jarvin”, “Jar Vin”, “Jarwin” and “Jarvis” with a trailing command. The provider manager completed a request against a local Ollama HTTP fixture. The Ubuntu machine and live microphone remain unverified.
+
+## 4 December 2026 desktop and feature checks
+
+Jarvin on Windows, Python 3.14. Each of the 95 registered command-palette phrases passed its routing assertion. The table records the strongest additional evidence collected for that feature. Some examples use different data or applications from the palette phrase.
 
 Live means a Windows or browser outcome was observed. Local browser means a real Chrome window with a disposable submission endpoint. Runtime means the text command returned a result with microphone and audio playback substituted. Fixture means controlled local data or UI. Adapter means a downstream service or OS effect was simulated.
 
@@ -57,7 +65,7 @@ Live means a Windows or browser outcome was observed. Local browser means a real
 | `standby_control` | enter standby | Fixture | Local reflex sleep action checked. Hands-free wake and resume on this microphone remain unverified. |
 | `run_terminal` | run terminal command git status | Fixture | Ran a simple local command and checked its result. |
 | `check_port` | check port 5000 | Live | Read the requested system state on this PC. |
-| `switch_project` | switch project to Santra | Fixture | Set and retrieved the selected project from a test registry. |
+| `switch_project` | switch project to Jarvin | Fixture | Set and retrieved the selected project from a test registry. |
 | `draft_content` | draft an email about the meeting | Fixture | Generated a meeting email with the local template while AI availability was disabled. |
 | `explain_concept` | explain binary search | Blocked | The runtime reported that external providers were unavailable for “explain binary search”. No generated answer verified. |
 | `calculate_math` | calculate 25 times 4 | Runtime | Received 100, a local time, or an explanation of the available session history. |
@@ -107,7 +115,7 @@ Live means a Windows or browser outcome was observed. Local browser means a real
 | Command | What was verified |
 |---|---|
 | Split Chrome and Integrity, side-by-side. | The scoped recognition alias reached the local layout handler. Windows reported Chrome on the left and Antigravity on the right. |
-| Split Chrome, and Antigravity, side by side. | Both real window rectangles matched the requested halves. With two Chrome windows, Santra requested a window title. |
+| Split Chrome, and Antigravity, side by side. | Both real window rectangles matched the requested halves. With two Chrome windows, Jarvin requested a window title. |
 | Split in sideby side. | The text entry point proposed Chrome and Antigravity and accepted “No” to cancel. |
 | Close chatbox. Open Antigravity chats. | Issued separately. Each reported the observed state of the Agent panel toggle. |
 | Edit the message to Rahul Chaudhary. | The Antigravity right-side composer returned the exact replacement through UI Automation TextPattern. Its ValuePattern still held the old text. |
@@ -116,7 +124,7 @@ Live means a Windows or browser outcome was observed. Local browser means a real
 | Send that. | A disposable Chrome page counted one submission. A repeated request left the count at one. An independent Chrome check changed the field after approval preparation and verified that the alternate message handler withheld Enter. |
 | Type ‘System update scheduled.’ into my open ChatGPT tab | Verified the selected chatgpt.com tab, exact text and unchanged tab count. “No” left the draft in place. |
 
-During a repeat Chrome edit test, a selection shortcut produced an unexpected character and Santra stopped the edit. Chrome fields exposing a writable accessibility value now use that interface for replacement. Three consecutive replacements returned the exact requested text on the local page. Clearing and a subsequent approved submission also passed.
+During a repeat Chrome edit test, a selection shortcut produced an unexpected character and Jarvin stopped the edit. Chrome fields exposing a writable accessibility value now use that interface for replacement. Three consecutive replacements returned the exact requested text on the local page. Clearing and a subsequent approved submission also passed.
 
 ## Release checks still open
 

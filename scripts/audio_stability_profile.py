@@ -1,5 +1,5 @@
 """
-SANTRA Iteration 14: Automated Audio Stability & Endurance Profile.
+JARVIN Iteration 14: Automated Audio Stability & Endurance Profile.
 Simulates real-world usage across 60 minute-intervals:
 - 1 hot-swap event every 3 minutes (20 hot-swaps total)
 - 1 speech recognition event every 1 minute (60 recognition events total)
@@ -26,7 +26,7 @@ from core.audio_device_resolver import resolve_audio_input_device
 
 def run_stability_profile(accelerated: bool = True):
     print("=" * 80)
-    print("SANTRA ITERATION 14: 60-INTERVAL AUDIO ENDURANCE & STABILITY PROFILE")
+    print("JARVIN ITERATION 14: 60-INTERVAL AUDIO ENDURANCE & STABILITY PROFILE")
     print(f"Mode: {'Accelerated Benchmark (Zero Waste)' if accelerated else 'Realtime 60-Minute Profile'}")
     print("=" * 80)
 

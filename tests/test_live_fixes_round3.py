@@ -205,7 +205,7 @@ class TestBug3AcousticPunctuationAndTyping(unittest.TestCase):
             mock_clip_copy.assert_called_with("console.log(")
 
     def test_03_typing_hides_and_restores_hud(self):
-        """Verifies type_into_input_box temporarily hides SANTRA HUD for 150ms and restores it."""
+        """Verifies type_into_input_box temporarily hides JARVIN HUD for 150ms and restores it."""
         mock_runtime = MagicMock()
         mock_runtime.panel_visibility_cb = MagicMock()
 

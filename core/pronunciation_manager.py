@@ -6,24 +6,23 @@ from typing import Tuple, List, Dict, Any, Optional
 logger = logging.getLogger("Jarvis.PronunciationManager")
 
 class PronunciationManager:
-    """Acoustic Pronunciation Intelligence & Variant Management for SANTRA.
+    """Acoustic Pronunciation Intelligence & Variant Management for JARVIN.
     Handles Indian English accent adaptations, phonetic variations,
     negative confuser rejection, and context-safe STT normalization.
     """
 
-    CANONICAL_NAME = "Santra"
+    CANONICAL_NAME = "Jarvin"
 
     # Acoustically validated pronunciation variants for Indian English accent
     DEFAULT_VARIANTS = [
-        "santra",
-        "samtra",
+        "jarvin",
+        "jar vin", "jar-vin", "jarwin", "samtra",
         "suntra",
         "sumtra",
         "santhra",
         "san tra",
         "san-tra",
         "sandra",
-        "santram",
         "shantra"
     ]
 
@@ -80,7 +79,7 @@ class PronunciationManager:
     def _compile_patterns(self):
         """Pre-compiles regex patterns for high-throughput zero-latency matching."""
         # Clean variant list and sort longest first for greedy matching
-        clean_variants = sorted(list(set(v.lower().strip() for v in self.variants + ["santra"])), key=len, reverse=True)
+        clean_variants = sorted(list(set(v.lower().strip() for v in self.variants + ["jarvin"])), key=len, reverse=True)
         # Escape for regex and allow hyphen/space flexibility
         variant_escaped = []
         for v in clean_variants:
@@ -91,7 +90,7 @@ class PronunciationManager:
         greetings_regex = "|".join(re.escape(g) for g in self.GREETING_PREFIXES)
 
         # Pattern for assistant address at the beginning of an utterance
-        # e.g., "Hey Santra, ...", "Samtra: ...", "Namaste Suntra ..."
+        # e.g., "Hey Jarvin, ...", "Samtra: ...", "Namaste Suntra ..."
         self.prefix_pattern = re.compile(
             rf"^\s*(?:({greetings_regex})\s+)?({variants_regex})(?:'s)?\b\s*[,:]?\s*(.*)$",
             re.IGNORECASE | re.DOTALL
@@ -113,14 +112,14 @@ class PronunciationManager:
             return True
         for confuser in self.NEGATIVE_CONFUSERS:
             if re.search(rf"\b{re.escape(confuser)}\b", clean):
-                # Ensure it's not a legitimate "Hey Santra" utterance that also mentions "center"
+                # Ensure it's not a legitimate "Hey Jarvin" utterance that also mentions "center"
                 # If the confuser is the sole or dominant token, flag it
                 tokens = clean.split()
-                if len(tokens) <= 3 and confuser in clean and not any(v in clean for v in ["santra", "samtra", "suntra"]):
+                if len(tokens) <= 3 and confuser in clean and not any(v in clean for v in ["jarvin", "samtra", "suntra"]):
                     return True
         return False
 
-    def phonetic_similarity(self, candidate: str, target: str = "santra") -> float:
+    def phonetic_similarity(self, candidate: str, target: str = "jarvin") -> float:
         """Calculates normalized phonetic/string similarity ratio."""
         c = re.sub(r"[^a-z]", "", candidate.lower())
         t = re.sub(r"[^a-z]", "", target.lower())
@@ -181,8 +180,8 @@ class PronunciationManager:
         """Extracts assistant address status, canonical name, and trailing command.
 
         Examples:
-            "Santra, open Chrome" -> (True, "Santra", "open Chrome")
-            "Hey Samtra, explain this code" -> (True, "Santra", "explain this code")
+            "Jarvin, open Chrome" -> (True, "Jarvin", "open Chrome")
+            "Hey Samtra, explain this code" -> (True, "Jarvin", "explain this code")
             "Open Chrome" -> (False, "", "Open Chrome")
 
         Returns:
@@ -213,7 +212,7 @@ class PronunciationManager:
         return False, "", raw
 
     def contextual_normalize(self, text: str) -> Tuple[str, Dict[str, Any]]:
-        """Contextually normalizes assistant-addressing variants to canonical 'Santra'
+        """Contextually normalizes assistant-addressing variants to canonical 'Jarvin'
         while preserving all subsequent command arguments, technical words, and code intact.
 
         Args:
@@ -227,11 +226,11 @@ class PronunciationManager:
 
         is_addressed, canonical_name, command = self.extract_wake_and_command(text)
         if is_addressed:
-            # Reconstruct clean text: "Santra, <command>" or "Santra" if standalone greeting
+            # Reconstruct clean text: "Jarvin, <command>" or "Jarvin" if standalone greeting
             if command:
-                normalized_text = f"Santra, {command}"
+                normalized_text = f"Jarvin, {command}"
             else:
-                normalized_text = "Santra"
+                normalized_text = "Jarvin"
             return normalized_text, {
                 "is_addressed": True,
                 "canonical": canonical_name,

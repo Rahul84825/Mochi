@@ -1,7 +1,7 @@
-"""Acoustic Dataset Harness, Evaluator & Metrics Benchmark for SANTRA Wake-Word Intelligence.
+"""Acoustic Dataset Harness, Evaluator & Metrics Benchmark for JARVIN Wake-Word Intelligence.
 
 Provides a versioned, reproducible benchmark evaluating:
-- Wake-word recall across Indian English pronunciation variants (Santra, Samtra, Suntra, San-tra, etc.)
+- Wake-word recall across Indian English pronunciation variants (Jarvin, Samtra, Suntra, San-tra, etc.)
 - False Acceptance Rate (FAR) / False activations on negative confuser words and conversational speech
 - False Rejection Rate (FRR)
 - Trailing command preservation accuracy
@@ -54,20 +54,20 @@ class WakeWordEvaluator:
         """
         cases = [
             # 1. Canonical & Indian Accent Positive Cases
-            TestCase("POS-001", "Santra, open Chrome", True, "santra", "open chrome", "canonical", "session_01"),
+            TestCase("POS-001", "Jarvin, open Chrome", True, "jarvin", "open chrome", "canonical", "session_01"),
             TestCase("POS-002", "Samtra, open Chrome", True, "samtra", "open chrome", "accent_variant", "session_01"),
-            TestCase("POS-003", "Hey Santra, search YouTube for Valorant", True, "santra", "search youtube for valorant", "accent_variant", "session_01"),
-            TestCase("POS-004", "Santra, explain the code on my screen", True, "santra", "explain the code on my screen", "trailing_command", "session_01"),
-            TestCase("POS-005", "Santra, go to sleep", True, "santra", "go to sleep", "system_control", "session_01"),
+            TestCase("POS-003", "Hey Jarvin, search YouTube for Valorant", True, "jarvin", "search youtube for valorant", "accent_variant", "session_01"),
+            TestCase("POS-004", "Jarvin, explain the code on my screen", True, "jarvin", "explain the code on my screen", "trailing_command", "session_01"),
+            TestCase("POS-005", "Jarvin, go to sleep", True, "jarvin", "go to sleep", "system_control", "session_01"),
             TestCase("POS-006", "Suntra, open VS Code", True, "suntra", "open vscode", "accent_variant", "session_02"),
             TestCase("POS-007", "Hey Samtra, open Chrome", True, "samtra", "open chrome", "greeting_prefix", "session_02"),
-            TestCase("POS-008", "Namaste Santra, tell me the time", True, "santra", "tell me the time", "greeting_prefix", "session_02"),
+            TestCase("POS-008", "Namaste Jarvin, tell me the time", True, "jarvin", "tell me the time", "greeting_prefix", "session_02"),
             TestCase("POS-009", "San-tra, take a screenshot", True, "san-tra", "take screenshot", "syllable_stress", "session_03"),
             TestCase("POS-010", "Santhra, mute audio", True, "santhra", "mute", "accent_variant", "session_03"),
             TestCase("POS-011", "Sandra, open notepad", True, "sandra", "open notepad", "voiced_stop", "session_03"),
-            TestCase("POS-012", "Santram, list open windows", True, "santram", "list open windows", "nasal_coda", "session_03"),
-            TestCase("POS-013", "Santra, calculate five plus seven", True, "santra", "calculate five plus seven", "trailing_command", "session_01"),
-            TestCase("POS-014", "Santra open Chrome", True, "santra", "open chrome", "immediate_command", "session_01"),
+            TestCase("POS-012", "Jarwin, list open windows", True, "jarwin", "list open windows", "nasal_coda", "session_03"),
+            TestCase("POS-013", "Jarvin, calculate five plus seven", True, "jarvin", "calculate five plus seven", "trailing_command", "session_01"),
+            TestCase("POS-014", "Jarvin open Chrome", True, "jarvin", "open chrome", "immediate_command", "session_01"),
             TestCase("POS-015", "Samtra explain this code", True, "samtra", "explain this code", "code_preservation", "session_02"),
 
             # 2. Negative Confusers & Everyday Conversation (MUST NOT TRIGGER!)
@@ -191,8 +191,8 @@ class WakeWordEvaluator:
         baseline_cmd_ok = 0
 
         # Legacy wake words list from old codebase
-        old_wake_words = ["santra", "jarvis"]
-        old_phonetic = ["santra", "sandra", "santa", "santhra", "samtra", "santana", "santram", "shantra", "device", "garbage", "charles", "travis"]
+        old_wake_words = ["jarvin", "jarvis"]
+        old_phonetic = ["jarvin", "sandra", "santa", "santhra", "samtra", "santana", "jarwin", "shantra", "device", "garbage", "charles", "travis"]
 
         for case in self.test_cases:
             u_clean = case.utterance.lower().strip()

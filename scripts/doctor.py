@@ -1,5 +1,5 @@
 """
-SANTRA — Production Pre-Flight Diagnostic Doctor
+JARVIN — Production Pre-Flight Diagnostic Doctor
 Fast, read-only CLI diagnostic that verifies environment integrity, portability,
 database health, audio/IDE availability, system headroom, and lazy-loading compliance.
 """
@@ -17,7 +17,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 
-class SantraDoctor:
+class JarvinDoctor:
     def __init__(self):
         self.root = PROJECT_ROOT
         self.results = []
@@ -244,7 +244,7 @@ class SantraDoctor:
 
     def run(self):
         print("================================================================================")
-        print("                  SANTRA PRE-FLIGHT SYSTEM HEALTH DOCTOR                        ")
+        print("                  JARVIN PRE-FLIGHT SYSTEM HEALTH DOCTOR                        ")
         print("================================================================================")
         self.check_python_and_deps()
         self.check_path_portability()
@@ -291,6 +291,6 @@ class SantraDoctor:
 
 
 if __name__ == "__main__":
-    doc = SantraDoctor()
+    doc = JarvinDoctor()
     code = doc.run()
     sys.exit(code)

@@ -191,7 +191,7 @@ class TestSilenceAndHallucinationPrevention(unittest.TestCase):
             runtime.stop()
 
     def test_08_tts_output_does_not_trigger_commands(self):
-        """8. Santra's own TTS output does not trigger commands (echo suppression)."""
+        """8. Jarvin's own TTS output does not trigger commands (echo suppression)."""
         executed = []
 
         with patch("sounddevice.InputStream"):
@@ -299,7 +299,7 @@ class TestSilenceAndHallucinationPrevention(unittest.TestCase):
             runtime.listener._sleep_mode = True
 
             # Trigger wake word -> puts assistant into LISTENING mode
-            runtime._on_wakeword("santra")
+            runtime._on_wakeword("jarvin")
             self.assertEqual(runtime.current_status, "LISTENING", "Wake word must transition from SLEEPING to LISTENING.")
             self.assertFalse(runtime.listener._sleep_mode, "Listener sleep mode must be cleared.")
             runtime.stop()

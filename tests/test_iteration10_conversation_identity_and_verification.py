@@ -1,4 +1,4 @@
-"""SANTRA Iteration 10 - Conversation Identity, Submission Verification & Reliability Test Suite.
+"""JARVIN Iteration 10 - Conversation Identity, Submission Verification & Reliability Test Suite.
 Exhaustively tests:
 1. ChatGPT conversation identity protection against tab/window/profile/conversation switching.
 2. Antigravity submission verification separating KEYSTROKE_SENT from PROMPT_ACCEPTED.
@@ -42,14 +42,14 @@ class TestChatGPTConversationIdentityAdversarial(unittest.TestCase):
 
     def test_critical_adversarial_conversation_switch_in_same_window_blocked(self):
         """CRITICAL: Switching ChatGPT conversation within the same Chrome window blocks submission."""
-        # 1. Capture initial conversation identity for 'SANTRA' chat
+        # 1. Capture initial conversation identity for 'JARVIN' chat
         initial_identity = ChatGPTConversationIdentity(
             process_id=1000,
             profile_name="Default",
             tab_id="tab-1",
-            url="https://chatgpt.com/c/santra-convo-uuid-1",
-            conversation_id="santra-convo-uuid-1",
-            title="SANTRA Project Conversation"
+            url="https://chatgpt.com/c/jarvin-convo-uuid-1",
+            conversation_id="jarvin-convo-uuid-1",
+            title="JARVIN Project Conversation"
         )
 
         draft = self.draft_mgr.create_draft(
@@ -280,8 +280,8 @@ class TestFolderManagementReliability(unittest.TestCase):
     """Phase 6: Folder management reliability with nested, hidden, and Unicode files."""
 
     def setUp(self):
-        self.temp_dir = tempfile.mkdtemp(prefix="santra_iteration10_ws_")
-        self.state_file = Path(self.temp_dir) / ".santra_recent.json"
+        self.temp_dir = tempfile.mkdtemp(prefix="jarvin_iteration10_ws_")
+        self.state_file = Path(self.temp_dir) / ".jarvin_recent.json"
         self.ws_mgr = WorkspaceManager(state_file=self.state_file)
 
     def tearDown(self):

@@ -1,4 +1,4 @@
-"""SANTRA Unified Interaction Layer - Workspace Manager.
+"""JARVIN Unified Interaction Layer - Workspace Manager.
 Provides verified, safe workspace and folder management across Windows and Ubuntu.
 Guarantees:
 - Safe path resolution and sandbox / system-root rejection.
@@ -18,7 +18,7 @@ import logging
 from pathlib import Path
 from typing import Optional, List, Dict, Any, Tuple
 
-logger = logging.getLogger("Santra.WorkspaceManager")
+logger = logging.getLogger("Jarvin.WorkspaceManager")
 
 
 class WorkspaceManager:
@@ -290,7 +290,7 @@ class WorkspaceManager:
                             matches.append(r_item)
                             visited.add(str(r_item))
                         # Check 1 level deeper for 'Projects' subdirectories
-                        if item.name.lower() in ["projects", "santra projects", "workspace"]:
+                        if item.name.lower() in ["projects", "jarvin projects", "workspace"]:
                             try:
                                 for sub in item.iterdir():
                                     if sub.is_dir() and sub.name.lower() == clean_target:

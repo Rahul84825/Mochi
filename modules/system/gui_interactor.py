@@ -1,4 +1,4 @@
-"""Safe GUI Interactor & Draft-and-Confirm Safety Gate for SANTRA.
+"""Safe GUI Interactor & Draft-and-Confirm Safety Gate for JARVIN.
 
 Provides input box grounding, high-fidelity Unicode typing via clipboard injection,
 and strict safety confirmation gates for any external side effects.
@@ -42,7 +42,7 @@ from modules.system.screen_perception import (
     get_top_visible_window,
 )
 
-logger = logging.getLogger("Santra.GuiInteractor")
+logger = logging.getLogger("Jarvin.GuiInteractor")
 
 
 def focus_window_by_hwnd(hwnd: int) -> bool:
@@ -169,7 +169,7 @@ def type_into_input_box(
     except Exception as norm_err:
         logger.debug(f"[GUI_INTERACTOR] Syntax normalization notice: {norm_err}")
 
-    # 1. Identify the most recent non-SANTRA, non-overlay application window
+    # 1. Identify the most recent non-JARVIN, non-overlay application window
     top_hwnd, top_title = None, ""
     try:
         top_hwnd, top_title = get_top_visible_window()
@@ -186,7 +186,7 @@ def type_into_input_box(
             window_title = getattr(eff_win, "Name", "") or window_title
             target_hwnd = getattr(eff_win, "NativeWindowHandle", None)
 
-    # 2. Automatically hide/minimize SANTRA HUD so active foreground becomes the editor/browser behind SANTRA
+    # 2. Automatically hide/minimize JARVIN HUD so active foreground becomes the editor/browser behind JARVIN
     hud_hidden = False
     if runtime:
         if hasattr(runtime, "panel_visibility_cb") and runtime.panel_visibility_cb:

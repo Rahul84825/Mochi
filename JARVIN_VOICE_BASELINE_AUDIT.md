@@ -1,4 +1,4 @@
-# SANTRA — VOICE INTELLIGENCE BASELINE AUDIT
+# JARVIN — VOICE INTELLIGENCE BASELINE AUDIT
 
 **Date:** November 5, 2026  
 **Auditor:** Principal AI Systems Engineer & Speech Pipeline Specialist  
@@ -9,7 +9,7 @@
 
 ## 1. PIPELINE TOPOLOGY & TRACE
 
-The actual voice and text interaction pipeline in SANTRA was traced from hardware capture through to execution:
+The actual voice and text interaction pipeline in JARVIN was traced from hardware capture through to execution:
 
 ```
 [Hardware Microphone] (16kHz / 48kHz mono/stereo)
@@ -20,12 +20,12 @@ The actual voice and text interaction pipeline in SANTRA was traced from hardwar
        ↓
  ┌────────────────────────────────────────────────────────┐
  │ In Standby:                                            │
- │ - Feeds 16-bit PCM frames to SantraWakeWordDetector    │
+ │ - Feeds 16-bit PCM frames to JarvinWakeWordDetector    │
  │ - Maintains 0.5s pre-roll ring buffer                  │
  │ - Runs energy VAD hysteresis (onset & hold thresholds) │
  └────────────────────────────────────────────────────────┘
        ↓
- [Wake-Word Spotted: "Hey Santra"]
+ [Wake-Word Spotted: "Hey Jarvin"]
        ↓
  [core/listener.py: trigger_manual_recording]
  (Switches to speech recording; gathers audio chunks until silence or max_duration)
@@ -50,13 +50,13 @@ The actual voice and text interaction pipeline in SANTRA was traced from hardwar
 ## 2. AUDIT QUESTIONS & VERIFIED FINDINGS
 
 ### 1. Is wake-word detection independent of the normal STT pipeline?
-- **Finding:** Partially coupled. `SantraWakeWordDetector` runs on a dedicated background thread (`SantraWakeWordThread`), but shares the underlying Faster-Whisper model instance with `SpeechTranscriber` via `set_shared_model()`. While this prevents loading two 150MB+ models into RAM, concurrent inference on CPU threads can cause latency contention.
+- **Finding:** Partially coupled. `JarvinWakeWordDetector` runs on a dedicated background thread (`JarvinWakeWordThread`), but shares the underlying Faster-Whisper model instance with `SpeechTranscriber` via `set_shared_model()`. While this prevents loading two 150MB+ models into RAM, concurrent inference on CPU threads can cause latency contention.
 
-### 2. Does the microphone remain active while SANTRA is in standby?
+### 2. Does the microphone remain active while JARVIN is in standby?
 - **Finding:** Yes. `SpeechListener` keeps a continuous audio stream open to supply PCM frames to the wake-word detector and compute ambient RMS noise floors for adaptive VAD hysteresis.
 
 ### 3. Does VAD prematurely cut off words or the beginning/end of sentences?
-- **Finding:** Yes. When transitioning from wake-word detection to active recording via `trigger_manual_recording()`, the pre-roll buffer was previously cleared, discarding initial command words if the user spoke the command continuously in a single breath (e.g. *"Hey Santra open Valorant"*).
+- **Finding:** Yes. When transitioning from wake-word detection to active recording via `trigger_manual_recording()`, the pre-roll buffer was previously cleared, discarding initial command words if the user spoke the command continuously in a single breath (e.g. *"Hey Jarvin open Valorant"*).
 
 ### 4. Is the audio buffer losing initial speech?
 - **Finding:** Confirmed. Clearing `_pre_roll_buffer` during wake transition resulted in lost command prefixes. Additionally, `MIN_CONSECUTIVE_FRAMES = 3` (approx 240ms) delayed onset confirmation, clipping plosive consonants (`p`, `b`, `t`).
@@ -68,7 +68,7 @@ The actual voice and text interaction pipeline in SANTRA was traced from hardwar
 - **Finding:** `core/audio_device_resolver.py` scans DirectSound, MME, and WASAPI endpoints. If an explicit device name is not configured in `config.json`, it selects Windows default input. However, device disconnection recovery occasionally reverted to index 0 rather than the active default communication device.
 
 ### 7. Are multiple audio listeners or STT workers running simultaneously?
-- **Finding:** When `SantraWakeWordDetector` operated in standalone fallback mode, it opened its own `sd.InputStream`, creating two active microphone streams simultaneously. The shared consumer model (`add_audio_consumer`) resolves this when healthy, but fallback recovery needed strict stream cleanup.
+- **Finding:** When `JarvinWakeWordDetector` operated in standalone fallback mode, it opened its own `sd.InputStream`, creating two active microphone streams simultaneously. The shared consumer model (`add_audio_consumer`) resolves this when healthy, but fallback recovery needed strict stream cleanup.
 
 ### 8. Is the STT model being reloaded unnecessarily?
 - **Finding:** No unnecessary reloads. The Faster-Whisper model remains resident once loaded unless idle timeout (600s) elapses.
@@ -95,7 +95,7 @@ The actual voice and text interaction pipeline in SANTRA was traced from hardwar
 
 ## 3. AUDIT CONCLUSION & REPAIR PRIORITIES
 
-1. **Wake-Word & Continuous Audio Capture:** Preserve pre-roll buffer when wake word transitions into speech capture; prevent dropping command words spoken immediately after "Hey Santra".
+1. **Wake-Word & Continuous Audio Capture:** Preserve pre-roll buffer when wake word transitions into speech capture; prevent dropping command words spoken immediately after "Hey Jarvin".
 2. **Contextual Vocabulary in Faster-Whisper:** Dynamically inject installed applications, project names, developer tools, and gaming proper nouns into `initial_prompt`.
 3. **Phonetic Normalization:** Add targeted phonetic corrections in `command_normalizer.py` for `Valorant`, `Antigravity`, `Python`, etc.
 4. **Intent Classification Alignment:**

@@ -1,4 +1,4 @@
-"""Claim and Evidence Extraction Engine for SANTRA Research Engine.
+"""Claim and Evidence Extraction Engine for JARVIN Research Engine.
 Transforms unstructured source snippets and extracted pages into atomic,
 source-attributed EvidenceItem claims and structured ProductEntity listings.
 """

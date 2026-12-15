@@ -17,9 +17,9 @@ from core.project_intelligence.models import SymbolType
 
 class TestProjectIntelligenceAdversarialSecurity(unittest.TestCase):
     def setUp(self):
-        self.test_dir = tempfile.mkdtemp(prefix="santra_sec_test_")
+        self.test_dir = tempfile.mkdtemp(prefix="jarvin_sec_test_")
         self.root_path = Path(self.test_dir)
-        self.outside_dir = tempfile.mkdtemp(prefix="santra_outside_")
+        self.outside_dir = tempfile.mkdtemp(prefix="jarvin_outside_")
         self.outside_path = Path(self.outside_dir)
 
         self.db_path = self.root_path / "test_context.db"
@@ -123,7 +123,7 @@ class TestProjectIntelligenceAdversarialSecurity(unittest.TestCase):
         outside_file = self.outside_path / "system_passwords.txt"
         outside_file.write_text("ADMIN:12345", encoding="utf-8")
 
-        # Attempt relative traversal: ../../santra_outside_...
+        # Attempt relative traversal: ../../jarvin_outside_...
         rel_traversal = f"../../{outside_file.name}"
         res_file, _ = self.scanner.scan_single_file(outside_file, str(self.root_path))
         self.assertIsNone(res_file, "scan_single_file must reject paths outside root.")

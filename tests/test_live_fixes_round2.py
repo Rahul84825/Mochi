@@ -42,7 +42,7 @@ class TestBug1OverlayFiltering(unittest.TestCase):
             "nvcontainer.exe",
             "NVIDIA Share.exe",
             "dwm.exe",
-            "santra"
+            "jarvin"
         }
         for proc in expected_processes:
             self.assertIn(

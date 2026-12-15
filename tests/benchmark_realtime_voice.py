@@ -1,4 +1,4 @@
-"""Santra Real-Time Voice Pipeline Benchmark & Latency Profiler.
+"""Jarvin Real-Time Voice Pipeline Benchmark & Latency Profiler.
 Measures End-to-End Latency:
 - t0: End of user spoken utterance (audio duration endpoint)
 - t1: Final validated transcript available
@@ -80,7 +80,7 @@ def calculate_stats(latencies: List[float]) -> Dict[str, float]:
 
 def run_benchmark():
     print("=" * 80)
-    print("SANTRA REAL-TIME VOICE PIPELINE BENCHMARK (MEASURED HARDWARE)")
+    print("JARVIN REAL-TIME VOICE PIPELINE BENCHMARK (MEASURED HARDWARE)")
     print("=" * 80)
 
     audio_dir = Path("logs/benchmark_audio")

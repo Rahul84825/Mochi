@@ -11,7 +11,7 @@ from core.intent_engine import intent_engine
 normalizer = CommandNormalizer()
 
 test_corpus = [
-    'Hey Santra',
+    'Hey Jarvin',
     'Open Valorant',
     'Search for Valorant settings',
     'Open Antigravity',

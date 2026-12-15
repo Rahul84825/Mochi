@@ -57,7 +57,7 @@ class AISettingsDialog(QDialog):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("SANTRA — AI Provider & API Key Management")
+        self.setWindowTitle("JARVIN — AI Provider & API Key Management")
         self.setMinimumWidth(650)
         self.setMinimumHeight(450)
         self.setStyleSheet("""

@@ -1,4 +1,4 @@
-"""Spotify OAuth 2.0 Authorization Code Flow with PKCE for Santra.
+"""Spotify OAuth 2.0 Authorization Code Flow with PKCE for Jarvin.
 
 Complies with Spotify's official Web API PKCE specifications:
 - No client secret embedded or used (PKCE Native App flow).
@@ -40,8 +40,8 @@ SPOTIFY_SCOPES = [
     "user-read-recently-played"
 ]
 
-CREDENTIAL_TARGET_TOKEN = "Santra_Spotify_Token"
-CREDENTIAL_TARGET_CLIENT = "Santra_Spotify_ClientID"
+CREDENTIAL_TARGET_TOKEN = "Jarvin_Spotify_Token"
+CREDENTIAL_TARGET_CLIENT = "Jarvin_Spotify_ClientID"
 DEFAULT_REDIRECT_URI = "http://127.0.0.1:8888/callback"
 AUTH_URL = "https://accounts.spotify.com/authorize"
 TOKEN_URL = "https://accounts.spotify.com/api/token"
@@ -61,7 +61,7 @@ class SecureTokenStorage:
                 "TargetName": CREDENTIAL_TARGET_TOKEN,
                 "CredentialBlob": payload_str,
                 "Persist": win32cred.CRED_PERSIST_LOCAL_MACHINE,
-                "Comment": "Santra Spotify OAuth Token"
+                "Comment": "Jarvin Spotify OAuth Token"
             })
             logger.info("Spotify tokens securely saved to Windows Credential Manager.")
             return True
@@ -71,7 +71,7 @@ class SecureTokenStorage:
         # Fallback to Windows DPAPI
         try:
             import win32crypt
-            encrypted = win32crypt.CryptProtectData(payload_str.encode("utf-8"), "SantraSpotify", None, None, None, 0)
+            encrypted = win32crypt.CryptProtectData(payload_str.encode("utf-8"), "JarvinSpotify", None, None, None, 0)
             from config import BASE_DIR
             sec_file = BASE_DIR / "memory" / ".spotify_token.bin"
             sec_file.write_bytes(encrypted)
@@ -141,7 +141,7 @@ class SecureTokenStorage:
                 "TargetName": CREDENTIAL_TARGET_CLIENT,
                 "CredentialBlob": client_id,
                 "Persist": win32cred.CRED_PERSIST_LOCAL_MACHINE,
-                "Comment": "Santra Spotify Client ID"
+                "Comment": "Jarvin Spotify Client ID"
             })
             return True
         except Exception as e:
@@ -198,7 +198,7 @@ class _CallbackHandler(BaseHTTPRequestHandler):
                 <!DOCTYPE html>
                 <html>
                 <head>
-                    <title>Santra - Spotify Connection Cancelled</title>
+                    <title>Jarvin - Spotify Connection Cancelled</title>
                     <style>
                         body { background: #01060c; color: #ff5252; font-family: 'Segoe UI', Tahoma, sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
                         .card { background: rgba(10,25,35,0.9); border: 1px solid #ff5252; padding: 40px; border-radius: 8px; text-align: center; max-width: 450px; }
@@ -209,7 +209,7 @@ class _CallbackHandler(BaseHTTPRequestHandler):
                 <body>
                     <div class="card">
                         <h2>AUTHENTICATION CANCELLED</h2>
-                        <p>Spotify authorization was not completed or was cancelled. You may close this window and try again in Santra.</p>
+                        <p>Spotify authorization was not completed or was cancelled. You may close this window and try again in Jarvin.</p>
                     </div>
                 </body>
                 </html>
@@ -219,7 +219,7 @@ class _CallbackHandler(BaseHTTPRequestHandler):
                 <!DOCTYPE html>
                 <html>
                 <head>
-                    <title>Santra - Spotify Connected</title>
+                    <title>Jarvin - Spotify Connected</title>
                     <style>
                         body { background: #01060c; color: #00e5ff; font-family: 'Segoe UI', Tahoma, sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
                         .card { background: rgba(5,15,25,0.95); border: 1px solid #00e5ff; padding: 40px; border-radius: 8px; text-align: center; max-width: 480px; box-shadow: 0 0 30px rgba(0,229,255,0.25); }
@@ -230,9 +230,9 @@ class _CallbackHandler(BaseHTTPRequestHandler):
                 </head>
                 <body>
                     <div class="card">
-                        <h2>SANTRA // <span class="green">SPOTIFY</span></h2>
+                        <h2>JARVIN // <span class="green">SPOTIFY</span></h2>
                         <p>Spotify authorization verified successfully!</p>
-                        <p style="color: #90a4ae; font-size: 13px;">You may safely close this browser tab and return to Santra.</p>
+                        <p style="color: #90a4ae; font-size: 13px;">You may safely close this browser tab and return to Jarvin.</p>
                     </div>
                 </body>
                 </html>
@@ -478,7 +478,7 @@ class SpotifyOAuthManager:
         with self._lock:
             self._tokens = None
             SecureTokenStorage.clear_tokens()
-        logger.info("Spotify account disconnected from Santra.")
+        logger.info("Spotify account disconnected from Jarvin.")
 
 
 # Global singleton instance

@@ -1,4 +1,4 @@
-"""Browser / CDP Search Adapter for SANTRA Research Engine.
+"""Browser / CDP Search Adapter for JARVIN Research Engine.
 Reuses existing BrowserManager and CDPClient to extract content from active browser tabs.
 """
 

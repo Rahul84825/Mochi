@@ -371,12 +371,12 @@ class SpeechTranscriber:
                 pass
 
     def build_contextual_prompt(self) -> str:
-        """Constructs a high-precision decoding prompt incorporating SANTRA identity,
+        """Constructs a high-precision decoding prompt incorporating JARVIN identity,
         installed applications, user projects, developer tooling, and gaming titles.
         Biases Faster-Whisper away from common phonetic misrecognitions.
         """
         terms = [
-            "Santra", "Hey Santra", "Valorant", "Antigravity", "Antigravity IDE",
+            "Jarvin", "Hey Jarvin", "Valorant", "Antigravity", "Antigravity IDE",
             "Python", "VS Code", "Visual Studio Code", "Brave", "Chrome",
             "YouTube", "Spotify", "Notepad", "Mini Project", "Desktop",
             "machine learning", "C++", "PowerShell", "Terminal", "Steam", "Discord"
@@ -399,7 +399,7 @@ class SpeechTranscriber:
                     terms.append(p_name)
         except Exception:
             pass
-        return f"SANTRA desktop assistant. Commands for Valorant, CS2, Antigravity, VS Code, GitHub, Python, React, Node.js, MongoDB, PyQt6, NVIDIA Nemotron. Context: {', '.join(terms)}."
+        return f"JARVIN desktop assistant. Commands for Valorant, CS2, Antigravity, VS Code, GitHub, Python, React, Node.js, MongoDB, PyQt6, NVIDIA Nemotron. Context: {', '.join(terms)}."
 
     def transcribe(self, audio_file_path: str, beam_size: int = None) -> str:
 
@@ -507,7 +507,7 @@ class SpeechTranscriber:
 
         try:
 
-            domain_conditioning = "SANTRA desktop assistant. Commands for Valorant, CS2, Antigravity, VS Code, GitHub, Python, React, Node.js, MongoDB, PyQt6, NVIDIA Nemotron."
+            domain_conditioning = "JARVIN desktop assistant. Commands for Valorant, CS2, Antigravity, VS Code, GitHub, Python, React, Node.js, MongoDB, PyQt6, NVIDIA Nemotron."
             if self.initial_prompt is not None:
                 if domain_conditioning in self.initial_prompt:
                     initial_prompt = self.initial_prompt
@@ -751,7 +751,7 @@ class SpeechTranscriber:
 
                 transcription = re.sub(pattern, repl, transcription, flags=re.IGNORECASE)
 
-            # Apply contextual assistant-addressing normalization (e.g., 'Samtra, open Chrome' -> 'Santra, open Chrome')
+            # Apply contextual assistant-addressing normalization (e.g., 'Samtra, open Chrome' -> 'Jarvin, open Chrome')
 
             # while preserving payload commands and avoiding corrupting ordinary words
 

@@ -1,5 +1,5 @@
 """
-SANTRA Autonomous Learning & Evolution Engine (ALEE)
+JARVIN Autonomous Learning & Evolution Engine (ALEE)
 Skill Developer Module (Stage 4)
 
 Provides:
@@ -24,7 +24,7 @@ from typing import Optional, Dict, Any, List, Tuple
 from core.evolution.storage import EvolutionStorage, evolution_storage
 from core.evolution.collector import ExperienceCollector, evolution_collector
 
-logger = logging.getLogger("Santra.Evolution.SkillDeveloper")
+logger = logging.getLogger("Jarvin.Evolution.SkillDeveloper")
 
 # Explicit honest skill lifecycle states
 VALID_SKILL_STATES = {
@@ -428,7 +428,7 @@ class SkillDeveloper:
                 "trigger_phrases": [
                     "evolution self report",
                     "evolution status",
-                    "santra evolution report",
+                    "jarvin evolution report",
                     "how is your evolution",
                     "system evolution report",
                 ],

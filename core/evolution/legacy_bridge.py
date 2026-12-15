@@ -1,5 +1,5 @@
 """
-SANTRA Autonomous Learning & Evolution Engine (ALEE)
+JARVIN Autonomous Learning & Evolution Engine (ALEE)
 Legacy Memory Bridge Module
 
 Performs safe, idempotent, read-only synchronization from legacy SQLite databases
@@ -16,7 +16,7 @@ import logging
 from typing import Optional, Dict, Any, Set
 from core.evolution.storage import EvolutionStorage, evolution_storage
 
-logger = logging.getLogger("Santra.Evolution.LegacyBridge")
+logger = logging.getLogger("Jarvin.Evolution.LegacyBridge")
 
 
 def get_default_legacy_db_path() -> str:
@@ -26,7 +26,7 @@ def get_default_legacy_db_path() -> str:
 
 
 class LegacyMemoryBridge:
-    """Read-only synchronizer bridging legacy SANTRA memory into ALEE evolution store."""
+    """Read-only synchronizer bridging legacy JARVIN memory into ALEE evolution store."""
 
     def __init__(self, storage: Optional[EvolutionStorage] = None):
         self.storage = storage or evolution_storage

@@ -1,5 +1,5 @@
 """
-SANTRA Autonomous Learning & Evolution Engine (ALEE)
+JARVIN Autonomous Learning & Evolution Engine (ALEE)
 Evolution Storage Module
 
 Provides versioned SQLite storage for experiences, phonetic aliases, and knowledge items
@@ -14,7 +14,7 @@ import logging
 import threading
 from typing import Dict, List, Optional, Any
 
-logger = logging.getLogger("Santra.Evolution.Storage")
+logger = logging.getLogger("Jarvin.Evolution.Storage")
 
 CURRENT_SCHEMA_VERSION = 5
 
@@ -184,9 +184,9 @@ class EvolutionStorage:
                         ("velorant", "valorant", 5, 1),
                         ("anti gravity", "antigravity", 5, 1),
                         ("ante gravity", "antigravity", 5, 1),
-                        ("samtra", "santra", 5, 1),
-                        ("sandra", "santra", 5, 1),
-                        ("santa", "santra", 5, 1),
+                        ("samtra", "jarvin", 5, 1),
+                        ("sandra", "jarvin", 5, 1),
+                        ("santa", "jarvin", 5, 1),
                         ("nemo tron", "nemotron", 5, 1),
                         ("vs code", "vscode", 5, 1),
                         ("visual studio code", "vscode", 5, 1),

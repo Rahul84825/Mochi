@@ -1,4 +1,4 @@
-"""SANTRA Unified Interaction Layer - Draft Manager & Approval State Machine.
+"""JARVIN Unified Interaction Layer - Draft Manager & Approval State Machine.
 Strictly implements cryptographic draft binding, approval gates, TTL expiration,
 and multi-stage submission verification.
 """
@@ -21,7 +21,7 @@ from core.workspace_interaction.interaction_models import (
     SubmissionVerificationStatus
 )
 
-logger = logging.getLogger("Santra.DraftManager")
+logger = logging.getLogger("Jarvin.DraftManager")
 
 
 class DraftState(str, Enum):
@@ -227,11 +227,11 @@ class DraftManager:
 
         # Strip common politeness prefixes / suffixes
         stripped = clean
-        for prefix in ["santra ", "jarvis ", "please ", "yes ", "yeah ", "yep "]:
+        for prefix in ["jarvin ", "jarvis ", "please ", "yes ", "yeah ", "yep "]:
             if stripped.startswith(prefix):
                 stripped = stripped[len(prefix):].strip()
 
-        for suffix in [" please", " santra", " jarvis", " now", " then"]:
+        for suffix in [" please", " jarvin", " jarvis", " now", " then"]:
             if stripped.endswith(suffix):
                 stripped = stripped[:-len(suffix)].strip()
 

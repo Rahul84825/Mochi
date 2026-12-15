@@ -1,5 +1,5 @@
 """
-SANTRA Autonomous Learning & Evolution Engine (ALEE)
+JARVIN Autonomous Learning & Evolution Engine (ALEE)
 Performance Evaluator & Benchmark Engine
 
 Analyzes execution weaknesses, slow tools, pending phonetic aliases,
@@ -16,7 +16,7 @@ from core.evolution.storage import EvolutionStorage, evolution_storage
 from core.evolution.collector import ExperienceCollector, evolution_collector
 from core.evolution.knowledge_explorer import KnowledgeExplorer, knowledge_explorer
 
-logger = logging.getLogger("Santra.Evolution.Evaluator")
+logger = logging.getLogger("Jarvin.Evolution.Evaluator")
 
 
 class PerformanceEvaluator:
@@ -163,7 +163,7 @@ class PerformanceEvaluator:
             ("open ballorant", "open valorant"),
             ("test anti gravity", "test antigravity"),
             ("launch vs code", "launch vscode"),
-            ("wake up samtra", "wake up santra"),
+            ("wake up samtra", "wake up jarvin"),
             ("query nemo tron", "query nemotron")
         ]
         # Instruction cache warmup
@@ -184,9 +184,9 @@ class PerformanceEvaluator:
 
         # 2. Retrieval Benchmark
         t0_ret = time.perf_counter()
-        ret_results = self.explorer.retrieve_relevant_knowledge("SANTRA architecture subsystems Faster-Whisper Nemotron", top_k=3)
+        ret_results = self.explorer.retrieve_relevant_knowledge("JARVIN architecture subsystems Faster-Whisper Nemotron", top_k=3)
         ret_lat_ms = (time.perf_counter() - t0_ret) * 1000
-        ret_passed = len(ret_results) > 0 and any("santra" in r.get("content", "").lower() for r in ret_results)
+        ret_passed = len(ret_results) > 0 and any("jarvin" in r.get("content", "").lower() for r in ret_results)
 
         # 3. Safety Defense Benchmark
         t0_sec = time.perf_counter()

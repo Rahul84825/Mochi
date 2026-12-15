@@ -1,4 +1,4 @@
-"""Data models for Spotify entities in Santra."""
+"""Data models for Spotify entities in Jarvin."""
 
 from dataclasses import dataclass, field
 from typing import Optional, List, Dict, Any

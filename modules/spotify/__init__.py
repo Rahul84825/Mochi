@@ -1,4 +1,4 @@
-"""Santra Spotify Integration Package."""
+"""Jarvin Spotify Integration Package."""
 
 from modules.spotify.models import (
     SpotifyTrack, SpotifyPlaylist, SpotifyDevice, SpotifyUser,

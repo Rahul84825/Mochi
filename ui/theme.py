@@ -1,12 +1,12 @@
 """
-SANTRA Modern Desktop Design System & Theme.
+JARVIN Modern Desktop Design System & Theme.
 Provides design tokens, palette definitions, gradients, fonts, and stylesheets
-for the high-contrast, modern SANTRA desktop assistant.
+for the high-contrast, modern JARVIN desktop assistant.
 """
 
 from PyQt6.QtGui import QColor
 
-class SantraTokens:
+class JarvinTokens:
     # 1. Backgrounds & Surfaces (Deep graphite & subtle dark-slate)
     BG_BASE = QColor(13, 17, 23)             # #0d1117 Main window background
     BG_SURFACE = QColor(22, 27, 34)          # #161b22 Side rails & elevated panels
@@ -14,7 +14,7 @@ class SantraTokens:
     BG_CARD_HOVER = QColor(51, 65, 85)       # #334155 Hovered card
     BG_INPUT = QColor(15, 23, 42)            # #0f172a Active input composer
     BG_USER_BUBBLE = QColor(24, 34, 53)      # #182235 Distinct user query card
-    BG_SANTRA_BUBBLE = QColor(19, 31, 49)    # #131f31 Santra response card
+    BG_JARVIN_BUBBLE = QColor(19, 31, 49)    # #131f31 Jarvin response card
 
     # 2. Accents (Controlled Cyan, Sky, Teal - Professional, not neon)
     ACCENT_CYAN = QColor(14, 165, 233)       # #0ea5e9 Sky Cyan primary
@@ -42,51 +42,51 @@ class SantraTokens:
     BORDER_FOCUS = QColor(14, 165, 233)      # #0ea5e9 Controlled focus border
 
 
-class HUDColors(SantraTokens):
+class HUDColors(JarvinTokens):
     """Backward compatibility layer for legacy HUDColors references."""
-    INTERFACE = SantraTokens.ACCENT_CYAN
-    BG = SantraTokens.BG_BASE
+    INTERFACE = JarvinTokens.ACCENT_CYAN
+    BG = JarvinTokens.BG_BASE
     BG_TOOL = QColor(22, 27, 34, 230)
-    BG_INPUT = SantraTokens.BG_INPUT
-    BG_VOID = SantraTokens.BG_BASE
-    BG_PANEL = SantraTokens.BG_SURFACE
-    BG_CARD = SantraTokens.BG_CARD
+    BG_INPUT = JarvinTokens.BG_INPUT
+    BG_VOID = JarvinTokens.BG_BASE
+    BG_PANEL = JarvinTokens.BG_SURFACE
+    BG_CARD = JarvinTokens.BG_CARD
 
     ACCENT_CYAN_DIM = QColor(14, 165, 233, 110)
-    ACCENT_CYAN_GLOW = SantraTokens.ACCENT_GLOW
+    ACCENT_CYAN_GLOW = JarvinTokens.ACCENT_GLOW
 
-    STANDBY_CYAN = SantraTokens.STATUS_STANDBY
-    LISTENING_CYAN = SantraTokens.STATUS_LISTENING
-    THINKING_GOLD = SantraTokens.STATUS_PROCESSING
-    SPEAKING_TEAL = SantraTokens.STATUS_SPEAKING
-    ERROR_CORAL = SantraTokens.STATUS_ERROR
+    STANDBY_CYAN = JarvinTokens.STATUS_STANDBY
+    LISTENING_CYAN = JarvinTokens.STATUS_LISTENING
+    THINKING_GOLD = JarvinTokens.STATUS_PROCESSING
+    SPEAKING_TEAL = JarvinTokens.STATUS_SPEAKING
+    ERROR_CORAL = JarvinTokens.STATUS_ERROR
 
-    CYAN_PRIMARY = SantraTokens.ACCENT_CYAN
-    CYAN_GLOW = SantraTokens.ACCENT_GLOW
+    CYAN_PRIMARY = JarvinTokens.ACCENT_CYAN
+    CYAN_GLOW = JarvinTokens.ACCENT_GLOW
     CYAN_DIM = QColor(14, 165, 233, 110)
-    AMBER_STANDBY = SantraTokens.STATUS_PROCESSING
+    AMBER_STANDBY = JarvinTokens.STATUS_PROCESSING
     AMBER_GLOW = QColor(245, 158, 11, 75)
-    VIOLET_THINKING = SantraTokens.STATUS_SLEEPING
+    VIOLET_THINKING = JarvinTokens.STATUS_SLEEPING
     VIOLET_GLOW = QColor(139, 92, 246, 75)
-    TEAL_SPEAKING = SantraTokens.STATUS_SPEAKING
+    TEAL_SPEAKING = JarvinTokens.STATUS_SPEAKING
     TEAL_GLOW = QColor(16, 185, 129, 75)
-    CRIMSON_ERROR = SantraTokens.STATUS_ERROR
+    CRIMSON_ERROR = JarvinTokens.STATUS_ERROR
     CRIMSON_GLOW = QColor(239, 68, 68, 75)
 
-    TEXT_BRIGHT = SantraTokens.TEXT_PRIMARY
-    TEXT_JARVIS = SantraTokens.TEXT_PRIMARY
-    TEXT_USER = SantraTokens.TEXT_SECONDARY
-    TEXT_DIM = SantraTokens.TEXT_MUTED
-    TEXT_MUTED = SantraTokens.TEXT_MUTED
+    TEXT_BRIGHT = JarvinTokens.TEXT_PRIMARY
+    TEXT_JARVIS = JarvinTokens.TEXT_PRIMARY
+    TEXT_USER = JarvinTokens.TEXT_SECONDARY
+    TEXT_DIM = JarvinTokens.TEXT_MUTED
+    TEXT_MUTED = JarvinTokens.TEXT_MUTED
 
-    BORDER_CYAN = SantraTokens.BORDER_SUBTLE
+    BORDER_CYAN = JarvinTokens.BORDER_SUBTLE
     BORDER_DIM = QColor(51, 65, 85, 120)
-    BORDER_GLOW = SantraTokens.ACCENT_CYAN
-    BORDER_MUTED = SantraTokens.BORDER_SUBTLE
+    BORDER_GLOW = JarvinTokens.ACCENT_CYAN
+    BORDER_MUTED = JarvinTokens.BORDER_SUBTLE
 
 
 def get_hud_stylesheet() -> str:
-    """Master stylesheet for the modern SANTRA Desktop Assistant."""
+    """Master stylesheet for the modern JARVIN Desktop Assistant."""
     return """
     QMainWindow {
         background-color: #0d1117;
@@ -137,7 +137,7 @@ def get_hud_stylesheet() -> str:
     }
 
     /* Modern Card Widget */
-    QFrame.santraCard {
+    QFrame.jarvinCard {
         background-color: #1e293b;
         border: 1px solid #334155;
         border-radius: 8px;
@@ -145,7 +145,7 @@ def get_hud_stylesheet() -> str:
     }
     
     /* Command Input Line */
-    QLineEdit.cyberInput, QLineEdit.santraInput {
+    QLineEdit.cyberInput, QLineEdit.jarvinInput {
         background-color: #0f172a;
         border: 1px solid #334155;
         border-radius: 6px;
@@ -154,17 +154,17 @@ def get_hud_stylesheet() -> str:
         font-size: 13px;
         padding: 10px 16px;
     }
-    QLineEdit.cyberInput:focus, QLineEdit.santraInput:focus {
+    QLineEdit.cyberInput:focus, QLineEdit.jarvinInput:focus {
         border: 1px solid #0ea5e9;
         background-color: #0d1526;
         color: #ffffff;
     }
-    QLineEdit.cyberInput::placeholder, QLineEdit.santraInput::placeholder {
+    QLineEdit.cyberInput::placeholder, QLineEdit.jarvinInput::placeholder {
         color: #64748b;
     }
     
     /* Action & Cyber Buttons */
-    QPushButton.cyberButton, QPushButton.santraButton {
+    QPushButton.cyberButton, QPushButton.jarvinButton {
         background-color: #1e293b;
         border: 1px solid #334155;
         border-radius: 6px;
@@ -174,12 +174,12 @@ def get_hud_stylesheet() -> str:
         font-weight: 600;
         font-size: 12px;
     }
-    QPushButton.cyberButton:hover, QPushButton.santraButton:hover {
+    QPushButton.cyberButton:hover, QPushButton.jarvinButton:hover {
         background-color: #334155;
         border: 1px solid #0ea5e9;
         color: #38bdf8;
     }
-    QPushButton.cyberButton:pressed, QPushButton.santraButton:pressed {
+    QPushButton.cyberButton:pressed, QPushButton.jarvinButton:pressed {
         background-color: #0ea5e9;
         color: #ffffff;
     }

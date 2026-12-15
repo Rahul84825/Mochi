@@ -1,4 +1,4 @@
-"""Research Synthesizer and Nemotron Prompt Packaging for SANTRA Research Engine.
+"""Research Synthesizer and Nemotron Prompt Packaging for JARVIN Research Engine.
 Transforms structured evidence collections into verifiable reasoning prompts for
 NVIDIA Nemotron, enforcing strict anti-hallucination rules and citation mappings.
 """
@@ -22,7 +22,7 @@ class ResearchSynthesizer:
     def build_evidence_prompt(self, session: ResearchSession) -> str:
         """Constructs an anti-injection evidence payload for Nemotron reasoning."""
         prompt_lines = [
-            f"You are SANTRA's Universal Research Engine. Answer the user's research query based STRICTLY on the verified evidence below.",
+            f"You are JARVIN's Universal Research Engine. Answer the user's research query based STRICTLY on the verified evidence below.",
             f"USER QUERY: \"{session.query}\"",
             f"RESEARCH INTENT: {session.intent.value}",
             f"MARKET CONTEXT: {session.constraints.market} (Currency: {session.constraints.currency_symbol} {session.constraints.currency})"

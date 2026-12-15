@@ -137,7 +137,7 @@ class CommandManager:
                 "outcome": CommandOutcome.MISSING_ARGUMENT.value,
                 "message": (
                     "Please specify the trigger phrase and actions for the command. "
-                    "For example: 'Jarvis, add a command: when I say launch my 3D editor, open Blender.'"
+                    "For example: 'Jarvin, add a command: when I say launch my 3D editor, open Blender.'"
                 )
             }
 
@@ -400,7 +400,7 @@ class CommandManager:
             return {
                 "success": True,
                 "outcome": CommandOutcome.SUCCESS.value,
-                "message": "No applications are currently catalogued. Say 'Jarvis, scan applications' to discover them."
+                "message": "No applications are currently catalogued. Say 'Jarvin, scan applications' to discover them."
             }
 
         # Sample display

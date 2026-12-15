@@ -224,7 +224,7 @@ class JarvisRuntime:
 
         # System state
         self.current_status = "STANDBY"
-        self.current_speech_text = "Standby. Say 'Santra' or speak into microphone."
+        self.current_speech_text = "Standby. Say 'Jarvin' or speak into microphone."
         self.muted = False
         self.pending_intent = None
         self._pending_confirmation: Optional[Dict[str, Any]] = None
@@ -277,7 +277,7 @@ class JarvisRuntime:
             from core.os.domain_manager import domain_manager
             domain_vocab = domain_manager.get_vocabulary_prompt()
             self.transcriber.initial_prompt = (
-                f"Santra, Hey Santra, Samtra, Suntra, San-tra, Jarvis, open VS Code, YouTube, Chrome, ChatGPT, "
+                f"Jarvin, Hey Jarvin, Jarwin, Jar Vin, Jarvis, open VS Code, YouTube, Chrome, ChatGPT, "
                 f"{domain_vocab}, Spotify, Notepad, Calculator, lock computer, take a screenshot, calculate, "
                 f"system status, shutdown, restart, volume up, volume down, mute, unmute, minimize, maximize, "
                 f"what time is it, what is the date, play music."
@@ -315,7 +315,7 @@ class JarvisRuntime:
         # Wake Word Detector
         self.wakeword_detector = WakeWordDetectorFactory.create_detector(
             getattr(config, "wakeword_engine", "mock"),
-            wake_words=getattr(config, "wake_words", ["santra"]),
+            wake_words=getattr(config, "wake_words", ["jarvin"]),
             api_key=getattr(config, "porcupine_api_key", ""),
             model_path=getattr(config, "openwakeword_model_path", ""),
             sensitivity=getattr(config, "wakeword_sensitivity", 0.5)
@@ -413,7 +413,7 @@ class JarvisRuntime:
         logger.info("[JARVIS_ONLINE] Standing by for wake word...")
 
     def get_startup_health(self) -> Dict[str, Any]:
-        """Provides internal health and readiness check for Santra's background services."""
+        """Provides internal health and readiness check for Jarvin's background services."""
         mic_listening = getattr(self.listener, "is_listening", lambda: False)()
         mic_name = getattr(self.listener, "active_input_device_name", "Unknown")
         ww_listening = getattr(self.wakeword_detector, "is_listening", lambda: False)()
@@ -731,7 +731,7 @@ class JarvisRuntime:
         # Discard empty, non-existent, or sub-threshold audio files immediately without running STT
         if not wav_path or not os.path.exists(wav_path):
             self._update_status("STANDBY")
-            self._update_speech_text("Standby. Say 'Santra' or speak into microphone.")
+            self._update_speech_text("Standby. Say 'Jarvin' or speak into microphone.")
             return
 
         # Deduplicate WAV segments to prevent identical audio file reprocessing
@@ -781,7 +781,7 @@ class JarvisRuntime:
             logger.error(f"[UTTERANCE {utterance_id}] Transcriber error: {e}", exc_info=True)
             tracer.end_trace(trace.correlation_id, status="STT_ERROR")
             self._update_status("STANDBY", utterance_id)
-            self._update_speech_text("Speech recognition failed. You can still type a command. See logs/santra.log for details.")
+            self._update_speech_text("Speech recognition failed. You can still type a command. See logs/jarvin.log for details.")
             return
         finally:
             if os.path.exists(wav_path):
@@ -795,7 +795,7 @@ class JarvisRuntime:
             logger.info(f"[UTTERANCE {utterance_id}][EMPTY_TRANSCRIPT] Silence or noise discarded. Returning to STANDBY.")
             tracer.end_trace(trace.correlation_id, status="SILENCE_DETECTED")
             self._update_status("STANDBY", utterance_id)
-            self._update_speech_text("Standby. Say 'Santra' or speak into microphone.")
+            self._update_speech_text("Standby. Say 'Jarvin' or speak into microphone.")
             return
 
         self._update_speech_text(f"You: {text}")
@@ -1250,13 +1250,13 @@ class JarvisRuntime:
             from core.pronunciation_manager import pronunciation_manager
             clean_text = text.lower().strip()
             is_wake, var, conf = pronunciation_manager.evaluate_candidate(clean_text)
-            if is_wake or any(w in clean_text for w in ["santra", "samtra", "suntra", "santhra", "jarvis", "wake up"]):
+            if is_wake or any(w in clean_text for w in ["jarvin", "samtra", "suntra", "santhra", "jarvis", "wake up"]):
                 logger.info(f"[SLEEP_WAKE_UTTERANCE] Wake command spoken while in SLEEPING mode: '{text}' (variant: '{var}')")
                 self.wake_up(source="voice")
                 # Extract trailing command after wake phrase (preserving command arguments and casing)
                 is_addr, canon, trailing = pronunciation_manager.extract_wake_and_command(text)
                 if not trailing:
-                    m = re.match(r"^\s*(?:(?:hey|hello|hi)?\s*(?:santra|samtra|suntra|jarvis)\s*[,:]?\s*|wake\s+up\s*[,:]?\s*)(.+)$", text, re.IGNORECASE)
+                    m = re.match(r"^\s*(?:(?:hey|hello|hi)?\s*(?:jarvin|samtra|suntra|jarvis)\s*[,:]?\s*|wake\s+up\s*[,:]?\s*)(.+)$", text, re.IGNORECASE)
                     if m:
                         trailing = m.group(1).strip()
                     else:
@@ -1667,7 +1667,7 @@ class JarvisRuntime:
                 "DOCUMENT_RESEARCH", "LIVE_RESEARCH", "RESEARCH_FOLLOW_UP"
             ]:
                 self._update_status("RESEARCH_PLANNING", uid)
-                self._notify_pipeline_stage(raw_full_text, normalized_text, f"research:{req.action}", "SANTRA Research Engine", "Formulating research plan...", "Planning", turn_id=uid)
+                self._notify_pipeline_stage(raw_full_text, normalized_text, f"research:{req.action}", "JARVIN Research Engine", "Formulating research plan...", "Planning", turn_id=uid)
                 from core.research import research_manager
 
                 def _on_stage(stage: str, desc: str):
@@ -1729,7 +1729,7 @@ class JarvisRuntime:
                     logger.debug(f"[EVOLUTION] Research knowledge capture error: {rke}")
 
                 # CRITICAL: Deliver the synthesized research answer to the UI conversation turn!
-                self._notify_pipeline_stage(raw_full_text, normalized_text, f"research:{req.action}", "SANTRA Research Engine", answer, "Completed", turn_id=uid)
+                self._notify_pipeline_stage(raw_full_text, normalized_text, f"research:{req.action}", "JARVIN Research Engine", answer, "Completed", turn_id=uid)
                 self.response_manager.conversation(answer, speak=speak)
                 self._update_status("COMPLETED", uid)
                 self._update_speech_text(answer)
@@ -1806,7 +1806,7 @@ class JarvisRuntime:
 
             self.memory.add_interaction(text, response_text)
             self.response_manager.conversation(response_text, speak=speak)
-            source_lbl = agent_res.get("source", "Santra ReAct Agent")
+            source_lbl = agent_res.get("source", "Jarvin ReAct Agent")
             self._notify_pipeline_stage(raw_full_text, normalized_text, f"agent:{req.action}", f"AgentBrain ({source_lbl})", response_text, "Speaking")
 
             self._update_status("STANDBY", uid)
@@ -2424,7 +2424,7 @@ class JarvisRuntime:
         if action in ["enter_standby", "disable_listening", "enable_listening", "sleep_assistant", "enter_sleep", "sleep_mode"]:
             if action in ["sleep_assistant", "enter_sleep", "sleep_mode"]:
                 self.enter_sleep_mode(reason="voice_command", speak=speak)
-                msg = "Entering sleep mode, Sir. Say 'Santra' to wake me."
+                msg = "Entering sleep mode, Sir. Say 'Jarvin' to wake me."
                 res = {"success": True, "action": action, "target": "runtime", "message": msg}
                 if self.on_action_complete_cb:
                     self._trigger_cb(self.on_action_complete_cb, action, True, msg)
@@ -2432,7 +2432,7 @@ class JarvisRuntime:
                 return res
             elif action == "enter_standby":
                 self.enter_standby(speak=speak)
-                msg = "Entering standby mode, Sir. Say 'Hey Santra' or press Talk to activate me."
+                msg = "Entering standby mode, Sir. Say 'Hey Jarvin' or press Talk to activate me."
             elif action == "disable_listening":
                 self.set_mute_state(True)
                 msg = "Microphone muted. Hands-free listening disabled. Use the talk button to resume."
@@ -2450,7 +2450,7 @@ class JarvisRuntime:
 
         # Handle Virtual Testing Room / Capability Lab Launch
         if action == "open_virtual_lab" or intent == "virtual_lab.open":
-            msg = "Opening the Santra Virtual Testing Room and Capability Evaluation Lab."
+            msg = "Opening the Jarvin Virtual Testing Room and Capability Evaluation Lab."
             res = {"success": True, "action": "open_virtual_lab", "target": "virtual_lab", "message": msg}
             if self.on_action_complete_cb:
                 self._trigger_cb(self.on_action_complete_cb, "open_virtual_lab", True, msg)
@@ -2706,7 +2706,7 @@ class JarvisRuntime:
             self._tts_speaking_lock = False
             self.listener.set_speaking_active(False)
             self._update_status("STANDBY")
-            self._update_speech_text("Standby. Say 'Santra' or speak into microphone.")
+            self._update_speech_text("Standby. Say 'Jarvin' or speak into microphone.")
             logger.info("[TTS_LIFECYCLE] Speaking finished. Listener VAD unsuppressed (cooldown=0.35s). Voice Core on Standby.")
 
     def toggle_mute(self):
@@ -2735,7 +2735,7 @@ class JarvisRuntime:
                 except Exception as we:
                     logger.debug(f"Error starting wakeword detector on unmute: {we}")
             self._update_status("STANDBY")
-            self._update_speech_text("Standby. Say 'Santra' or speak into microphone.")
+            self._update_speech_text("Standby. Say 'Jarvin' or speak into microphone.")
             self.tts_manager.speak("Systems active. Standing by.", interrupt=True)
 
     def enter_standby(self, speak: bool = True):
@@ -2793,7 +2793,7 @@ class JarvisRuntime:
                 logger.debug(f"Error cancelling active task on sleep: {pe}")
 
         # 4. Audio confirmation before going silent if speech enabled
-        confirm_msg = "Entering sleep mode, Sir. Say 'Santra' to wake me."
+        confirm_msg = "Entering sleep mode, Sir. Say 'Jarvin' to wake me."
         if speak and not self.muted:
             try:
                 self.tts_manager.speak(confirm_msg, interrupt=True, job_id="sleep_confirm")
@@ -2819,8 +2819,8 @@ class JarvisRuntime:
 
         # 6. Transition state to SLEEPING
         self._update_status("SLEEPING")
-        self._update_speech_text("Sleep mode active. Say 'Santra' or click Wake to resume.")
-        logger.info("[SLEEP_MODE] SANTRA is now SLEEPING. Listening strictly for wake phrase 'Santra'.")
+        self._update_speech_text("Sleep mode active. Say 'Jarvin' or click Wake to resume.")
+        logger.info("[SLEEP_MODE] JARVIN is now SLEEPING. Listening strictly for wake phrase 'Jarvin'.")
         return True
 
     def wake_up(self, source: str = "voice", force: bool = False) -> bool:
@@ -2939,7 +2939,7 @@ class JarvisRuntime:
         ww_available = self.wakeword_detector.is_available() if self.wakeword_detector else False
         ww_listening = self.wakeword_detector.is_listening() if self.wakeword_detector else False
         raw_phrases = getattr(self.wakeword_detector, "wake_words", None)
-        default_phrases = getattr(config, "wake_words", ["santra", "hey santra", "jarvis", "hey jarvis"])
+        default_phrases = getattr(config, "wake_words", ["jarvin", "hey jarvin", "jarvis", "hey jarvis"])
         ww_phrases = list(raw_phrases) if isinstance(raw_phrases, (list, tuple)) else list(default_phrases)
         ww_thresh = getattr(self.wakeword_detector, "sensitivity", 0.45)
         is_mock_ww = isinstance(self.wakeword_detector, MockWakeWordDetector)
@@ -2970,7 +2970,7 @@ class JarvisRuntime:
         elif not ww_available:
             summary = f"Wake-word engine unavailable ({self.wakeword_detector.get_diagnostic() if self.wakeword_detector else 'N/A'}). Manual Talk active."
         else:
-            summary = f"Audio pipeline fully operational on [{mic_index}] '{mic_device}'. Primary wake phrase: 'Santra' (Threshold: {ww_thresh})."
+            summary = f"Audio pipeline fully operational on [{mic_index}] '{mic_device}'. Primary wake phrase: 'Jarvin' (Threshold: {ww_thresh})."
 
         return {
             "summary": summary,

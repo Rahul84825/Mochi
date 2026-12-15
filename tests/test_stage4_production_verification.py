@@ -1,4 +1,4 @@
-"""SANTRA STAGE 4 — Comprehensive Independent Production Verification Suite.
+"""JARVIN STAGE 4 — Comprehensive Independent Production Verification Suite.
 Validates:
 1. NVIDIA runtime fail-fast ceilings (4.0s connect, 15.0s read max), cancellation, and stream cleanup.
 2. Suppression of cancelled partial text from conversation history and persistence.

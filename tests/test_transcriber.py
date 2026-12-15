@@ -45,7 +45,7 @@ class TestSpeechTranscriber(unittest.TestCase):
         # Assertions
         self.assertEqual(text, "Hello this is Jarvis.")
         initial_prompt = transcriber.build_contextual_prompt()
-        self.assertIn("Santra", initial_prompt)
+        self.assertIn("Jarvin", initial_prompt)
         mock_model_instance.transcribe.assert_called_once_with(
             "dummy_file.wav",
             beam_size=getattr(config, "whisper_beam_size", 1),

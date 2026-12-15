@@ -1,4 +1,4 @@
-"""SANTRA Iteration 11 - Live Chrome ChatGPT Conversation Switch & Submission Verification.
+"""JARVIN Iteration 11 - Live Chrome ChatGPT Conversation Switch & Submission Verification.
 Tests conversation identity binding across tabs, windows, profiles, and URL switches within the SAME HWND.
 Verifies multi-stage submission status and honest epistemic reporting when CDP is unattached.
 """
@@ -54,7 +54,7 @@ class TestLiveChromeChatGPTConversationSwitch(unittest.TestCase):
             tab_id="tab-1",
             url=f"https://chatgpt.com/c/{initial_conv_uuid}",
             conversation_id=initial_conv_uuid,
-            title="SANTRA Architecture - ChatGPT",
+            title="JARVIN Architecture - ChatGPT",
             composer_selector="#prompt-textarea"
         )
 
@@ -104,7 +104,7 @@ class TestLiveChromeChatGPTConversationSwitch(unittest.TestCase):
             tab_id="tab-1",
             url=f"https://chatgpt.com/c/{conv_uuid}",
             conversation_id=conv_uuid,
-            title="SANTRA Architecture - ChatGPT",
+            title="JARVIN Architecture - ChatGPT",
             composer_selector="#prompt-textarea"
         )
 

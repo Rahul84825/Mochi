@@ -1,4 +1,4 @@
-"""Run Santra's catalog, component, integration and desktop checks in a disposable checkout."""
+"""Run Jarvin's catalog, component, integration and desktop checks in a disposable checkout."""
 import argparse
 import os
 from pathlib import Path
@@ -9,7 +9,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 LEVELS = {
-    "catalog": ["registered_feature_routes", "feature_contracts", "capability_registry"],
+    "catalog": ["jarvin_identity_and_wakeword", "input_box_drafts", "registered_feature_routes", "feature_contracts", "capability_registry"],
     "components": """audio_resampler transcriber command_normalizer local_reflex_brain speech_commands_json
         conversation_manager session_memory local_response_engine multi_command_parser phonetic_normalization
         provider_manager ai_provider_interface battery_telemetry_service project_registry config
@@ -34,8 +34,8 @@ def main():
     parser.add_argument("--level", choices=LEVELS, action="append", help="Repeat to select multiple levels")
     args = parser.parse_args()
     failed = []
-    with tempfile.TemporaryDirectory(prefix="santra-check-") as tmp:
-        checkout = Path(tmp) / "Santra"
+    with tempfile.TemporaryDirectory(prefix="jarvin-check-") as tmp:
+        checkout = Path(tmp) / "Jarvin"
         checkout.mkdir()
         for name in ("core", "ui", "modules", "memory", "config", "docs", "tests", "scripts"):
             shutil.copytree(ROOT / name, checkout / name, ignore=shutil.ignore_patterns(

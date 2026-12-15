@@ -1,5 +1,5 @@
 """
-Unified Panel Visibility Controller for Santra.
+Unified Panel Visibility Controller for Jarvin.
 Thread-safe, idempotent, and resilient controller for managing the PyQt6 HUD
 panel lifecycle across voice commands, system tray actions, global shortcuts,
 and single-instance IPC activations on Windows 11.
@@ -46,7 +46,7 @@ class PanelVisibilityController(QObject):
         act = (action or "").lower().strip()
         logger.debug(f"[PANEL_CONTROLLER] Handling visibility action: '{act}'")
 
-        if act in ("show", "show_panel", "restore", "restore_hud", "open", "open_panel", "show_santra", "open_santra"):
+        if act in ("show", "show_panel", "restore", "restore_hud", "open", "open_panel", "show_jarvin", "open_jarvin"):
             self.show_panel()
         elif act in ("hide_immediate", "hide_instant"):
             self.hide_panel(immediate=True)
@@ -103,7 +103,7 @@ class PanelVisibilityController(QObject):
             # 4. Bring window to front cleanly without HWND recreation
             self.window.raise_()
             self.window.activateWindow()
-            logger.info("[PANEL_CONTROLLER] Santra HUD panel successfully restored and activated.")
+            logger.info("[PANEL_CONTROLLER] Jarvin HUD panel successfully restored and activated.")
         except Exception as e:
             logger.error(f"[PANEL_CONTROLLER] Failed to show panel: {e}", exc_info=True)
 
@@ -125,7 +125,7 @@ class PanelVisibilityController(QObject):
         try:
             if self.window.isVisible():
                 self.window.hide()
-                logger.info("[PANEL_CONTROLLER] Santra HUD panel hidden to tray.")
+                logger.info("[PANEL_CONTROLLER] Jarvin HUD panel hidden to tray.")
         except Exception as e:
             logger.error(f"[PANEL_CONTROLLER] Failed to hide panel: {e}", exc_info=True)
 

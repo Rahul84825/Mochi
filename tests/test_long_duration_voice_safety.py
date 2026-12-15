@@ -135,7 +135,7 @@ class TestLongDurationVoiceSafety(unittest.TestCase):
             "maybe open chrome",
             "i was thinking about google",
             "could you perhaps do something",
-            "not now santra",
+            "not now jarvin",
             "hey are you listening"
         ]
         for phrase in ambiguous_phrases:

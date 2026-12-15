@@ -1,4 +1,4 @@
-"""SANTRA Universal Research & Live Intelligence Engine."""
+"""JARVIN Universal Research & Live Intelligence Engine."""
 
 from core.research.research_models import (
     ResearchSession, Source, EvidenceItem, ProductEntity, PriceObservation,

@@ -27,7 +27,7 @@ from core.os.browser_intent import BrowserIntentParser, BrowserActionType
 
 def run_live_verification():
     print("==================================================")
-    print("SANTRA LIVE HIANIME BRAVE VERIFICATION")
+    print("JARVIN LIVE HIANIME BRAVE VERIFICATION")
     print("==================================================")
     
     # Step 1: Detect Brave executable

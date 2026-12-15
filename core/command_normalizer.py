@@ -42,9 +42,9 @@ class CommandNormalizer:
     def __init__(self):
         logger.info("Initializing Command Normalizer.")
 
-        # Wake word variations for Santra (with greetings and Indian accent variants)
+        # Wake word variations for Jarvin (with greetings and Indian accent variants)
         self.wake_words = [
-            r"\b(?:hey|hello|hi|namaste|yo|good morning|good evening|good afternoon)?\s*(?:santra|samtra|suntra|sumtra|santhra|san[\-\s]+tra|sandra|santram|shantra)(?:'s)?\b",
+            r"\b(?:hey|hello|hi|namaste|yo|good morning|good evening|good afternoon)?\s*(?:jarvin|jarwin|jar[- ]vin|samtra|suntra|sumtra|santhra|san[\-\s]+tra|sandra|shantra)(?:'s)?\b",
             r"\b(?:hey|hello|hi|namaste|yo|good morning|good evening|good afternoon)?\s*jarvis(?:'s)?\b",
             r"\b(?:hey|hello|hi|namaste|yo|good morning|good evening|good afternoon)?\s*goliya(?:'s)?\b",
             r"\bhey\s+buddy\b",
@@ -249,7 +249,7 @@ class CommandNormalizer:
         # Strip leading conversational conjunctions / fillers at start of utterance
         text = re.sub(r"^(?:and|also|so|then|yes|yeah|yep|sure|okay|ok|alright)\s*[,:]?\s+", "", text, flags=re.IGNORECASE).strip()
 
-        # Strip assistant address first (e.g. 'Hey Santra, open Chrome' -> 'open Chrome')
+        # Strip assistant address first (e.g. 'Hey Jarvin, open Chrome' -> 'open Chrome')
         is_addr, name, payload = self.extract_assistant_address(text)
         if is_addr and payload:
             text = payload
@@ -281,7 +281,7 @@ class CommandNormalizer:
         return result_commands if result_commands else [text]
 
     def extract_assistant_address(self, text: str) -> tuple[bool, str, str]:
-        """Extracts whether Santra (or a validated variant) was addressed at the start of speech.
+        """Extracts whether Jarvin (or a validated variant) was addressed at the start of speech.
 
         Returns:
             tuple[bool, str, str]: (is_addressed, canonical_name, command)

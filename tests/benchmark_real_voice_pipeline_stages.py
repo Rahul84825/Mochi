@@ -1,4 +1,4 @@
-"""SANTRA Iteration 11 — Real Voice Pipeline Benchmark with Stage Decomposition.
+"""JARVIN Iteration 11 — Real Voice Pipeline Benchmark with Stage Decomposition.
 Explicitly separates and measures physical pipeline stages:
   Stage A: Audio Input Capture & Buffering
   Stage B: Voice Activity Detection (VAD)
@@ -67,7 +67,7 @@ BENCHMARK_UTTERANCES = [
     {"cat": "indian_english", "input": "arre check if chrome is running or not", "expected": "Arre check if Chrome is running or not."},
     {"cat": "indian_english", "input": "please do one thing create desktop shortcut", "expected": "Please do one thing create desktop shortcut."},
     {"cat": "indian_english", "input": "open anime watchlist on hianime website", "expected": "Open anime watchlist on HiAnime website."},
-    {"cat": "indian_english", "input": "santra restart the background speech listener", "expected": "Santra restart the background speech listener."},
+    {"cat": "indian_english", "input": "jarvin restart the background speech listener", "expected": "Jarvin restart the background speech listener."},
 
     # 4. Code snippets (Python, JavaScript)
     {"cat": "code_snippets", "mode": "code", "lang": "python", "input": "def calculate total a b colon new line return a plus b", "expected": "def calculate_total(a, b):\n    return a + b"},
@@ -79,7 +79,7 @@ BENCHMARK_UTTERANCES = [
     {"cat": "file_paths", "input": "save this file to c colon backslash users backslash admin backslash desktop backslash project", "expected": "Save this file to C:\\users\\admin\\desktop\\project."},
     {"cat": "file_paths", "input": "open c colon backslash program files backslash google backslash chrome backslash chrome dot exe", "expected": "Open C:\\program files\\google\\chrome\\chrome.exe."},
     {"cat": "file_paths", "input": "check logs in dot backslash logs backslash jarvis dot log", "expected": "Check logs in .\\logs\\jarvis.log."},
-    {"cat": "file_paths", "input": "the config file is in c colon backslash santra backslash config dot py", "expected": "The config file is in C:\\santra\\config.py."},
+    {"cat": "file_paths", "input": "the config file is in c colon backslash jarvin backslash config dot py", "expected": "The config file is in C:\\jarvin\\config.py."},
 
     # 6. Spoken URLs
     {"cat": "urls", "input": "navigate to https colon slash slash chatgpt dot com slash c slash uuid 123", "expected": "Navigate to https://chatgpt.com/c/uuid-123."},
@@ -88,14 +88,14 @@ BENCHMARK_UTTERANCES = [
     {"cat": "urls", "input": "go to https colon slash slash google dot com", "expected": "Go to https://google.com."},
 
     # 7. Numbers and versions
-    {"cat": "numbers_versions", "input": "upgrade santra to version two point one point zero", "expected": "Upgrade SANTRA to version 2.1.0."},
+    {"cat": "numbers_versions", "input": "upgrade jarvin to version two point one point zero", "expected": "Upgrade JARVIN to version 2.1.0."},
     {"cat": "numbers_versions", "input": "the recorded latency is ten point five ms", "expected": "The recorded latency is 10.5 ms."},
     {"cat": "numbers_versions", "input": "the total budget is one million dollars", "expected": "The total budget is $1,000,000."},
     {"cat": "numbers_versions", "input": "we tested one hundred and twenty eight cases", "expected": "We tested 128 cases."},
 
     # 8. Natural pauses mid-sentence
     {"cat": "natural_pauses", "input": "we should check ... the network configuration ... before deploying", "expected": "We should check the network configuration before deploying."},
-    {"cat": "natural_pauses", "input": "open folder ... santra projects ... on desktop", "expected": "Open folder Santra Projects on desktop."},
+    {"cat": "natural_pauses", "input": "open folder ... jarvin projects ... on desktop", "expected": "Open folder Jarvin Projects on desktop."},
     {"cat": "natural_pauses", "input": "the execution latency is ... approximately twenty milliseconds", "expected": "The execution latency is approximately 20 milliseconds."},
     {"cat": "natural_pauses", "input": "please confirm ... that the prompt was received", "expected": "Please confirm that the prompt was received."},
 
@@ -129,7 +129,7 @@ BENCHMARK_UTTERANCES = [
 
 def run_staged_benchmark() -> Dict[str, Any]:
     print("=" * 78)
-    print("SANTRA ITERATION 11 - REAL VOICE PIPELINE STAGED BENCHMARK")
+    print("JARVIN ITERATION 11 - REAL VOICE PIPELINE STAGED BENCHMARK")
     print("=" * 78)
     print("Hardware Profile: NVIDIA GeForce RTX 3050 Laptop GPU / AMD64 Host")
     print(f"Total Test Utterances: {len(BENCHMARK_UTTERANCES)}")

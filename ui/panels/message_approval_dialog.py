@@ -27,7 +27,7 @@ class MessageApprovalDialog(QDialog):
         on_confirm_cb: Optional[Callable[[bool, str], None]] = None
     ):
         super().__init__(parent)
-        self.setWindowTitle("SANTRA // OUTBOUND MESSAGE APPROVAL")
+        self.setWindowTitle("JARVIN // OUTBOUND MESSAGE APPROVAL")
         self.resize(560, 360)
         self.setStyleSheet(get_hud_stylesheet())
         self.setWindowFlags(self.windowFlags() | Qt.WindowType.WindowStaysOnTopHint)

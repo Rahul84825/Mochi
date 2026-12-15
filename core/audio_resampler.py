@@ -1,5 +1,5 @@
 """
-High-Fidelity Band-Limited Audio Resampler for SANTRA.
+High-Fidelity Band-Limited Audio Resampler for JARVIN.
 Provides Kaiser-windowed polyphase FIR anti-aliasing resampling (>60 dB aliasing rejection)
 with streaming boundary history padding, numerical stability, NaN/Inf sanitation,
 and bounded output clipping [-1.0, 1.0].

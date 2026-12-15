@@ -1,5 +1,5 @@
 """
-SANTRA ALEE Stage 7 - Adversarial Security, Lifecycle & Controlled Autonomy Suite
+JARVIN ALEE Stage 7 - Adversarial Security, Lifecycle & Controlled Autonomy Suite
 Verifies:
 1. Malicious skill payload rejection (path traversal, attempted shell injection, unauthorized tools).
 2. Skills cannot elevate their own state to VERIFIED (must stop at DRY_RUN_PASSED unless confirmed by user).

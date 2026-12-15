@@ -14,7 +14,7 @@ class InputBoxRequests(unittest.TestCase):
             ("Split Chrome, and Antigravity, side by side.", "desktop.split", None),
             ("Split in sideby side.", "desktop.split", None),
             ("Slide Chrome on the left side.", "desktop.position", None),
-            ("Santra, Clues, ChatBox, in Antigravity.", "desktop.agent_panel", "hide"),
+            ("Jarvin, Clues, ChatBox, in Antigravity.", "desktop.agent_panel", "hide"),
             ("Open Antigravity Chatboard.", "desktop.agent_panel", "show"),
             ("Chatbox.", "desktop.agent_panel", "ask"),
         ]:
@@ -72,7 +72,7 @@ class InputBoxRequests(unittest.TestCase):
 
     def test_named_drafts_preserve_raw_payload(self):
         for command, app in [
-            ("Santra, ChatGPT, type ‘Alpha and Beta!’", "chatgpt"),
+            ("Jarvin, ChatGPT, type ‘Alpha and Beta!’", "chatgpt"),
             ("type ‘Alpha and Beta!’ into my open ChatGPT tab", "chatgpt"),
             ("open ChatGPT in Chrome and type ‘Alpha and Beta!’", "chrome chatgpt"),
             ("open Antigravity and type ‘Alpha and Beta!’ in the right-side chat box", "antigravity"),

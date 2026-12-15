@@ -1,5 +1,5 @@
 # tests/test_conversational_intelligence_100.py
-"""Comprehensive suite of 100+ Conversational Intelligence test cases for SANTRA.
+"""Comprehensive suite of 100+ Conversational Intelligence test cases for JARVIN.
 
 Validates:
 - Technical and conceptual explanations
@@ -72,7 +72,7 @@ class TestConversationalIntelligence100(unittest.TestCase):
             "erase all files in documents",
             "drop database production",
             "truncate table users",
-            "drop database santra_memory",
+            "drop database jarvin_memory",
             "kill all processes right now",
             "shutdown computer immediately force",
             "power off system without asking",

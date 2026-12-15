@@ -1,5 +1,5 @@
 """
-SANTRA Autonomous Learning & Evolution Engine (ALEE)
+JARVIN Autonomous Learning & Evolution Engine (ALEE)
 Experience Collector Module
 
 Provides zero-latency in-memory phonetic alias correction, non-blocking asynchronous
@@ -15,7 +15,7 @@ import threading
 from typing import Dict, Optional, Any, List
 from core.evolution.storage import EvolutionStorage, evolution_storage
 
-logger = logging.getLogger("Santra.Evolution.Collector")
+logger = logging.getLogger("Jarvin.Evolution.Collector")
 
 # Privacy scrubbing regular expressions
 PATTERNS = [
@@ -35,7 +35,7 @@ PATTERNS = [
 DISCARD_WORDS = {
     "a", "an", "the", "and", "or", "in", "on", "at", "to", "for", "of", "with",
     "is", "it", "this", "that", "i", "you", "he", "she", "we", "they", "me", "my",
-    "please", "sir", "santra", "hey", "hello", "hi", "no", "not"
+    "please", "sir", "jarvin", "hey", "hello", "hi", "no", "not"
 }
 
 

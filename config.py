@@ -27,8 +27,8 @@ class Config:
         # ==========================================
         
         # Assistant & Identity Settings
-        self.assistant_name = "Santra"
-        self.full_name = "Santra AI Desktop Assistant"
+        self.assistant_name = "Jarvin"
+        self.full_name = "Jarvin AI Desktop Assistant"
         self.creator_name = ""  # Configurable; if unset, system reports not configured
         self.project_purpose = "A native desktop AI assistant engineered for local computer control, system automation, and intelligent interaction."
         self.personality_tone = "normal"  # Options: "normal", "professional", "funny", "dramatic"
@@ -39,18 +39,18 @@ class Config:
 
         # Wake Words & Engine settings
         self.wake_words = [
-            "santra", "hey santra", "hello santra", "hi santra", 
-            "good morning santra", "good evening santra", "good afternoon santra", 
-            "namaste santra", "yo santra", "hey buddy", "jarvis", "hey jarvis", "goliya"
+            "jarvin", "hey jarvin", "hello jarvin", "hi jarvin",
+            "good morning jarvin", "good evening jarvin", "good afternoon jarvin",
+            "namaste jarvin", "yo jarvin", "hey buddy", "jarvis", "hey jarvis", "goliya"
         ]
-        self.wakeword_engine = "santra"   # Options: "santra", "openwakeword", "porcupine", "mock"
+        self.wakeword_engine = "jarvin"   # Options: "jarvin", "openwakeword", "porcupine", "mock"
         self.wakeword_sensitivity = 0.5
         self.porcupine_api_key = ""         # Picovoice Porcupine API Key
         self.openwakeword_model_path = ""   # Custom model path (optional)
 
         # Pronunciation & Wake-Word Intelligence Settings
         self.pronunciation_variants = [
-            "santra", "samtra", "suntra", "sumtra", "santhra", "san tra", "san-tra", "sandra", "santram", "shantra"
+            "jarvin", "jar vin", "jar-vin", "jarwin", "samtra", "suntra", "sumtra", "santhra", "san tra", "san-tra", "sandra", "shantra"
         ]
         self.wakeword_verification_mode = "two_stage"  # Options: "two_stage", "direct", "strict"
         self.stt_vocabulary_biasing = True
@@ -71,7 +71,7 @@ class Config:
         self.wake_chime_volume = 1.0       # Volume scalar for wake chime
         
         # UI Settings
-        self.ui_title = "SANTRA v1.1 - AI Desktop Assistant"
+        self.ui_title = "JARVIN v1.1 - AI Desktop Assistant"
         self.ui_width = 900
         self.ui_height = 650
         self.ui_theme = "dark"
@@ -88,7 +88,7 @@ class Config:
         self.links_path = str(BASE_DIR / "config" / "links.json")
         
         # Logging Settings
-        self.log_file = str(LOGS_DIR / "santra.log")
+        self.log_file = str(LOGS_DIR / "jarvin.log")
         self.log_level = "DEBUG"
 
         # AI Provider Settings (Options: "none", "local", "openrouter", "cerebras", "gemini", "openai", "nvidia")
@@ -150,19 +150,25 @@ class Config:
                     for key, val in data.items():
                         if hasattr(self, key):
                             setattr(self, key, val)
-                # Backward-compatibility migration: Ensure Santra is canonical
-                if getattr(self, "assistant_name", "").lower() in ("jarvis", "goliya", ""):
-                    self.assistant_name = "Santra"
-                    self.full_name = "Santra AI Desktop Assistant"
-                if not getattr(self, "ui_title", "") or "jarvis" in self.ui_title.lower():
-                    self.ui_title = "SANTRA v1.1 - AI Desktop Assistant"
+                # Backward-compatibility migration: Ensure Jarvin is canonical
+                if getattr(self, "assistant_name", "").lower() in ("santra", "jarvis", "goliya", ""):
+                    self.assistant_name = "Jarvin"
+                    self.full_name = "Jarvin AI Desktop Assistant"
+                if not getattr(self, "ui_title", "") or any(old in self.ui_title.lower() for old in ("santra", "jarvis")):
+                    self.ui_title = "JARVIN v1.1 - AI Desktop Assistant"
+                if self.wakeword_engine == "santra":
+                    self.wakeword_engine = "jarvin"
+                self.wake_words = [w.lower().replace("santra", "jarvin") for w in self.wake_words]
+                self.pronunciation_variants = list(dict.fromkeys(
+                    ["jarvin", "jar vin", "jar-vin", "jarwin"] + self.pronunciation_variants
+                ))
                 current_words = [w.lower() for w in getattr(self, "wake_words", [])]
-                if "santra" not in current_words:
-                    santra_phrases = ["santra", "hey santra", "hello santra", "hi santra"]
-                    self.wake_words = santra_phrases + [w for w in getattr(self, "wake_words", []) if w not in santra_phrases]
+                if "jarvin" not in current_words:
+                    jarvin_phrases = ["jarvin", "hey jarvin", "hello jarvin", "hi jarvin"]
+                    self.wake_words = jarvin_phrases + [w for w in getattr(self, "wake_words", []) if w not in jarvin_phrases]
                 if getattr(self, "wakeword_engine", "") == "openwakeword" and not getattr(self, "openwakeword_model_path", ""):
-                    # Default to native santra engine when model path not set
-                    self.wakeword_engine = "santra"
+                    # Default to native jarvin engine when model path not set
+                    self.wakeword_engine = "jarvin"
 
                 # Normalize and ensure 100% path portability against BASE_DIR
                 def _normalize_repo_path(val: str, default_path: Path) -> str:
@@ -183,7 +189,7 @@ class Config:
                 self.db_conversations = _normalize_repo_path(getattr(self, "db_conversations", ""), MEMORY_DIR / "conversations.db")
                 self.db_tasks = _normalize_repo_path(getattr(self, "db_tasks", ""), MEMORY_DIR / "tasks.db")
                 self.links_path = _normalize_repo_path(getattr(self, "links_path", ""), CONFIG_DIR / "links.json")
-                self.log_file = _normalize_repo_path(getattr(self, "log_file", ""), LOGS_DIR / "santra.log")
+                self.log_file = _normalize_repo_path(getattr(self, "log_file", ""), LOGS_DIR / "jarvin.log")
 
             except Exception as e:
                 print(f"[Config] Error loading config.json: {e}")

@@ -1,4 +1,4 @@
-"""SANTRA STAGE 4 — Production Soak Test & Concurrency Soak Verification.
+"""JARVIN STAGE 4 — Production Soak Test & Concurrency Soak Verification.
 Simulates 100+ continuous operations covering Universal Research routing,
 streaming cancellation, conversational turn management, persistent memory reads,
 and sleep/wake lifecycle transitions.
@@ -57,7 +57,7 @@ def get_total_records(conn):
 
 def run_soak_test(num_cycles: int = 100):
     print("=" * 70)
-    print("SANTRA STAGE 4 SOAK TEST: 100 Continuous Production Cycles")
+    print("JARVIN STAGE 4 SOAK TEST: 100 Continuous Production Cycles")
     print("=" * 70)
     
     start_time = time.time()

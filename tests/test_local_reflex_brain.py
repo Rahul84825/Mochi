@@ -17,7 +17,7 @@ class TestLocalReflexBrain(unittest.TestCase):
     def test_01_can_handle_coverage(self):
         """Verifies fast-path pattern recognition."""
         valid_queries = [
-            "hello santra", "hey santra", "hi", "namaste", "good morning",
+            "hello jarvin", "hey jarvin", "hi", "namaste", "good morning",
             "who are you", "what is your name", "what can you do", "help",
             "how are you", "are you online", "system status",
             "thanks", "thank you", "good job",
@@ -50,15 +50,15 @@ class TestLocalReflexBrain(unittest.TestCase):
 
     def test_04_time_aware_greeting(self):
         """Verifies time-aware salutations."""
-        res = self.brain.respond("hello santra")
+        res = self.brain.respond("hello jarvin")
         self.assertIn("sir", res["text"].lower())
-        self.assertIn("santra", res["text"].lower())
+        self.assertIn("jarvin", res["text"].lower())
         self.assertEqual(res["intent"], "GREETING")
 
     def test_05_identity_and_capabilities(self):
         """Verifies identity and capability disclosure."""
         res_id = self.brain.respond("who are you")
-        self.assertIn("santra", res_id["text"].lower())
+        self.assertIn("jarvin", res_id["text"].lower())
         self.assertEqual(res_id["intent"], "IDENTITY")
 
         res_cap = self.brain.respond("what can you do")

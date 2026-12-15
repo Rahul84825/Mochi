@@ -1,4 +1,4 @@
-"""Command Test Runner for the SANTRA Virtual Testing Room.
+"""Command Test Runner for the JARVIN Virtual Testing Room.
 Executes scenarios against real production IntentEngine, ToolRegistry, and Normalizer,
 routing side effects safely through simulation adapters.
 """
@@ -15,7 +15,7 @@ from core.virtual_lab.assertion_engine import StateAssertionEngine
 from core.intent_engine import IntentEngine
 from core.command_normalizer import CommandNormalizer
 
-logger = logging.getLogger("Santra.VirtualLab.Runner")
+logger = logging.getLogger("Jarvin.VirtualLab.Runner")
 
 
 class CommandTestRunner:
@@ -145,7 +145,7 @@ class CommandTestRunner:
                 else:
                     target = fname
 
-        if intent in ["open_app", "close_app", "switch_window", "window_control"]:
+        if intent in ["open_app", "close_app", "switch_window", "window_control", "desktop.switch_window"]:
             return adapters.handle_app_control(action=action, target=target, args=parsed_intent)
         elif intent in ["browser_action", "web_search", "open_new_chrome_tab"]:
             return adapters.handle_browser(action=action or "search", target=target, args=parsed_intent)

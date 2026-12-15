@@ -1,5 +1,5 @@
 """
-SANTRA Virtual Testing Room — Interactive PyQt6 HUD Dashboard & Capability Evaluation Panel.
+JARVIN Virtual Testing Room — Interactive PyQt6 HUD Dashboard & Capability Evaluation Panel.
 
 Provides:
 - Real-time simulation runner with non-blocking QThread execution.
@@ -34,7 +34,7 @@ from core.virtual_lab.scenario_library import ScenarioLibrary
 from core.virtual_lab.lab_controller import VirtualLabController
 from core.virtual_lab.report_generator import ReportGenerator
 
-logger = logging.getLogger("Santra.UI.VirtualLab")
+logger = logging.getLogger("Jarvin.UI.VirtualLab")
 
 
 class VirtualLabWorker(QThread):
@@ -87,7 +87,7 @@ class VirtualLabWorker(QThread):
 
 
 class VirtualLabPanel(QWidget):
-    """Interactive HUD Panel for testing and evaluating Santra's capabilities."""
+    """Interactive HUD Panel for testing and evaluating Jarvin's capabilities."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -111,7 +111,7 @@ class VirtualLabPanel(QWidget):
         hdr_layout.setContentsMargins(12, 6, 12, 6)
 
         title_box = QVBoxLayout()
-        title_lbl = QLabel("🧪 SANTRA VIRTUAL TESTING ROOM // CAPABILITY EVALUATION LAB")
+        title_lbl = QLabel("🧪 JARVIN VIRTUAL TESTING ROOM // CAPABILITY EVALUATION LAB")
         title_lbl.setStyleSheet("color: #00f0ff; font-weight: 800; font-size: 14px; letter-spacing: 1.5px;")
         sub_lbl = QLabel("Isolated Desktop Simulation, Ambiguity Detection, State Assertions & Stress Verification")
         sub_lbl.setStyleSheet("color: #64748b; font-size: 11px;")
@@ -480,7 +480,7 @@ class VirtualLabPanel(QWidget):
         file_path, _ = QFileDialog.getSaveFileName(
             self,
             "Export Virtual Lab Diagnostic Report",
-            os.path.join(os.getcwd(), "docs", "SANTRA_VIRTUAL_LAB_REPORT.md"),
+            os.path.join(os.getcwd(), "docs", "JARVIN_VIRTUAL_LAB_REPORT.md"),
             "Markdown (*.md);;JSON (*.json)"
         )
         if not file_path:
@@ -499,11 +499,11 @@ class VirtualLabPanel(QWidget):
 
 
 class VirtualLabDialog(QDialog):
-    """Modal or modeless dialog housing the Santra Virtual Testing Room HUD."""
+    """Modal or modeless dialog housing the Jarvin Virtual Testing Room HUD."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("SANTRA VIRTUAL TESTING ROOM // CAPABILITY EVALUATION LAB")
+        self.setWindowTitle("JARVIN VIRTUAL TESTING ROOM // CAPABILITY EVALUATION LAB")
         self.resize(1160, 740)
         self.setMinimumSize(960, 600)
         self.setStyleSheet("background-color: #0b0f19; color: #e2e8f0;")

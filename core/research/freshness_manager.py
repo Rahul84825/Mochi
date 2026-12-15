@@ -1,4 +1,4 @@
-"""Freshness and Expiry Manager for SANTRA Research Engine.
+"""Freshness and Expiry Manager for JARVIN Research Engine.
 Enforces domain-specific time-to-live (TTL) policies ensuring stale information
 (outdated prices, old patches, superseded software versions) is not presented as current.
 """

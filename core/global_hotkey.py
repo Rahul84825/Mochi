@@ -1,4 +1,4 @@
-"""Global Keyboard Shortcut Manager for Santra on Windows.
+"""Global Keyboard Shortcut Manager for Jarvin on Windows.
 
 Provides system-wide keyboard shortcut registration via Windows Win32 API
 RegisterHotKey / UnregisterHotKey without busy polling loops.
@@ -26,11 +26,11 @@ VK_SPACE = 0x20
 WM_HOTKEY = 0x0312
 WM_QUIT = 0x0012
 
-DEFAULT_HOTKEY_ID = 0x5341  # 'SA' (Santra Assistant)
+DEFAULT_HOTKEY_ID = 0x5341  # 'SA' (Jarvin Assistant)
 
 
 class GlobalHotkeyManager:
-    """Manages system-wide global hotkey registration for Santra.
+    """Manages system-wide global hotkey registration for Jarvin.
     Supports event-driven Windows thread message loop (zero CPU polling)
     without requiring PyQt6 nativeEvent or early HWND creation.
     """

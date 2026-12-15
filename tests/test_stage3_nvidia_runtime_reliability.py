@@ -49,7 +49,7 @@ class TestStage3NvidiaRuntimeReliability(unittest.TestCase):
         }
         mock_post.return_value = mock_resp
 
-        messages = [{"role": "user", "content": "Hello SANTRA"}]
+        messages = [{"role": "user", "content": "Hello JARVIN"}]
         res = self.provider.generate_response(messages)
         self.assertEqual(res, "Hello! How can I assist you today?")
         self.assertIsNone(self.provider.last_error_code)

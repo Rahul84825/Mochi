@@ -1,5 +1,5 @@
 """
-SANTRA Autonomous Learning & Evolution Engine (ALEE)
+JARVIN Autonomous Learning & Evolution Engine (ALEE)
 Stage 4 Verification Suite: Autonomous Skill Registry, Legacy DB Bridge & Voice Diagnostics
 """
 
@@ -139,7 +139,7 @@ class TestALEEStage4(unittest.TestCase):
             "dev workspace mode",
             "developer mode",
             "evolution status",
-            "santra evolution report",
+            "jarvin evolution report",
             "evolution self report"
         ]
 

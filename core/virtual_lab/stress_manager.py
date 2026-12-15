@@ -1,4 +1,4 @@
-"""Stress, Concurrency, and Resource Limit Manager for the SANTRA Virtual Testing Room."""
+"""Stress, Concurrency, and Resource Limit Manager for the JARVIN Virtual Testing Room."""
 
 import time
 import logging
@@ -6,7 +6,7 @@ import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Dict, List, Any, Callable, Optional
 
-logger = logging.getLogger("Santra.VirtualLab.Stress")
+logger = logging.getLogger("Jarvin.VirtualLab.Stress")
 
 
 class StressTestManager:
