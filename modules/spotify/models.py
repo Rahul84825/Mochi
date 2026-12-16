@@ -1,4 +1,4 @@
-"""Data models for Spotify entities in Jarvin."""
+"""Data models for Spotify entities in Mochi."""
 
 from dataclasses import dataclass, field
 from typing import Optional, List, Dict, Any

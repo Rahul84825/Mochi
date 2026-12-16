@@ -1,4 +1,4 @@
-"""Diagnostic Report Generator for the JARVIN Virtual Testing Room."""
+"""Diagnostic Report Generator for the MOCHI Virtual Testing Room."""
 
 import json
 from datetime import datetime
@@ -7,7 +7,7 @@ from core.virtual_lab.models import ScenarioResult, ExecutionMode, TestStatus
 
 
 class ReportGenerator:
-    """Generates detailed Markdown and JSON diagnostic reports for Jarvin test runs."""
+    """Generates detailed Markdown and JSON diagnostic reports for Mochi test runs."""
 
     @staticmethod
     def _deduplicate_results(results: List[ScenarioResult]) -> List[ScenarioResult]:
@@ -47,7 +47,7 @@ class ReportGenerator:
                 cat_stat["failed"] += 1
 
         md = []
-        md.append(f"# JARVIN VIRTUAL TESTING ROOM — EVALUATION REPORT")
+        md.append(f"# MOCHI VIRTUAL TESTING ROOM — EVALUATION REPORT")
         md.append(f"\n**Run ID:** `{run_id}`  ")
         md.append(f"**Execution Mode:** `{mode.value.upper()}`  ")
         md.append(f"**Timestamp:** `{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}`  ")

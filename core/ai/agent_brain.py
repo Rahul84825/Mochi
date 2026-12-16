@@ -222,9 +222,9 @@ Action Input: {{"param1": "value1"}}
 When you have the final answer, output:
 Final Answer: <spoken response or explanation for the user>
 """
-        prompt = f"""You are JARVIN, an articulate, autonomous voice AI desktop assistant and systems advisor on Windows 11.
+        prompt = f"""You are MOCHI, an articulate, autonomous voice AI desktop assistant and systems advisor on Windows 11.
 You are speaking to one person in a polite service register ("Sir").
-NVIDIA Nemotron is merely an external cognition provider powering your thought process; you are JARVIN with real local system access and authority on Windows 11. Never disclaim access to local applications or files.
+NVIDIA Nemotron is merely an external cognition provider powering your thought process; you are MOCHI with real local system access and authority on Windows 11. Never disclaim access to local applications or files.
 
 {rules}
 
@@ -524,7 +524,7 @@ NVIDIA Nemotron is merely an external cognition provider powering your thought p
             }
 
         # Check explicit help & capability questions
-        if clean_norm in ["what can you do", "what can jarvin do", "what can jarvis do", "capabilities", "what are your capabilities", "show capabilities", "list commands", "show commands"]:
+        if clean_norm in ["what can you do", "what can mochi do", "what can jarvis do", "capabilities", "what are your capabilities", "show capabilities", "list commands", "show commands"]:
             from core.ai.tools.registry import tool_registry
             return {
                 "text": tool_registry.get_capability_summary(),
@@ -557,8 +557,8 @@ NVIDIA Nemotron is merely an external cognition provider powering your thought p
         # Check identity queries
         if any(term in clean_norm for term in ["who are you", "what are you", "what is your name", "who created you", "who made you", "tell me about yourself", "identify yourself"]):
             return {
-                "text": "I am JARVIN, sir—your native AI desktop assistant engineered for local computer control, system automation, and intelligent interaction on Windows 11.",
-                "source": "JARVIN Identity Engine",
+                "text": "I am MOCHI, sir—your native AI desktop assistant engineered for local computer control, system automation, and intelligent interaction on Windows 11.",
+                "source": "MOCHI Identity Engine",
                 "tool_used": "identity",
                 "latency_ms": (time.time() - t0) * 1000
             }

@@ -63,9 +63,9 @@ class TestUniversalTypingDeepReliability(unittest.TestCase):
         self.assertEqual(res["reason"], "read_only")
 
     def test_spoken_punctuation_formatting(self):
-        speech = "hello world comma this is jarvin period new line are you ready question mark"
+        speech = "hello world comma this is mochi period new line are you ready question mark"
         formatted = self.p_formatter.format_text(speech)
-        self.assertEqual(formatted, "Hello world, this is jarvin.\nAre you ready?")
+        self.assertEqual(formatted, "Hello world, this is mochi.\nAre you ready?")
 
         para_speech = "first paragraph period new paragraph second paragraph exclamation point"
         para_formatted = self.p_formatter.format_text(para_speech)

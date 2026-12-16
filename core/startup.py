@@ -13,10 +13,10 @@ else:
     logger.warning("Startup module imported on a non-Windows platform. Windows startup functions will be mocked.")
 
 REG_KEY_PATH = r"Software\Microsoft\Windows\CurrentVersion\Run"
-REG_VAL_NAME = "JarvinAssistant"
+REG_VAL_NAME = "MochiAssistant"
 LEGACY_REG_VAL_NAME = "JarvisAssistant"
 
-TASK_NAME = "JarvinAssistant"
+TASK_NAME = "MochiAssistant"
 LEGACY_TASK_NAME = "JarvisAssistant"
 
 
@@ -28,7 +28,7 @@ def _is_winreg_mocked() -> bool:
 
 
 def get_app_command() -> str:
-    """Constructs the command line string to run Jarvin on Windows user login.
+    """Constructs the command line string to run Mochi on Windows user login.
     Detects pythonw.exe if available to ensure silent, windowless background launch into system tray.
     """
     python_exe = Path(sys.executable)
@@ -59,7 +59,7 @@ def get_current_user_id() -> str:
 # =========================================================================
 
 def is_task_scheduler_enabled() -> bool:
-    """Checks if the Jarvin Task Scheduler task exists and is enabled."""
+    """Checks if the Mochi Task Scheduler task exists and is enabled."""
     if not IS_WINDOWS or _is_winreg_mocked():
         return False
 
@@ -79,7 +79,7 @@ def is_task_scheduler_enabled() -> bool:
 
 
 def enable_task_scheduler(delay_seconds: int = 10) -> bool:
-    """Registers a per-user Scheduled Task to start Jarvin at logon.
+    """Registers a per-user Scheduled Task to start Mochi at logon.
     - Triggers 'At log on' with a 10s bounded delay for audio driver initialization.
     - 'Run only when user is logged on' (TASK_LOGON_INTERACTIVE_TOKEN = 3).
     - Ignores duplicate instances (TASK_INSTANCES_IGNORE_NEW = 2).
@@ -99,7 +99,7 @@ def enable_task_scheduler(delay_seconds: int = 10) -> bool:
         folder = ts.GetFolder("\\")
 
         td = ts.NewTask(0)
-        td.RegistrationInfo.Description = "JARVIN AI Desktop Assistant - User Login Startup"
+        td.RegistrationInfo.Description = "MOCHI AI Desktop Assistant - User Login Startup"
         td.Settings.Enabled = True
         td.Settings.StartWhenAvailable = True
         td.Settings.DisallowStartIfOnBatteries = False
@@ -141,7 +141,7 @@ def enable_task_scheduler(delay_seconds: int = 10) -> bool:
         action.WorkingDirectory = str(work_dir)
 
         task = folder.RegisterTaskDefinition(TASK_NAME, td, 6, None, None, 3)
-        logger.info(f"Task Scheduler startup enabled for Jarvin: '{TASK_NAME}' (Enabled={task.Enabled})")
+        logger.info(f"Task Scheduler startup enabled for Mochi: '{TASK_NAME}' (Enabled={task.Enabled})")
 
         # Clean up legacy task if present
         try:
@@ -159,7 +159,7 @@ def enable_task_scheduler(delay_seconds: int = 10) -> bool:
 
 
 def disable_task_scheduler() -> bool:
-    """Removes the Jarvin Task Scheduler task."""
+    """Removes the Mochi Task Scheduler task."""
     if not IS_WINDOWS:
         return False
 
@@ -185,7 +185,7 @@ def disable_task_scheduler() -> bool:
 # =========================================================================
 
 def is_registry_startup_enabled() -> bool:
-    """Checks if the Jarvin startup entry exists in the Windows Registry (HKCU)."""
+    """Checks if the Mochi startup entry exists in the Windows Registry (HKCU)."""
     if not IS_WINDOWS:
         logger.debug("is_registry_startup_enabled: Mocked False (Non-Windows platform)")
         return False
@@ -221,13 +221,13 @@ def is_registry_startup_enabled() -> bool:
 
 
 def enable_registry_startup() -> bool:
-    """Enables Jarvin startup by writing to the Windows HKCU Registry."""
+    """Enables Mochi startup by writing to the Windows HKCU Registry."""
     if not IS_WINDOWS:
         logger.warning("enable_registry_startup: Operation aborted (Non-Windows platform)")
         return False
 
     cmd = get_app_command()
-    logger.info(f"Enabling Windows Registry Startup for Jarvin. Command: {cmd}")
+    logger.info(f"Enabling Windows Registry Startup for Mochi. Command: {cmd}")
     try:
         key = winreg.OpenKey(
             winreg.HKEY_CURRENT_USER,
@@ -260,12 +260,12 @@ def enable_registry_startup() -> bool:
 
 
 def disable_registry_startup() -> bool:
-    """Disables Jarvin startup by removing the entry from the Windows Registry."""
+    """Disables Mochi startup by removing the entry from the Windows Registry."""
     if not IS_WINDOWS:
         logger.warning("disable_registry_startup: Operation aborted (Non-Windows platform)")
         return False
 
-    logger.info("Disabling Windows Registry Startup for Jarvin.")
+    logger.info("Disabling Windows Registry Startup for Mochi.")
     try:
         key = winreg.OpenKey(
             winreg.HKEY_CURRENT_USER,
@@ -298,7 +298,7 @@ def disable_registry_startup() -> bool:
 # =========================================================================
 
 def is_startup_enabled() -> bool:
-    """Checks if Jarvin startup is enabled via Task Scheduler or Registry."""
+    """Checks if Mochi startup is enabled via Task Scheduler or Registry."""
     if _is_winreg_mocked():
         return is_registry_startup_enabled()
 
@@ -396,7 +396,7 @@ def get_startup_status() -> dict:
         "platform": "windows" if IS_WINDOWS else "unsupported",
         "logon_delay_sec": 10 if diag["task_scheduler_enabled"] else 0,
         "message": (
-            f"Jarvin is configured to start automatically on Windows user login via {mechanism} in minimized tray mode."
+            f"Mochi is configured to start automatically on Windows user login via {mechanism} in minimized tray mode."
             if enabled else
             "Automatic Windows startup is currently disabled."
         ),
@@ -408,7 +408,7 @@ def main_cli():
     import argparse
     import json
 
-    parser = argparse.ArgumentParser(description="Jarvin Windows Startup Configuration Manager")
+    parser = argparse.ArgumentParser(description="Mochi Windows Startup Configuration Manager")
     parser.add_argument("--enable", action="store_true", help="Enable automatic Windows startup (Task Scheduler)")
     parser.add_argument("--disable", action="store_true", help="Disable automatic Windows startup")
     parser.add_argument("--remove", action="store_true", help="Alias for --disable (removes startup tasks)")

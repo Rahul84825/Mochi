@@ -1,5 +1,5 @@
 # ============================================================
-# JARVIN OPTIONAL & ACCELERATION DEPENDENCIES
+# MOCHI OPTIONAL & ACCELERATION DEPENDENCIES
 # Install for GPU acceleration, deep document parsing & computer vision:
 #   pip install -r requirements-optional.txt
 # ============================================================

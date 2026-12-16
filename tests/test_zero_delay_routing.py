@@ -50,12 +50,12 @@ class TestZeroDelayRouting(unittest.TestCase):
             pass
 
     # =========================================================================
-    # 1. GREETINGS & SMALL TALK: "Hi Jarvin."
+    # 1. GREETINGS & SMALL TALK: "Hi Mochi."
     # =========================================================================
-    def test_scenario_1_greeting_hi_jarvin(self):
-        """'Hi Jarvin.' -> Respond naturally and promptly without LLM tool analysis."""
+    def test_scenario_1_greeting_hi_mochi(self):
+        """'Hi Mochi.' -> Respond naturally and promptly without LLM tool analysis."""
         t0 = time.perf_counter()
-        req = self.router.route("Hi Jarvin.")
+        req = self.router.route("Hi Mochi.")
         route_ms = (time.perf_counter() - t0) * 1000
 
         self.assertEqual(req.layer, LAYER_1)
@@ -64,11 +64,11 @@ class TestZeroDelayRouting(unittest.TestCase):
 
         # Verify runtime execution does not trigger UNDERSTANDING state
         t_exec0 = time.perf_counter()
-        res = self.runtime._process_single_command("Hi Jarvin.", speak=False)
+        res = self.runtime._process_single_command("Hi Mochi.", speak=False)
         total_ms = (time.perf_counter() - t_exec0) * 1000
 
         self.assertTrue(res.get("success"))
-        self.assertTrue(any(w in res.get("message", "") for w in ["Hello", "JARVIN", "Sir", "standing by"]))
+        self.assertTrue(any(w in res.get("message", "") for w in ["Hello", "MOCHI", "Sir", "standing by"]))
         self.assertNotIn("UNDERSTANDING", self.observed_states, "UNDERSTANDING state flashed for greeting!")
         self.assertLess(total_ms, 80.0, f"Total execution exceeded 80ms ({total_ms:.2f}ms)")
 

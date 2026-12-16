@@ -1,4 +1,4 @@
-"""AI Provider Abstraction Framework for Jarvin.
+"""AI Provider Abstraction Framework for Mochi.
 Provides unified interface and provider manager for conversational AI capabilities.
 """
 

@@ -1,5 +1,5 @@
 """
-Audio Device Watcher & Hot-Swap Monitor for JARVIN.
+Audio Device Watcher & Hot-Swap Monitor for MOCHI.
 Provides zero-latency native Windows 11 audio endpoint notification via Windows Core Audio (MMDevice API)
 with robust cross-platform heartbeat watchdog and automatic hot-swap recovery dispatch.
 """

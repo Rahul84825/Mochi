@@ -1,5 +1,5 @@
 """
-Unit and Integration Tests for JARVIN Audio Input Hot-Swap,
+Unit and Integration Tests for MOCHI Audio Input Hot-Swap,
 Dynamic Recovery, Watchdog Health, and Sample Rate Resampling.
 """
 

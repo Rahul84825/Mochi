@@ -12,7 +12,7 @@ _COMMAND = re.compile(
 
 
 def parse_request(text):
-    text = re.sub(r"^(?:hey\s+)?(?:jarvin|jarvis)\b[, :]+", "", text.strip(), flags=re.I)
+    text = re.sub(r"^(?:hey\s+)?(?:mochi|jarvis)\b[, :]+", "", text.strip(), flags=re.I)
     if re.fullmatch(r"type (?:in|into) (?:the |this )?(?:input box|chat\s?box|text field)[.,!?]?", text, re.I):
         return "", ""
     named = re.fullmatch(r"open ([\w .-]+?) and (?:write|type) (.+?) into its focused field[.!?]?", text, re.I | re.S)
@@ -74,7 +74,7 @@ def unquote(body):
 
 
 def draft_action(text):
-    phrase = re.sub(r"^(?:(?:hey )?(?:jarvin|jarvis)[, :]+)?(?:please )?", "", text.strip(), flags=re.I)
+    phrase = re.sub(r"^(?:(?:hey )?(?:mochi|jarvis)[, :]+)?(?:please )?", "", text.strip(), flags=re.I)
     clean = phrase.lower().rstrip(" .!?")
     if clean.startswith("delete "):
         clean = re.sub(r"[.!?, ]+delete$", "", clean)
@@ -143,7 +143,7 @@ class InputBoxDrafts:
         if not hwnd or win32process.GetWindowThreadProcessId(hwnd)[1] == os.getpid():
             return None
         title = win32gui.GetWindowText(hwnd).lower()
-        if "jarvin" in title and "holographic hud" in title:
+        if "mochi" in title and "holographic hud" in title:
             return None
         if app == "antigravity" and "antigravity" not in title:
             return None
@@ -269,7 +269,7 @@ class InputBoxDrafts:
             comtypes.CoUninitialize()
 
     def _handle(self, text):
-        reply = re.sub(r"^(?:hey )?(?:jarvin|jarvis)\b[, :]+", "", text.strip(), flags=re.I).lower().strip(" .!?")
+        reply = re.sub(r"^(?:hey )?(?:mochi|jarvis)\b[, :]+", "", text.strip(), flags=re.I).lower().strip(" .!?")
         if self.choice:
             choices, resume, started = self.choice
             self.choice = None

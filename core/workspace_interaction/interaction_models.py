@@ -1,4 +1,4 @@
-"""JARVIN Unified Interaction Layer - Domain Models.
+"""MOCHI Unified Interaction Layer - Domain Models.
 Defines strong identity structures, multi-stage submission lifecycle states,
 and cryptographic binding records.
 """

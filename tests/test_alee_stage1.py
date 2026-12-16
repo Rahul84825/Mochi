@@ -141,7 +141,7 @@ class TestALEEStage1(unittest.TestCase):
         for _ in range(3):
             self.collector.record_correction(
                 failed_transcript="hey samtra wake up",
-                corrected_transcript="hey jarvin wake up"
+                corrected_transcript="hey mochi wake up"
             )
 
         # Wait briefly for background writer thread
@@ -152,11 +152,11 @@ class TestALEEStage1(unittest.TestCase):
         samtra_alias = next((a for a in aliases if a["misheard_phrase"] == "samtra"), None)
         self.assertIsNotNone(samtra_alias)
         self.assertGreaterEqual(samtra_alias["confidence_count"], 3)
-        self.assertEqual(samtra_alias["intended_phrase"], "jarvin")
+        self.assertEqual(samtra_alias["intended_phrase"], "mochi")
 
         # Verify it was auto-promoted to in-memory cache
         corrected_text = self.collector.apply_known_aliases("hello samtra")
-        self.assertEqual(corrected_text, "hello jarvin")
+        self.assertEqual(corrected_text, "hello mochi")
 
     def test_06_resource_guard_and_activity_check(self):
         """Verifies ResourceGuard detects activity and caches game check."""

@@ -53,7 +53,7 @@ class TestALEEStage3(unittest.TestCase):
     def test_01_conversational_fts5_recall_and_budget(self):
         """Verifies conversational queries with stopwords match architecture.md and enforce max_chars budget."""
         queries = [
-            "How does JARVIN handle background resource limits?",
+            "How does MOCHI handle background resource limits?",
             "What is the voice pipeline for speech listening?",
             "Tell me about the layers in intelligence routing"
         ]
@@ -126,7 +126,7 @@ class TestALEEStage3(unittest.TestCase):
             )
 
         # Seed 4: Pending alias candidate (confidence < 3, auto_apply = 0)
-        self.storage.upsert_alias("samtra_pending", "jarvin", delta=1, auto_apply=0)
+        self.storage.upsert_alias("samtra_pending", "mochi", delta=1, auto_apply=0)
 
         # Analyze weaknesses
         analysis = self.evaluator.analyze_weaknesses()
@@ -162,7 +162,7 @@ class TestALEEStage3(unittest.TestCase):
         self.collector._alias_cache["ballorant"] = "valorant"
         self.collector._alias_cache["anti gravity"] = "antigravity"
         self.collector._alias_cache["vs code"] = "vscode"
-        self.collector._alias_cache["samtra"] = "jarvin"
+        self.collector._alias_cache["samtra"] = "mochi"
         self.collector._alias_cache["nemo tron"] = "nemotron"
         self.collector._rebuild_regex()
 

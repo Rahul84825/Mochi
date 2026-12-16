@@ -1,5 +1,5 @@
 """
-JARVIN Autonomous Learning & Evolution Engine (ALEE)
+MOCHI Autonomous Learning & Evolution Engine (ALEE)
 Stage 1: Lean Learning & Experience Foundation
 Stage 2: Zero-VRAM Knowledge Explorer & Hybrid Retrieval
 Stage 3: Performance Evaluator & PyQt6 Evolution Telemetry

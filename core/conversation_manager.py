@@ -1197,7 +1197,7 @@ class ConversationManager:
                     on_sentence(rem_sent)
             return {
                 "text": msg,
-                "source": "JARVIN Explanation Engine",
+                "source": "MOCHI Explanation Engine",
                 "tool_used": "resume_explanation",
                 "ai_available": True,
                 "latency_ms": 0.5,
@@ -1257,16 +1257,16 @@ class ConversationManager:
                 self.history.append(user_msg)
                 self.history.append({"role": "assistant", "content": resp})
                 self.last_interaction_timestamp = time.time()
-                return {"text": resp, "source": "JARVIN Clarification Engine", "tool_used": "clarification", "ai_available": False, "latency_ms": 0.5}
+                return {"text": resp, "source": "MOCHI Clarification Engine", "tool_used": "clarification", "ai_available": False, "latency_ms": 0.5}
 
         # 0A. Immediate Local Identity Contract
         if any(q in clean_q for q in ["who are you", "what are you", "what is your name", "who created you", "who made you", "tell me about yourself", "identify yourself"]):
-            resp = "I am JARVIN, sir—your native AI desktop assistant engineered for local computer control, system automation, and intelligent interaction on Windows 11."
+            resp = "I am MOCHI, sir—your native AI desktop assistant engineered for local computer control, system automation, and intelligent interaction on Windows 11."
             self.history.append(user_msg)
             self.history.append({"role": "assistant", "content": resp})
-            self.task_context.current_topic = "JARVIN identity"
+            self.task_context.current_topic = "MOCHI identity"
             self.last_interaction_timestamp = time.time()
-            return {"text": resp, "source": "JARVIN Identity Engine", "tool_used": "identity", "ai_available": False, "latency_ms": 0.5}
+            return {"text": resp, "source": "MOCHI Identity Engine", "tool_used": "identity", "ai_available": False, "latency_ms": 0.5}
 
         # 0B. Immediate Local Application Discovery Grounding
         if any(q in clean_q for q in [
@@ -1288,7 +1288,7 @@ class ConversationManager:
             self.last_interaction_timestamp = time.time()
             return {"text": resp, "source": "Application Discovery Registry", "tool_used": "get_installed_applications", "ai_available": False, "latency_ms": 1.0}
 
-        # Inject canonical JARVIN system prompt contract
+        # Inject canonical MOCHI system prompt contract
         sys_prompt = self.agent._build_system_prompt(effective_query, include_tools=False)
         sys_msg = {"role": "system", "content": sys_prompt}
         messages = [sys_msg] + [m for m in self.history if m.get("role") != "system"] + [user_msg]
@@ -1527,12 +1527,12 @@ class ConversationManager:
 
         # Check explicit identity queries
         if any(q in clean_q for q in ["who are you", "what are you", "what is your name", "who created you", "who made you", "tell me about yourself", "identify yourself"]):
-            resp = "I am JARVIN, sir—your native AI desktop assistant engineered for local computer control, system automation, and intelligent interaction on Windows 11."
+            resp = "I am MOCHI, sir—your native AI desktop assistant engineered for local computer control, system automation, and intelligent interaction on Windows 11."
             self.history.append(user_msg)
             self.history.append({"role": "assistant", "content": resp})
-            self.task_context.current_topic = "JARVIN identity"
+            self.task_context.current_topic = "MOCHI identity"
             self.last_interaction_timestamp = time.time()
-            return {"text": resp, "source": "JARVIN Identity Engine", "tool_used": "identity", "ai_available": False, "latency_ms": 0.5}
+            return {"text": resp, "source": "MOCHI Identity Engine", "tool_used": "identity", "ai_available": False, "latency_ms": 0.5}
 
         # Check installed applications queries
         if any(q in clean_q for q in [

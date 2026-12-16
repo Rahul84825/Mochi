@@ -246,12 +246,12 @@ class CodeRepairEngine:
         return {"success": True, "previews": previews}
 
     def create_snapshot(self, project_path: str, files: List[str]) -> Tuple[str, Dict[str, str]]:
-        """Creates recoverable pre-modification snapshots in .jarvin_snapshots/<id>."""
+        """Creates recoverable pre-modification snapshots in .mochi_snapshots/<id>."""
         import uuid
         import shutil
         proj = Path(project_path).resolve()
         snap_id = f"snap-{uuid.uuid4().hex[:8]}"
-        snap_dir = proj / ".jarvin_snapshots" / snap_id
+        snap_dir = proj / ".mochi_snapshots" / snap_id
         snap_dir.mkdir(parents=True, exist_ok=True)
         file_hashes = {}
 
@@ -272,7 +272,7 @@ class CodeRepairEngine:
         """Restores files from snapshot with conflict checking against external modifications."""
         import hashlib
         proj = Path(project_path).resolve()
-        snap_dir = proj / ".jarvin_snapshots" / snap_id
+        snap_dir = proj / ".mochi_snapshots" / snap_id
         if not snap_dir.exists():
             return {"success": False, "error": f"Snapshot directory not found: {snap_id}"}
 

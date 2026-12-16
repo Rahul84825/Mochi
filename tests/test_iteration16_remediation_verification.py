@@ -1,10 +1,10 @@
 """
-JARVIN — ITERATION 16 REMEDIATION VERIFICATION
+MOCHI — ITERATION 16 REMEDIATION VERIFICATION
 Explicitly verifies that all 6 previously reproduced failure modes are 100% resolved:
 1. STANDBY label never appears when UI is in SLEEPING state.
 2. Voice consistency: EdgeTTS is male (Ryan) and SAPI is male (David), eliminating gender flip.
 3. Conversational continuations preserve active topic across follow-ups ('Give an example', 'Re-explain', 'Simplify', 'Explain in detail', 'Compare', 'Continue').
-4. Canonical JARVIN system prompt contract is strictly prepended to LLM messages.
+4. Canonical MOCHI system prompt contract is strictly prepended to LLM messages.
 5. 'What applications are installed on my system' returns real discovered apps from ApplicationDiscovery.
 6. Bottom input container provides spacious 5-button layout with zero label clipping.
 """
@@ -62,13 +62,13 @@ class TestIteration16RemediationVerification(unittest.TestCase):
         self.assertIn("continue the explanation", res_cont.lower())
 
     def test_remediation_4_identity_contract_and_system_prompt(self):
-        """Fix 4: Identity query returns JARVIN and LLM messages contain JARVIN system contract."""
+        """Fix 4: Identity query returns MOCHI and LLM messages contain MOCHI system contract."""
         from core.conversation_manager import ConversationManager
         cm = ConversationManager()
 
         # Direct identity
         id_res = cm.process_query("Who are you?")
-        self.assertIn("JARVIN", id_res["text"])
+        self.assertIn("MOCHI", id_res["text"])
         self.assertNotIn("NVIDIA", id_res["text"])
 
         # LLM system contract
@@ -86,7 +86,7 @@ class TestIteration16RemediationVerification(unittest.TestCase):
             self.assertTrue(len(captured) >= 2)
             sys_msg = captured[0]
             self.assertEqual(sys_msg["role"], "system")
-            self.assertIn("You are JARVIN", sys_msg["content"])
+            self.assertIn("You are MOCHI", sys_msg["content"])
             self.assertIn("NVIDIA Nemotron is merely an external cognition provider", sys_msg["content"])
         finally:
             if orig_pm is not None:

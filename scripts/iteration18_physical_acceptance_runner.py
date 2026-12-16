@@ -1,5 +1,5 @@
 """
-JARVIN Iteration 18: Physical End-to-End Acceptance Runner
+MOCHI Iteration 18: Physical End-to-End Acceptance Runner
 Executes the mandatory 17-step workflow against the physical runtime and Windows 11 hardware.
 Records exact timestamps, state transitions, audio diagnostics, and grounded outputs.
 """
@@ -21,7 +21,7 @@ from core.audio_device_resolver import (
     refresh_device_cache,
     get_all_audio_devices
 )
-from core.wakeword import JarvinWakeWordDetector
+from core.wakeword import MochiWakeWordDetector
 from core.tts.tts_manager import TTSManager
 
 logging.basicConfig(level=logging.INFO)
@@ -29,7 +29,7 @@ logger = logging.getLogger("Iteration18.PhysicalAcceptance")
 
 def run_physical_acceptance():
     print("=" * 80)
-    print("JARVIN ITERATION 18: PHYSICAL END-TO-END ACCEPTANCE TEST (17 STEPS)")
+    print("MOCHI ITERATION 18: PHYSICAL END-TO-END ACCEPTANCE TEST (17 STEPS)")
     print("=" * 80)
 
     results = {
@@ -58,14 +58,14 @@ def run_physical_acceptance():
 
     try:
         # -------------------------------------------------------------
-        # STEP 1: Start JARVIN
+        # STEP 1: Start MOCHI
         # -------------------------------------------------------------
         t0 = time.perf_counter()
         runtime = JarvisRuntime()
         runtime.start()
         dur_startup = (time.perf_counter() - t0) * 1000
         ok1 = runtime is not None
-        all_passed &= log_step(1, "Start JARVIN", ok1, {
+        all_passed &= log_step(1, "Start MOCHI", ok1, {
             "summary": f"Runtime initialized and started in {dur_startup:.2f}ms",
             "duration_ms": round(dur_startup, 2)
         })
@@ -85,14 +85,14 @@ def run_physical_acceptance():
         })
 
         # -------------------------------------------------------------
-        # STEP 3: Say 'Jarvin' (Wake Word Event)
+        # STEP 3: Say 'Mochi' (Wake Word Event)
         # -------------------------------------------------------------
         t_wake0 = time.perf_counter()
-        runtime._on_wakeword("jarvin")
+        runtime._on_wakeword("mochi")
         dur_wake = (time.perf_counter() - t_wake0) * 1000
         post_wake_state = runtime.current_status
         ok3 = post_wake_state == "LISTENING"
-        all_passed &= log_step(3, "Say 'Jarvin' (Wake-Word Trigger)", ok3, {
+        all_passed &= log_step(3, "Say 'Mochi' (Wake-Word Trigger)", ok3, {
             "summary": f"Transitioned to '{post_wake_state}' in {dur_wake:.2f}ms",
             "post_wake_state": post_wake_state,
             "latency_ms": round(dur_wake, 2)
@@ -199,7 +199,7 @@ def run_physical_acceptance():
         })
 
         # -------------------------------------------------------------
-        # STEP 10: Ask JARVIN about installed applications
+        # STEP 10: Ask MOCHI about installed applications
         # -------------------------------------------------------------
         t_apps = time.perf_counter()
         res_apps = cm.process_query("What applications are installed on my computer?")
@@ -272,12 +272,12 @@ def run_physical_acceptance():
         })
 
         # -------------------------------------------------------------
-        # STEP 15: Wake JARVIN
+        # STEP 15: Wake MOCHI
         # -------------------------------------------------------------
         runtime.wake_up()
         wake_state = runtime.current_status
         ok15 = wake_state in ["STANDBY", "ACTIVE", "LISTENING"]
-        all_passed &= log_step(15, "Wake JARVIN", ok15, {
+        all_passed &= log_step(15, "Wake MOCHI", ok15, {
             "summary": f"Woken up, state is '{wake_state}'",
             "state": wake_state
         })
@@ -302,7 +302,7 @@ def run_physical_acceptance():
         # -------------------------------------------------------------
         ww_detector = runtime.wakeword_detector
         ww_avail = ww_detector.is_available()
-        runtime._on_wakeword("jarvin")
+        runtime._on_wakeword("mochi")
         recovered_state = runtime.current_status
         ok17 = ww_avail and recovered_state == "LISTENING"
         all_passed &= log_step(17, "Confirm Wake-Word Recognition After Recovery", ok17, {

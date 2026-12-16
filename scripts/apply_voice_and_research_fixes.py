@@ -1,4 +1,4 @@
-"""JARVIN Master Voice Reliability & Research Response Repair Script.
+"""MOCHI Master Voice Reliability & Research Response Repair Script.
 Applies all 6 critical fixes:
 1. Research Answer Generation: Eliminates 'Research completed.' response override.
 2. Faster-Whisper Dynamic Contextual Initial Prompt: Biases ASR toward Valorant, Antigravity, Python, installed apps & projects.
@@ -91,7 +91,7 @@ new_rt_after_research = """                answer = res_res.get("answer", "")
 
                 self.memory.add_interaction(text, answer)
                 # CRITICAL: Deliver the synthesized research answer to the UI conversation turn!
-                self._notify_pipeline_stage(raw_full_text, normalized_text, f"research:{req.action}", "JARVIN Research Engine", answer, "Completed", turn_id=uid)
+                self._notify_pipeline_stage(raw_full_text, normalized_text, f"research:{req.action}", "MOCHI Research Engine", answer, "Completed", turn_id=uid)
                 self.response_manager.conversation(answer, speak=speak)
                 self._update_status("COMPLETED", uid)
                 self._update_speech_text(answer)
@@ -150,12 +150,12 @@ with open("core/transcriber.py", "r", encoding="utf-8") as f:
     tr_code = f.read().replace("\r\n", "\n")
 
 context_prompt_fn = """    def build_contextual_prompt(self) -> str:
-        \"\"\"Constructs a high-precision decoding prompt incorporating JARVIN identity,
+        \"\"\"Constructs a high-precision decoding prompt incorporating MOCHI identity,
         installed applications, user projects, developer tooling, and gaming titles.
         Biases Faster-Whisper away from common phonetic misrecognitions.
         \"\"\"
         terms = [
-            "Jarvin", "Hey Jarvin", "Valorant", "Antigravity", "Antigravity IDE",
+            "Mochi", "Hey Mochi", "Valorant", "Antigravity", "Antigravity IDE",
             "Python", "VS Code", "Visual Studio Code", "Brave", "Chrome",
             "YouTube", "Spotify", "Notepad", "Mini Project", "Desktop",
             "machine learning", "C++", "PowerShell", "Terminal", "Steam", "Discord"

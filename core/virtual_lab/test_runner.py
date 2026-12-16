@@ -1,4 +1,4 @@
-"""Command Test Runner for the JARVIN Virtual Testing Room.
+"""Command Test Runner for the MOCHI Virtual Testing Room.
 Executes scenarios against real production IntentEngine, ToolRegistry, and Normalizer,
 routing side effects safely through simulation adapters.
 """
@@ -15,7 +15,7 @@ from core.virtual_lab.assertion_engine import StateAssertionEngine
 from core.intent_engine import IntentEngine
 from core.command_normalizer import CommandNormalizer
 
-logger = logging.getLogger("Jarvin.VirtualLab.Runner")
+logger = logging.getLogger("Mochi.VirtualLab.Runner")
 
 
 class CommandTestRunner:

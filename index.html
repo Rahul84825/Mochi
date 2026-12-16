@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mochi • Detective cat</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<canvas id="world" aria-hidden="true"></canvas>
+<header><div class="brand"><i data-icon="paw"></i>Mochi</div>
+<div class="tools"><button id="desktop" aria-pressed="false"><i data-icon="screen"></i><span>Desktop mode</span></button><button id="audio" aria-label="Turn sound on" title="Turn sound on"><i data-icon="mute"></i></button><button id="settings" aria-label="Settings" title="Settings"><i data-icon="settings"></i></button></div></header>
+<canvas class="gate" width="112" height="100" aria-hidden="true"></canvas>
+<div id="stage"><canvas id="pet" width="112" height="100" tabindex="0" role="button" aria-label="Pet Mochi"></canvas><div id="bubble" aria-live="polite">Detective Mochi, on the case!</div></div>
+<section>
+<div id="actions"></div>
+<form><button id="mic" type="button" aria-label="Toggle local microphone" title="Toggle local microphone"><i data-icon="mic"></i></button><input aria-label="Command" autocomplete="off" maxlength="240" placeholder="Tell Mochi what to do…"><button id="send" aria-label="Send command"><i data-icon="up"></i></button></form>
+<output id="hearing"></output><button id="guide"><i data-icon="book"></i> Command list</button>
+</section>
+<dialog><div class="heading"><strong></strong><button aria-label="Close" id="close">×</button></div><article></article></dialog>
+<script src="scene.js"></script><script src="cat.js"></script><script src="app.js"></script>
+</body></html>

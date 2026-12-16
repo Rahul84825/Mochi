@@ -1,4 +1,4 @@
-"""JARVIN Iteration 10 — Physical Live Desktop Verification Script.
+"""MOCHI Iteration 10 — Physical Live Desktop Verification Script.
 
 Executes:
 - Scenario A: Antigravity Workspace Interaction (Folder snapshot/rename fidelity, Antigravity launch & HWND capture, Long prompt dictation, Hash check, Ambiguous rejection, Explicit approval, Multi-stage submission verification).
@@ -35,7 +35,7 @@ from core.workspace_interaction import (
 
 def run_live_verification():
     print("=" * 80)
-    print("JARVIN ITERATION 10 — LIVE DESKTOP & RELIABILITY VERIFICATION")
+    print("MOCHI ITERATION 10 — LIVE DESKTOP & RELIABILITY VERIFICATION")
     print("=" * 80)
 
     results = {
@@ -51,8 +51,8 @@ def run_live_verification():
     print("\n--- [SCENARIO A] Antigravity Workspace Interaction ---")
     scen_a = {"steps": [], "success": True}
     desktop = Path.home() / "Desktop"
-    folder_a = desktop / "Jarvin Test Project"
-    folder_b = desktop / "Jarvin Master Project"
+    folder_a = desktop / "Mochi Test Project"
+    folder_b = desktop / "Mochi Master Project"
 
     # Cleanup any stale state
     if folder_a.exists():
@@ -63,24 +63,24 @@ def run_live_verification():
     try:
         # Step A1: Create folder with diverse content (hidden files, unicode, subdirs)
         t0 = time.perf_counter()
-        create_res = workspace_manager.create_folder("Jarvin Test Project", parent_location="desktop")
+        create_res = workspace_manager.create_folder("Mochi Test Project", parent_location="desktop")
         t_create = (time.perf_counter() - t0) * 1000
         results["latencies_ms"]["folder_create_ms"] = round(t_create, 2)
         assert create_res.get("success"), f"Failed to create folder: {create_res}"
         
         # Populate files
-        (folder_a / "README.md").write_text("# Jarvin Project", encoding="utf-8")
+        (folder_a / "README.md").write_text("# Mochi Project", encoding="utf-8")
         (folder_a / ".env").write_text("API_KEY=test_secret_key_123", encoding="utf-8")
         (folder_a / "data_परीक्षण.txt").write_text("Unicode testing file", encoding="utf-8")
         sub = folder_a / "subfolder"
         sub.mkdir()
-        (sub / "module.py").write_text("print('Jarvin live test')", encoding="utf-8")
+        (sub / "module.py").write_text("print('Mochi live test')", encoding="utf-8")
         scen_a["steps"].append({"step": "A1_create_folder_with_content", "success": True, "path": str(folder_a)})
         print(f"[A1 PASS] Created folder with files: {folder_a}")
 
         # Step A2: Pre/post snapshot & rename verification
         t0 = time.perf_counter()
-        rename_res = workspace_manager.rename_folder("Jarvin Test Project", "Jarvin Master Project")
+        rename_res = workspace_manager.rename_folder("Mochi Test Project", "Mochi Master Project")
         t_rename = (time.perf_counter() - t0) * 1000
         results["latencies_ms"]["folder_rename_with_verification_ms"] = round(t_rename, 2)
         assert rename_res.get("success"), f"Rename failed: {rename_res}"
@@ -193,7 +193,7 @@ def run_live_verification():
             tab_id="101",
             url="https://chatgpt.com/c/3d994362-e61a-4933-bf46-12c8a7123456",
             conversation_id="3d994362-e61a-4933-bf46-12c8a7123456",
-            title="JARVIN Core Agent Discussion",
+            title="MOCHI Core Agent Discussion",
             composer_selector="#prompt-textarea"
         )
         t0 = time.perf_counter()
@@ -291,7 +291,7 @@ def run_live_verification():
         print(f"[C1 PASS] Closed window between draft and approval detected: HWND 999999 is dead")
 
         # C2: Workspace folder divergence
-        c2_ws = WorkspaceIdentity(workspace_path="C:\\Projects\\Jarvin", workspace_name="Jarvin")
+        c2_ws = WorkspaceIdentity(workspace_path="C:\\Projects\\Mochi", workspace_name="Mochi")
         c2_other = WorkspaceIdentity(workspace_path="C:\\Projects\\Other", workspace_name="Other")
         c2_match, c2_m_reason = c2_ws.matches(c2_other)
         assert not c2_match, "Workspace divergence was not detected!"
@@ -303,7 +303,7 @@ def run_live_verification():
             process_id=4412, profile_name="Default", tab_id="999",
             url="https://chatgpt.com/c/3d994362-e61a-4933-bf46-12c8a7123456",
             conversation_id="3d994362-e61a-4933-bf46-12c8a7123456",
-            title="JARVIN", composer_selector="#prompt-textarea"
+            title="MOCHI", composer_selector="#prompt-textarea"
         )
         # Active tab has changed or closed (tab_id 999 missing)
         c3_active = ChatGPTConversationIdentity(

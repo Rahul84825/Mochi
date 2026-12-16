@@ -1,5 +1,5 @@
 """
-JARVIN — Production Pre-Flight Diagnostic Doctor
+MOCHI — Production Pre-Flight Diagnostic Doctor
 Fast, read-only CLI diagnostic that verifies environment integrity, portability,
 database health, audio/IDE availability, system headroom, and lazy-loading compliance.
 """
@@ -17,7 +17,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 
-class JarvinDoctor:
+class MochiDoctor:
     def __init__(self):
         self.root = PROJECT_ROOT
         self.results = []
@@ -244,7 +244,7 @@ class JarvinDoctor:
 
     def run(self):
         print("================================================================================")
-        print("                  JARVIN PRE-FLIGHT SYSTEM HEALTH DOCTOR                        ")
+        print("                  MOCHI PRE-FLIGHT SYSTEM HEALTH DOCTOR                        ")
         print("================================================================================")
         self.check_python_and_deps()
         self.check_path_portability()
@@ -291,6 +291,6 @@ class JarvinDoctor:
 
 
 if __name__ == "__main__":
-    doc = JarvinDoctor()
+    doc = MochiDoctor()
     code = doc.run()
     sys.exit(code)

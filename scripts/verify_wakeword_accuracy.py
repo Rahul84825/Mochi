@@ -1,7 +1,7 @@
 """
-JARVIN Iteration 15: Wake-Word Accuracy & Confuser Rejection Benchmark.
+MOCHI Iteration 15: Wake-Word Accuracy & Confuser Rejection Benchmark.
 Tests:
-- Positive phrases: 'Jarvin.', 'Jarvin, open Chrome.', 'Jarvin, take a screenshot.'
+- Positive phrases: 'Mochi.', 'Mochi, open Chrome.', 'Mochi, take a screenshot.'
 - Negative confusers: 'Santa.', 'Santa Claus.', 'Central processing unit.',
                       ordinary conversation, silence, fan noise.
 Distinguishes false activations from missed wake-ups with strict thresholds (sensitivity=0.45).
@@ -16,21 +16,21 @@ import numpy as np
 sys.path.insert(0, os.path.abspath("."))
 
 from core.pronunciation_manager import pronunciation_manager
-from core.wakeword import JarvinWakeWordDetector
+from core.wakeword import MochiWakeWordDetector
 from core.transcriber import SpeechTranscriber
 
 
 def verify_wakeword_matrix():
     print("=" * 80)
-    print("JARVIN ITERATION 15: WAKE-WORD POSITIVE / NEGATIVE REJECTION BENCHMARK")
+    print("MOCHI ITERATION 15: WAKE-WORD POSITIVE / NEGATIVE REJECTION BENCHMARK")
     print("=" * 80)
 
     test_cases = [
         # Positive Candidates (MUST trigger)
-        {"text": "jarvin", "expected_wake": True, "type": "positive"},
-        {"text": "hey jarvin", "expected_wake": True, "type": "positive"},
-        {"text": "jarvin open chrome", "expected_wake": True, "type": "positive"},
-        {"text": "jarvin take a screenshot", "expected_wake": True, "type": "positive"},
+        {"text": "mochi", "expected_wake": True, "type": "positive"},
+        {"text": "hey mochi", "expected_wake": True, "type": "positive"},
+        {"text": "mochi open chrome", "expected_wake": True, "type": "positive"},
+        {"text": "mochi take a screenshot", "expected_wake": True, "type": "positive"},
         {"text": "suntra", "expected_wake": True, "type": "positive_indian_accent"},
         {"text": "samtra", "expected_wake": True, "type": "positive_indian_accent"},
 

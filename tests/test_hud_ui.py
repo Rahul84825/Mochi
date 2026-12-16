@@ -1,4 +1,4 @@
-"""Unit & Integration Tests for JARVIN JARVIS / F.R.I.D.A.Y. Holographic HUD Interface.
+"""Unit & Integration Tests for MOCHI JARVIS / F.R.I.D.A.Y. Holographic HUD Interface.
 
 Validates:
 1. FramelessWindowHint, WindowStaysOnTopHint, WA_TranslucentBackground.
@@ -158,11 +158,11 @@ class TestHolographicHUDWindow(unittest.TestCase):
         submitted = []
         self.window.sig_command_submitted.connect(lambda cmd: submitted.append(cmd))
 
-        self.window.cmd_input.setText("create folder test_jarvin_hud")
+        self.window.cmd_input.setText("create folder test_mochi_hud")
         self.window._submit_command()
 
         self.assertEqual(len(submitted), 1)
-        self.assertEqual(submitted[0], "create folder test_jarvin_hud")
+        self.assertEqual(submitted[0], "create folder test_mochi_hud")
         self.assertEqual(self.window.cmd_input.text(), "")  # Cleared after submit
 
 
@@ -209,8 +209,8 @@ class TestVoiceSummoningAndPanelController(unittest.TestCase):
             "bring up hud",
             "display panel",
             "open hud",
-            "show jarvin panel",
-            "open jarvin panel",
+            "show mochi panel",
+            "open mochi panel",
             "bring up the hud",
             "display the panel",
         ]
@@ -231,8 +231,8 @@ class TestVoiceSummoningAndPanelController(unittest.TestCase):
             "hide hud",
             "stealth mode",
             "dismiss panel",
-            "hide jarvin panel",
-            "minimize jarvin dashboard",
+            "hide mochi panel",
+            "minimize mochi dashboard",
         ]
         for phrase in phrases:
             decision = intelligence_router.route(phrase)

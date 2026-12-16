@@ -1,4 +1,4 @@
-"""Screen Perception & UI Grounding Module for JARVIN.
+"""Screen Perception & UI Grounding Module for MOCHI.
 
 Provides ultra-fast frame capture (<30ms) via mss and non-invasive UI element grounding
 via Windows UI Automation without allocating GPU VRAM or loading heavy vision models.
@@ -9,7 +9,7 @@ import time
 import logging
 from typing import Tuple, Dict, Any, Optional, List
 
-logger = logging.getLogger("Jarvin.ScreenPerception")
+logger = logging.getLogger("Mochi.ScreenPerception")
 
 # Try importing win32 libraries gracefully
 try:
@@ -66,7 +66,7 @@ IGNORED_PROCESS_NAMES = {
     "nvcontainer.exe",
     "NVIDIA Share.exe",
     "dwm.exe",
-    "jarvin",
+    "mochi",
 }
 
 # UI Automation Control Type IDs for editable inputs
@@ -84,7 +84,7 @@ EDITABLE_CONTROL_TYPE_IDS = {
 
 
 def is_overlay_or_ignored_window(hwnd_or_ctrl: Any) -> bool:
-    """Checks whether a window handle or UIA control belongs to an ignored overlay, system shell, or JARVIN process."""
+    """Checks whether a window handle or UIA control belongs to an ignored overlay, system shell, or MOCHI process."""
     if not hwnd_or_ctrl:
         return True
 
@@ -164,8 +164,8 @@ def is_overlay_or_ignored_window(hwnd_or_ctrl: Any) -> bool:
     return False
 
 
-def is_jarvin_control_or_window(ctrl: Any) -> bool:
-    """Checks whether a UI control belongs to the JARVIN HUD, assistant process, or ignored overlay."""
+def is_mochi_control_or_window(ctrl: Any) -> bool:
+    """Checks whether a UI control belongs to the MOCHI HUD, assistant process, or ignored overlay."""
     return is_overlay_or_ignored_window(ctrl)
 
 
@@ -221,7 +221,7 @@ def get_top_visible_window() -> Tuple[Optional[int], str]:
 
 
 def get_effective_foreground_window() -> Any:
-    """Gets the active foreground application window, automatically bypassing JARVIN's HUD and OS/GPU overlays."""
+    """Gets the active foreground application window, automatically bypassing MOCHI's HUD and OS/GPU overlays."""
     if UIA_AVAILABLE and auto is not None:
         try:
             foreground = auto.GetForegroundControl()

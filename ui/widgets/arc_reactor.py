@@ -1,4 +1,4 @@
-"""Central Holographic Arc Reactor HUD Widget for JARVIN.
+"""Central Holographic Arc Reactor HUD Widget for MOCHI.
 
 Implements high-fidelity, hardware-accelerated vector graphics via PyQt6 QPainter:
 - Concentric rotating segmented rings and tick reticles

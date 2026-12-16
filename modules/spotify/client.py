@@ -1,4 +1,4 @@
-"""Low-level Spotify Web API v1 HTTP Client for Jarvin.
+"""Low-level Spotify Web API v1 HTTP Client for Mochi.
 
 Provides:
 - Reusable connection pooling via requests.Session.

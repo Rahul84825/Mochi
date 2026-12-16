@@ -1,5 +1,5 @@
 """
-System Telemetry & Acceleration HUD Panel for JARVIN.
+System Telemetry & Acceleration HUD Panel for MOCHI.
 Displays non-blocking CPU, RAM, NVIDIA GPU acceleration, VRAM, and inference device telemetry.
 """
 
@@ -33,7 +33,7 @@ class TelemetryPanel(HUDFrame):
         hdr.setProperty("class", "hudSectionTitle")
         self.layout.addWidget(hdr)
 
-        # 1. CPU Section (Host + Jarvin Process)
+        # 1. CPU Section (Host + Mochi Process)
         cpu_box = QVBoxLayout()
         cpu_box.setSpacing(2)
         cpu_lbl_box = QHBoxLayout()
@@ -49,12 +49,12 @@ class TelemetryPanel(HUDFrame):
         self._cpu_bar.setFixedHeight(6)
         cpu_box.addWidget(self._cpu_bar)
 
-        self._proc_cpu_lbl = QLabel("Jarvin Process: 0.0% CPU")
+        self._proc_cpu_lbl = QLabel("Mochi Process: 0.0% CPU")
         self._proc_cpu_lbl.setStyleSheet("color: #94a3b8; font-size: 10px;")
         cpu_box.addWidget(self._proc_cpu_lbl)
         self.layout.addLayout(cpu_box)
 
-        # 2. RAM Section (Host Memory + Jarvin RSS)
+        # 2. RAM Section (Host Memory + Mochi RSS)
         ram_box = QVBoxLayout()
         ram_box.setSpacing(2)
         ram_lbl_box = QHBoxLayout()
@@ -70,7 +70,7 @@ class TelemetryPanel(HUDFrame):
         self._ram_bar.setFixedHeight(6)
         ram_box.addWidget(self._ram_bar)
 
-        self._proc_ram_lbl = QLabel("Jarvin RSS: -- MB | Available: -- GB")
+        self._proc_ram_lbl = QLabel("Mochi RSS: -- MB | Available: -- GB")
         self._proc_ram_lbl.setStyleSheet("color: #94a3b8; font-size: 10px;")
         ram_box.addWidget(self._proc_ram_lbl)
         self.layout.addLayout(ram_box)
@@ -155,14 +155,14 @@ class TelemetryPanel(HUDFrame):
             sys_cpu = int(snap.system_cpu_pct)
             self._cpu_val.setText(f"{sys_cpu}% (Host)")
             self._cpu_bar.setValue(min(100, max(0, sys_cpu)))
-            self._proc_cpu_lbl.setText(f"Jarvin Process: {snap.process_cpu_pct:.1f}% CPU (PID {snap.process_pid})")
+            self._proc_cpu_lbl.setText(f"Mochi Process: {snap.process_cpu_pct:.1f}% CPU (PID {snap.process_pid})")
 
             # 2. RAM
             sys_ram_pct = int(snap.system_ram_percent)
             self._ram_val.setText(f"{sys_ram_pct}%")
             self._ram_bar.setValue(min(100, max(0, sys_ram_pct)))
             avail_gb = snap.system_ram_available_mb / 1024.0
-            self._proc_ram_lbl.setText(f"Jarvin RSS: {snap.process_rss_mb:.1f} MB | Host Avail: {avail_gb:.2f} GB")
+            self._proc_ram_lbl.setText(f"Mochi RSS: {snap.process_rss_mb:.1f} MB | Host Avail: {avail_gb:.2f} GB")
 
             # 3. GPU Telemetry
             if snap.gpu_available and snap.gpu_utilization_pct is not None:

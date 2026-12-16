@@ -1,12 +1,12 @@
 """
-JARVIN Modern Desktop Design System & Theme.
+MOCHI Modern Desktop Design System & Theme.
 Provides design tokens, palette definitions, gradients, fonts, and stylesheets
-for the high-contrast, modern JARVIN desktop assistant.
+for the high-contrast, modern MOCHI desktop assistant.
 """
 
 from PyQt6.QtGui import QColor
 
-class JarvinTokens:
+class MochiTokens:
     # 1. Backgrounds & Surfaces (Deep graphite & subtle dark-slate)
     BG_BASE = QColor(13, 17, 23)             # #0d1117 Main window background
     BG_SURFACE = QColor(22, 27, 34)          # #161b22 Side rails & elevated panels
@@ -14,7 +14,7 @@ class JarvinTokens:
     BG_CARD_HOVER = QColor(51, 65, 85)       # #334155 Hovered card
     BG_INPUT = QColor(15, 23, 42)            # #0f172a Active input composer
     BG_USER_BUBBLE = QColor(24, 34, 53)      # #182235 Distinct user query card
-    BG_JARVIN_BUBBLE = QColor(19, 31, 49)    # #131f31 Jarvin response card
+    BG_MOCHI_BUBBLE = QColor(19, 31, 49)    # #131f31 Mochi response card
 
     # 2. Accents (Controlled Cyan, Sky, Teal - Professional, not neon)
     ACCENT_CYAN = QColor(14, 165, 233)       # #0ea5e9 Sky Cyan primary
@@ -42,51 +42,51 @@ class JarvinTokens:
     BORDER_FOCUS = QColor(14, 165, 233)      # #0ea5e9 Controlled focus border
 
 
-class HUDColors(JarvinTokens):
+class HUDColors(MochiTokens):
     """Backward compatibility layer for legacy HUDColors references."""
-    INTERFACE = JarvinTokens.ACCENT_CYAN
-    BG = JarvinTokens.BG_BASE
+    INTERFACE = MochiTokens.ACCENT_CYAN
+    BG = MochiTokens.BG_BASE
     BG_TOOL = QColor(22, 27, 34, 230)
-    BG_INPUT = JarvinTokens.BG_INPUT
-    BG_VOID = JarvinTokens.BG_BASE
-    BG_PANEL = JarvinTokens.BG_SURFACE
-    BG_CARD = JarvinTokens.BG_CARD
+    BG_INPUT = MochiTokens.BG_INPUT
+    BG_VOID = MochiTokens.BG_BASE
+    BG_PANEL = MochiTokens.BG_SURFACE
+    BG_CARD = MochiTokens.BG_CARD
 
     ACCENT_CYAN_DIM = QColor(14, 165, 233, 110)
-    ACCENT_CYAN_GLOW = JarvinTokens.ACCENT_GLOW
+    ACCENT_CYAN_GLOW = MochiTokens.ACCENT_GLOW
 
-    STANDBY_CYAN = JarvinTokens.STATUS_STANDBY
-    LISTENING_CYAN = JarvinTokens.STATUS_LISTENING
-    THINKING_GOLD = JarvinTokens.STATUS_PROCESSING
-    SPEAKING_TEAL = JarvinTokens.STATUS_SPEAKING
-    ERROR_CORAL = JarvinTokens.STATUS_ERROR
+    STANDBY_CYAN = MochiTokens.STATUS_STANDBY
+    LISTENING_CYAN = MochiTokens.STATUS_LISTENING
+    THINKING_GOLD = MochiTokens.STATUS_PROCESSING
+    SPEAKING_TEAL = MochiTokens.STATUS_SPEAKING
+    ERROR_CORAL = MochiTokens.STATUS_ERROR
 
-    CYAN_PRIMARY = JarvinTokens.ACCENT_CYAN
-    CYAN_GLOW = JarvinTokens.ACCENT_GLOW
+    CYAN_PRIMARY = MochiTokens.ACCENT_CYAN
+    CYAN_GLOW = MochiTokens.ACCENT_GLOW
     CYAN_DIM = QColor(14, 165, 233, 110)
-    AMBER_STANDBY = JarvinTokens.STATUS_PROCESSING
+    AMBER_STANDBY = MochiTokens.STATUS_PROCESSING
     AMBER_GLOW = QColor(245, 158, 11, 75)
-    VIOLET_THINKING = JarvinTokens.STATUS_SLEEPING
+    VIOLET_THINKING = MochiTokens.STATUS_SLEEPING
     VIOLET_GLOW = QColor(139, 92, 246, 75)
-    TEAL_SPEAKING = JarvinTokens.STATUS_SPEAKING
+    TEAL_SPEAKING = MochiTokens.STATUS_SPEAKING
     TEAL_GLOW = QColor(16, 185, 129, 75)
-    CRIMSON_ERROR = JarvinTokens.STATUS_ERROR
+    CRIMSON_ERROR = MochiTokens.STATUS_ERROR
     CRIMSON_GLOW = QColor(239, 68, 68, 75)
 
-    TEXT_BRIGHT = JarvinTokens.TEXT_PRIMARY
-    TEXT_JARVIS = JarvinTokens.TEXT_PRIMARY
-    TEXT_USER = JarvinTokens.TEXT_SECONDARY
-    TEXT_DIM = JarvinTokens.TEXT_MUTED
-    TEXT_MUTED = JarvinTokens.TEXT_MUTED
+    TEXT_BRIGHT = MochiTokens.TEXT_PRIMARY
+    TEXT_JARVIS = MochiTokens.TEXT_PRIMARY
+    TEXT_USER = MochiTokens.TEXT_SECONDARY
+    TEXT_DIM = MochiTokens.TEXT_MUTED
+    TEXT_MUTED = MochiTokens.TEXT_MUTED
 
-    BORDER_CYAN = JarvinTokens.BORDER_SUBTLE
+    BORDER_CYAN = MochiTokens.BORDER_SUBTLE
     BORDER_DIM = QColor(51, 65, 85, 120)
-    BORDER_GLOW = JarvinTokens.ACCENT_CYAN
-    BORDER_MUTED = JarvinTokens.BORDER_SUBTLE
+    BORDER_GLOW = MochiTokens.ACCENT_CYAN
+    BORDER_MUTED = MochiTokens.BORDER_SUBTLE
 
 
 def get_hud_stylesheet() -> str:
-    """Master stylesheet for the modern JARVIN Desktop Assistant."""
+    """Master stylesheet for the modern MOCHI Desktop Assistant."""
     return """
     QMainWindow {
         background-color: #0d1117;
@@ -137,7 +137,7 @@ def get_hud_stylesheet() -> str:
     }
 
     /* Modern Card Widget */
-    QFrame.jarvinCard {
+    QFrame.mochiCard {
         background-color: #1e293b;
         border: 1px solid #334155;
         border-radius: 8px;
@@ -145,7 +145,7 @@ def get_hud_stylesheet() -> str:
     }
     
     /* Command Input Line */
-    QLineEdit.cyberInput, QLineEdit.jarvinInput {
+    QLineEdit.cyberInput, QLineEdit.mochiInput {
         background-color: #0f172a;
         border: 1px solid #334155;
         border-radius: 6px;
@@ -154,17 +154,17 @@ def get_hud_stylesheet() -> str:
         font-size: 13px;
         padding: 10px 16px;
     }
-    QLineEdit.cyberInput:focus, QLineEdit.jarvinInput:focus {
+    QLineEdit.cyberInput:focus, QLineEdit.mochiInput:focus {
         border: 1px solid #0ea5e9;
         background-color: #0d1526;
         color: #ffffff;
     }
-    QLineEdit.cyberInput::placeholder, QLineEdit.jarvinInput::placeholder {
+    QLineEdit.cyberInput::placeholder, QLineEdit.mochiInput::placeholder {
         color: #64748b;
     }
     
     /* Action & Cyber Buttons */
-    QPushButton.cyberButton, QPushButton.jarvinButton {
+    QPushButton.cyberButton, QPushButton.mochiButton {
         background-color: #1e293b;
         border: 1px solid #334155;
         border-radius: 6px;
@@ -174,12 +174,12 @@ def get_hud_stylesheet() -> str:
         font-weight: 600;
         font-size: 12px;
     }
-    QPushButton.cyberButton:hover, QPushButton.jarvinButton:hover {
+    QPushButton.cyberButton:hover, QPushButton.mochiButton:hover {
         background-color: #334155;
         border: 1px solid #0ea5e9;
         color: #38bdf8;
     }
-    QPushButton.cyberButton:pressed, QPushButton.jarvinButton:pressed {
+    QPushButton.cyberButton:pressed, QPushButton.mochiButton:pressed {
         background-color: #0ea5e9;
         color: #ffffff;
     }

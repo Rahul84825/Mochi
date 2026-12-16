@@ -1,4 +1,4 @@
-"""Jarvin Spotify Integration Package."""
+"""Mochi Spotify Integration Package."""
 
 from modules.spotify.models import (
     SpotifyTrack, SpotifyPlaylist, SpotifyDevice, SpotifyUser,

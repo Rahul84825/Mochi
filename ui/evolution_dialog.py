@@ -1,5 +1,5 @@
 """
-JARVIN Autonomous Learning & Evolution Engine (ALEE)
+MOCHI Autonomous Learning & Evolution Engine (ALEE)
 Evolution Center Control Panel Dialog (Stage 5/6)
 
 Interactive PyQt6 modal dialog providing:
@@ -26,9 +26,9 @@ from core.evolution.evolution_manager import EvolutionManager, evolution_manager
 from core.evolution.skill_developer import SkillDeveloper, skill_developer
 from core.evolution.evaluator import PerformanceEvaluator, performance_evaluator
 
-logger = logging.getLogger("Jarvin.UI.EvolutionDialog")
+logger = logging.getLogger("Mochi.UI.EvolutionDialog")
 
-# Sleek dark-mode styling conforming to JARVIN UI standards
+# Sleek dark-mode styling conforming to MOCHI UI standards
 DIALOG_STYLESHEET = """
 QDialog {
     background-color: #0b0f17;
@@ -133,7 +133,7 @@ QFrame.statCard {
 
 
 class EvolutionCenterDialog(QDialog):
-    """Central interactive management interface for JARVIN ALEE."""
+    """Central interactive management interface for MOCHI ALEE."""
 
     data_changed = pyqtSignal()
 
@@ -151,7 +151,7 @@ class EvolutionCenterDialog(QDialog):
         self.skill_dev = skill_dev or skill_developer
         self.evaluator = evaluator or performance_evaluator
 
-        self.setWindowTitle("JARVIN — ALEE Autonomous Evolution Center")
+        self.setWindowTitle("MOCHI — ALEE Autonomous Evolution Center")
         self.resize(960, 680)
         self.setStyleSheet(DIALOG_STYLESHEET)
 
@@ -642,7 +642,7 @@ class EvolutionCenterDialog(QDialog):
         failing = weaknesses.get("failing_intents", [])
 
         lines = [
-            "=== JARVIN ALEE RUNTIME HEALTH & WEAKNESS AUDIT ===",
+            "=== MOCHI ALEE RUNTIME HEALTH & WEAKNESS AUDIT ===",
             f"Total Experiences: {tot} | Successful: {succ} | Failures: {stats.get('failed_experiences', 0)}",
             f"Success Rate: {rate:.2f}% (Independently Verified app executions counted)",
             f"Active Phonetic Aliases: {stats.get('active_aliases', 0)} / {stats.get('total_aliases', 0)}",

@@ -1,5 +1,5 @@
 """
-JARVIN Iteration 15: Live Physical Acceptance & Hardware State Monitor.
+MOCHI Iteration 15: Live Physical Acceptance & Hardware State Monitor.
 Monitors Windows audio endpoint state, active microphone capture,
 physical device switch events, and wake-word readiness.
 """
@@ -17,13 +17,13 @@ sys.path.insert(0, os.path.abspath("."))
 from core.listener import SpeechListener
 from core.audio_device_resolver import resolve_audio_input_device, get_all_audio_devices
 from core.audio_device_watcher import AudioDeviceWatcher
-from core.wakeword import JarvinWakeWordDetector
+from core.wakeword import MochiWakeWordDetector
 from core.transcriber import SpeechTranscriber
 
 
 def monitor_physical_hardware(duration_sec: float = 10.0):
     print("=" * 80)
-    print("JARVIN ITERATION 15: LIVE PHYSICAL HARDWARE ACCEPTANCE AUDIT")
+    print("MOCHI ITERATION 15: LIVE PHYSICAL HARDWARE ACCEPTANCE AUDIT")
     print(f"Sampling duration: {duration_sec}s")
     print("=" * 80)
 

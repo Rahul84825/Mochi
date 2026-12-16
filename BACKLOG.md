@@ -1,7 +1,7 @@
-# JARVIN — ENGINEERING BACKLOG & ROADMAP
+# MOCHI — ENGINEERING BACKLOG & ROADMAP
 ## Prioritized Work Items, Architectural Enhancements & Acceptance Criteria
 
-**Project:** JARVIN
+**Project:** MOCHI
 **Platform:** Windows 11 / Ubuntu  
 **Baseline:** Post-Stage 1 Audit Baseline  
 **Date:** November 3, 2026  
@@ -137,7 +137,7 @@
 - **Verification:** `test_check_cancelled_not_triggered_by_tts_interrupt`, `test_runtime_status_cleared_on_cancellation`, `test_runtime_status_cleared_on_stream_failure` pass.
 
 #### Item INC-4: STT Anti-Hallucination & Tokenizer Hardening [COMPLETED]
-- **Delivered:** Replaced whitespace-only splitting with `re.findall(r'[a-zA-Z0-9]+', text)` in `core/transcript_validator.py`. Repetitive wake-word loops (75x "Jarvin", comma-separated, dot-separated) are rejected as `REPETITIVE_HALLUCINATION`. Prepositional fragments (`"And else."`, `"Or else."`) rejected as `FRAGMENT`.
+- **Delivered:** Replaced whitespace-only splitting with `re.findall(r'[a-zA-Z0-9]+', text)` in `core/transcript_validator.py`. Repetitive wake-word loops (75x "Mochi", comma-separated, dot-separated) are rejected as `REPETITIVE_HALLUCINATION`. Prepositional fragments (`"And else."`, `"Or else."`) rejected as `FRAGMENT`.
 - **Verification:** `test_repetitive_wake_words_comma_separated`, `test_sentence_fragment_and_else`, `test_worker_discards_invalid_hallucination` pass.
 
 ---
@@ -147,7 +147,7 @@
 ### Status: Complete (Verified via Regression Suite `tests/test_stage2_unified_routing_regression.py` — 18/18 Pass)
 
 #### Item 2.1: Affirmation & Conversational Prefix Normalization [COMPLETED]
-- **Delivered:** Safe leading affirmative token stripping (`yes`, `yeah`, `sure`, `please`, `okay`, `jarvin`). Standalone affirmations preserved for safety gates. Power commands (`"Yes, put the computer into sleep mode"`) normalize to `sleep computer` with mandatory confirmation gate. Negations (`"No, don't open Chrome"`) and cancellations (`"No, cancel that"`) handled via suppression intents.
+- **Delivered:** Safe leading affirmative token stripping (`yes`, `yeah`, `sure`, `please`, `okay`, `mochi`). Standalone affirmations preserved for safety gates. Power commands (`"Yes, put the computer into sleep mode"`) normalize to `sleep computer` with mandatory confirmation gate. Negations (`"No, don't open Chrome"`) and cancellations (`"No, cancel that"`) handled via suppression intents.
 - **Verification:** Unit tests `test_affirmative_local_commands`, `test_sleep_mode_confirmation_maintained`, `test_cancellations`, `test_negated_commands` all pass.
 
 #### Item 2.2: Explicit AI Mode Toggle Architecture [COMPLETED]
@@ -179,7 +179,7 @@
   - Store fields: `command_id`, `raw_utterance`, `normalized_cmd`, `category`, `target_app`, `status` (`SUCCEEDED`, `FAILED`, `BLOCKED`, `CANCELLED`), `start_time`, `end_time`, `result_summary`, `error_details`.
   - Implement query methods: `get_last_command()`, `get_second_last_command()`, `get_today_commands()`, `get_failed_commands()`.
 - **Acceptance Criteria:**
-  - User says *"Open Chrome"*, then asks *"What was my last command?"* → JARVIN replies *"Your last command was opening Chrome, which succeeded."*
+  - User says *"Open Chrome"*, then asks *"What was my last command?"* → MOCHI replies *"Your last command was opening Chrome, which succeeded."*
 
 #### Item 3.2: Decoupled Educational Topic Memory
 - **User Story:** As a user learning a concept, I want executing a local command between questions not to erase the active educational subject.
@@ -191,7 +191,7 @@
     - `"compare both"` → `Compare both approaches for <topic>.`
     - `"what about its disadvantages"` → `What are the disadvantages of <topic>?`
 - **Acceptance Criteria:**
-  - `"Explain binary search"` → JARVIN explains → `"Open Chrome"` → Chrome opens → `"Give another example"` → JARVIN provides another binary search example.
+  - `"Explain binary search"` → MOCHI explains → `"Open Chrome"` → Chrome opens → `"Give another example"` → MOCHI provides another binary search example.
 
 ---
 
@@ -208,7 +208,7 @@
   - Saying `"Create folder Game Prediction on Desktop and open in Antigravity"` creates the directory, opens Antigravity, and verifies workspace focus.
 
 #### Item 4.2: ReAct Trace Filtering & Speech Channel Separation
-- **User Story:** As a user listening to JARVIN, I never want internal chain-of-thought (`Thought: ... Action: ...`) read aloud or displayed as speech captions.
+- **User Story:** As a user listening to MOCHI, I never want internal chain-of-thought (`Thought: ... Action: ...`) read aloud or displayed as speech captions.
 - **Tasks:**
   - Implement token-level ReAct delimiter sanitization in [`core/conversation_manager.py`](core/conversation_manager.py) and [`core/speech_sanitizer.py`](core/speech_sanitizer.py).
   - In [`ui/main_window.py`](ui/main_window.py), separate incoming speech signal (`sig_transcription_updated`) from assistant speech output signal (`sig_assistant_caption_updated`).

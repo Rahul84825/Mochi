@@ -1,4 +1,4 @@
-"""JARVIN Iteration 11 - Approval Authentication & Adversarial Robustness Test Suite.
+"""MOCHI Iteration 11 - Approval Authentication & Adversarial Robustness Test Suite.
 Verifies verbal approval security against background conversation, TV audio,
 low acoustic confidence, partial transcripts, focus shifts, active dictation races,
 and expired or re-used draft tokens.

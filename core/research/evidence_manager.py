@@ -1,4 +1,4 @@
-"""Evidence Manager and Citation Generator for JARVIN Research Engine.
+"""Evidence Manager and Citation Generator for MOCHI Research Engine.
 Manages atomic evidence items, validates source traceability, and builds verifiable citations.
 """
 

@@ -1,4 +1,4 @@
-"""Stage 2 Hardening and Reliability Regression Test Suite for JARVIN Universal Research Engine.
+"""Stage 2 Hardening and Reliability Regression Test Suite for MOCHI Universal Research Engine.
 Verifies:
 1. DocumentExtractor: docx, xlsx, images, PDFs, unsupported formats.
 2. ResearchSecurity: DNS rebinding prevention, IPv6/IPv4-mapped private IPs, HTML/prompt sanitization.
@@ -33,7 +33,7 @@ class TestStage2ResearchHardeningRegression(unittest.TestCase):
             xml_data = (
                 b'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
                 b'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
-                b'<w:body><w:p><w:t>JARVIN Document Extraction Test</w:t></w:p></w:body></w:document>'
+                b'<w:body><w:p><w:t>MOCHI Document Extraction Test</w:t></w:p></w:body></w:document>'
             )
             with zipfile.ZipFile(docx_path, "w") as z:
                 z.writestr("word/document.xml", xml_data)
@@ -41,7 +41,7 @@ class TestStage2ResearchHardeningRegression(unittest.TestCase):
             res = document_extractor.extract_file(docx_path)
             self.assertTrue(res["success"])
             self.assertEqual(res["extraction_status"], "SUCCESS")
-            self.assertIn("JARVIN Document Extraction Test", res["text"])
+            self.assertIn("MOCHI Document Extraction Test", res["text"])
 
     def test_document_extractor_xlsx(self):
         """Verify DocumentExtractor extracts shared strings from xlsx zip archive."""

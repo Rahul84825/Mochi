@@ -1,5 +1,5 @@
 """
-JARVIN Autonomous Learning & Evolution Engine (ALEE)
+MOCHI Autonomous Learning & Evolution Engine (ALEE)
 Controlled Evolution Manager Module (Stage 5)
 
 Implements the Observe -> Propose -> Evaluate -> Approve -> Rollback pipeline:
@@ -21,7 +21,7 @@ from core.evolution.evaluator import PerformanceEvaluator, performance_evaluator
 from core.evolution.skill_developer import SkillDeveloper, skill_developer
 from core.evolution.collector import ExperienceCollector, evolution_collector
 
-logger = logging.getLogger("Jarvin.Evolution.Manager")
+logger = logging.getLogger("Mochi.Evolution.Manager")
 
 # Categorized Proposal Risk Classes & Security Enforcement Levels
 PROPOSAL_RISK_MAP = {

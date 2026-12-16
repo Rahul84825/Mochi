@@ -706,7 +706,7 @@ class ToolRegistry:
         self.register(ToolDefinition(
             name="panel_visibility",
             category="ui",
-            description="Control Jarvin HUD panel visibility (show, hide, minimize, restore).",
+            description="Control Mochi HUD panel visibility (show, hide, minimize, restore).",
             args={"action": str},
             risk_level="LOW",
             verification_strategy="ui_state"

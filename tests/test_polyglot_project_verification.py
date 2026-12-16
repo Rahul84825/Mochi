@@ -13,8 +13,8 @@ class TestPolyglotProjectVerification(unittest.TestCase):
     """Verifies Project Intelligence against a real multi-language project: Python, TS, Java, C++, SQL."""
 
     def setUp(self):
-        self.proj_dir = Path(tempfile.mkdtemp(prefix="jarvin_polyglot_"))
-        self.meta_dir = Path(tempfile.mkdtemp(prefix="jarvin_polyglot_meta_"))
+        self.proj_dir = Path(tempfile.mkdtemp(prefix="mochi_polyglot_"))
+        self.meta_dir = Path(tempfile.mkdtemp(prefix="mochi_polyglot_meta_"))
         self.db_path = self.meta_dir / "polyglot_intel.db"
         self.engine = ProjectContextEngine(db_path=str(self.db_path))
         self.scanner = ProjectScanner()
@@ -56,7 +56,7 @@ export class UserController {
 ''', encoding="utf-8")
 
         # 3. Java Model
-        (self.proj_dir / "src" / "models" / "UserEntity.java").write_text('''package com.jarvin.models;
+        (self.proj_dir / "src" / "models" / "UserEntity.java").write_text('''package com.mochi.models;
 
 import java.io.Serializable;
 

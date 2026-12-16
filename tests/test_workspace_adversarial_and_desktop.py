@@ -38,7 +38,7 @@ class TestWorkspaceAdversarialSecurity(unittest.TestCase):
     """Adversarial and security boundary tests."""
 
     def setUp(self):
-        self.temp_dir = tempfile.mkdtemp(prefix="jarvin_adv_test_")
+        self.temp_dir = tempfile.mkdtemp(prefix="mochi_adv_test_")
         self.ws_mgr = WorkspaceManager(state_file=Path(self.temp_dir) / ".recent.json")
         self.test_base = Path(self.temp_dir) / "workspace"
         self.test_base.mkdir(parents=True, exist_ok=True)
@@ -176,7 +176,7 @@ class TestHostEnvironmentLiveIntegration(unittest.TestCase):
         from core.typing.text_inserter import SafeClipboardManager
         import win32clipboard
 
-        original_text = f"JARVIN_CLIPBOARD_SNAPSHOT_TEST_{time.time()}"
+        original_text = f"MOCHI_CLIPBOARD_SNAPSHOT_TEST_{time.time()}"
         win32clipboard.OpenClipboard()
         win32clipboard.EmptyClipboard()
         win32clipboard.SetClipboardText(original_text)

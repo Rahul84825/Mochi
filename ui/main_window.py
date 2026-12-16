@@ -1,4 +1,4 @@
-"""JARVIN Master Holographic HUD (Heads-Up Display) Interface.
+"""MOCHI Master Holographic HUD (Heads-Up Display) Interface.
 
 Implements the futuristic JARVIS / F.R.I.D.A.Y. Cybernetic Glassmorphic UI:
 - Frameless translucent obsidian glass with neon cyan glowing borders
@@ -36,7 +36,7 @@ from PyQt6.QtWidgets import (
     QSpacerItem, QTabWidget
 )
 
-from ui.theme import JarvinTokens, HUDColors, get_hud_stylesheet
+from ui.theme import MochiTokens, HUDColors, get_hud_stylesheet
 from ui.state_machine import JarvisUIState, map_runtime_status_to_ui_state
 from ui.widgets.arc_reactor import ArcReactorWidget
 
@@ -44,7 +44,7 @@ logger = logging.getLogger("Jarvis.UI")
 
 
 class MainWindow(QMainWindow):
-    """JARVIN — JARVIS / F.R.I.D.A.Y. Futuristic Holographic HUD Interface."""
+    """MOCHI — JARVIS / F.R.I.D.A.Y. Futuristic Holographic HUD Interface."""
 
     # -------------------------------------------------------------
     # SIGNALS PRESERVED FOR FULL RUNTIME COMPATIBILITY
@@ -75,7 +75,7 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, False)
-        self.setWindowTitle("JARVIN — Holographic HUD Core")
+        self.setWindowTitle("MOCHI — Holographic HUD Core")
 
         # 1. WINDOW FLAGS & ACRYLIC TRANSLUCENT GLASS
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint)
@@ -140,7 +140,7 @@ class MainWindow(QMainWindow):
         self._clock_timer.timeout.connect(self._update_clock_and_uptime)
         self._clock_timer.start(1000)
 
-        logger.info("[MAIN_WINDOW] JARVIN JARVIS/FRIDAY Holographic HUD initialized.")
+        logger.info("[MAIN_WINDOW] MOCHI JARVIS/FRIDAY Holographic HUD initialized.")
 
     # =============================================================
     # SMOOTH STEALTH SHOW / HIDE TRANSITIONS
@@ -301,7 +301,7 @@ class MainWindow(QMainWindow):
         brand_box = QHBoxLayout()
         brand_box.setSpacing(6)
 
-        self.lbl_brand = QLabel("JARVIN")
+        self.lbl_brand = QLabel("MOCHI")
         self.lbl_brand.setStyleSheet("""
             color: #00f0ff;
             font-size: 15px;
@@ -411,7 +411,7 @@ class MainWindow(QMainWindow):
                 border: 1px solid #00f0ff;
             }
         """)
-        self.btn_stealth.setToolTip("Switch JARVIN to background stealth mode (Esc)")
+        self.btn_stealth.setToolTip("Switch MOCHI to background stealth mode (Esc)")
         self.btn_stealth.clicked.connect(self.hide_hud)
         header_layout.addWidget(self.btn_stealth)
 
@@ -685,7 +685,7 @@ class MainWindow(QMainWindow):
         center_layout.addWidget(reactor_container)
 
         # Dynamic Glowing Subtitle Marquee
-        self.lbl_caption = QLabel("Standing by. Say 'Hey Jarvin' or type a command...")
+        self.lbl_caption = QLabel("Standing by. Say 'Hey Mochi' or type a command...")
         self.lbl_caption.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.lbl_caption.setWordWrap(True)
         self.lbl_caption.setStyleSheet("""
@@ -1137,7 +1137,7 @@ class MainWindow(QMainWindow):
                     border-radius: 10px;
                 }
             """)
-            lbl_hdr = QLabel(f"[{ts}] JARVIN (Autonomous) ➜")
+            lbl_hdr = QLabel(f"[{ts}] MOCHI (Autonomous) ➜")
             lbl_hdr.setStyleSheet("color: #38bdf8; font-size: 11px; font-weight: 800;")
 
         card_layout.addWidget(lbl_hdr)
@@ -1221,7 +1221,7 @@ class MainWindow(QMainWindow):
         if text:
             self.lbl_caption.setText(text)
         else:
-            self.lbl_caption.setText("Standing by. Say 'Hey Jarvin' or type a command...")
+            self.lbl_caption.setText("Standing by. Say 'Hey Mochi' or type a command...")
 
     def _on_speech_debug_updated(self, text: str, conf: float, lang: str, dur: float):
         if text and text.strip():
@@ -1256,7 +1256,7 @@ class MainWindow(QMainWindow):
         reply = QMessageBox.question(
             self,
             "Security Authorization Required",
-            f"JARVIN requires confirmation to execute:\n\nAction: {action}\nDetails: {message}\n\nAuthorize this operation?",
+            f"MOCHI requires confirmation to execute:\n\nAction: {action}\nDetails: {message}\n\nAuthorize this operation?",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No
         )
@@ -1422,7 +1422,7 @@ class MainWindow(QMainWindow):
             from ui.panels.research_panel import ResearchPanel
             from PyQt6.QtWidgets import QDialog, QVBoxLayout
             dialog = QDialog(self)
-            dialog.setWindowTitle("JARVIN — Universal Research & Live Intelligence Engine")
+            dialog.setWindowTitle("MOCHI — Universal Research & Live Intelligence Engine")
             dialog.resize(920, 640)
             layout = QVBoxLayout(dialog)
             layout.setContentsMargins(10, 10, 10, 10)
@@ -1437,7 +1437,7 @@ class MainWindow(QMainWindow):
             from ui.panels.project_intelligence_panel import ProjectIntelligencePanel
             from PyQt6.QtWidgets import QDialog, QVBoxLayout
             dialog = QDialog(self)
-            dialog.setWindowTitle("JARVIN — Project Intelligence & Code Architecture")
+            dialog.setWindowTitle("MOCHI — Project Intelligence & Code Architecture")
             dialog.resize(880, 620)
             layout = QVBoxLayout(dialog)
             layout.setContentsMargins(10, 10, 10, 10)
@@ -1476,7 +1476,7 @@ class MainWindow(QMainWindow):
             from ui.panels.screen_intelligence_panel import ScreenIntelligencePanel
             from PyQt6.QtWidgets import QDialog, QVBoxLayout
             dialog = QDialog(self)
-            dialog.setWindowTitle("JARVIN — Visual Screen Intelligence")
+            dialog.setWindowTitle("MOCHI — Visual Screen Intelligence")
             dialog.resize(760, 560)
             layout = QVBoxLayout(dialog)
             layout.setContentsMargins(10, 10, 10, 10)

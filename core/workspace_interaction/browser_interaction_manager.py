@@ -1,4 +1,4 @@
-"""JARVIN Unified Interaction Layer - Browser Interaction Manager.
+"""MOCHI Unified Interaction Layer - Browser Interaction Manager.
 Manages Google Chrome navigation, ChatGPT tab discovery, conversation routing,
 pinned conversation selection, and authentication status verification.
 Strictly abides by security rules: never extracts cookies or credentials.
@@ -21,7 +21,7 @@ from core.workspace_interaction.interaction_models import (
     SubmissionVerificationStatus
 )
 
-logger = logging.getLogger("Jarvin.BrowserInteractionManager")
+logger = logging.getLogger("Mochi.BrowserInteractionManager")
 
 
 class BrowserInteractionManager:
@@ -151,7 +151,7 @@ class BrowserInteractionManager:
     # -------------------------------------------------------------------------
     # Conversation Navigation (Pinned, Named, Search)
     # -------------------------------------------------------------------------
-    def open_pinned_chat(self, pinned_title: str = "JARVIN") -> Dict[str, Any]:
+    def open_pinned_chat(self, pinned_title: str = "MOCHI") -> Dict[str, Any]:
         """Locates and opens the pinned conversation in ChatGPT."""
         # Ensure ChatGPT is in focus
         self.open_or_focus_chatgpt()

@@ -1,4 +1,4 @@
-"""DuckDuckGo Search Adapter for JARVIN Research Engine.
+"""DuckDuckGo Search Adapter for MOCHI Research Engine.
 Performs live searches using DuckDuckGo Instant Answer API and HTML parsing
 with target URL extraction, redirect unquoting (uddg), and Indian regional support.
 Zero paid credentials required.

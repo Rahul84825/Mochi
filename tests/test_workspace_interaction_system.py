@@ -1,4 +1,4 @@
-"""Comprehensive Automated Test Suite for JARVIN Voice-Controlled Workspace & Application Interaction.
+"""Comprehensive Automated Test Suite for MOCHI Voice-Controlled Workspace & Application Interaction.
 Validates:
 1. WorkspaceManager: Creation, nesting, renaming, non-overwrite, non-merge, safe-paths, recents.
 2. ApplicationManager: Discovery, running instance detection, activation, parameter passing.
@@ -35,8 +35,8 @@ class TestWorkspaceManager(unittest.TestCase):
     """Unit and filesystem safety tests for WorkspaceManager."""
 
     def setUp(self):
-        self.temp_dir = tempfile.mkdtemp(prefix="jarvin_ws_test_")
-        self.state_file = Path(self.temp_dir) / ".jarvin_recent.json"
+        self.temp_dir = tempfile.mkdtemp(prefix="mochi_ws_test_")
+        self.state_file = Path(self.temp_dir) / ".mochi_recent.json"
         self.ws_mgr = WorkspaceManager(state_file=self.state_file)
         self.test_base = Path(self.temp_dir) / "test_root"
         self.test_base.mkdir(parents=True, exist_ok=True)
@@ -50,13 +50,13 @@ class TestWorkspaceManager(unittest.TestCase):
     def test_create_folder_success(self):
         """Folder creation succeeds and physically verifies existence."""
         with patch.object(self.ws_mgr, "resolve_parent_location", return_value=self.test_base):
-            res = self.ws_mgr.create_folder("Jarvin Projects")
+            res = self.ws_mgr.create_folder("Mochi Projects")
             self.assertTrue(res["success"])
             self.assertEqual(res["status"], "CREATED")
             created_path = Path(res["path"])
             self.assertTrue(created_path.exists())
             self.assertTrue(created_path.is_dir())
-            self.assertEqual(created_path.name, "Jarvin Projects")
+            self.assertEqual(created_path.name, "Mochi Projects")
             self.assertEqual(self.ws_mgr.get_last_active_folder(), created_path)
 
     def test_create_nested_folder(self):
@@ -204,8 +204,8 @@ class TestBrowserInteractionManager(unittest.TestCase):
         """Detects authenticated session cleanly."""
         self.mock_cdp.is_available.return_value = True
         self.mock_cdp.get_active_tab.return_value = {
-            "url": "https://chatgpt.com/c/jarvin-ai-chat",
-            "title": "JARVIN AI - ChatGPT"
+            "url": "https://chatgpt.com/c/mochi-ai-chat",
+            "title": "MOCHI AI - ChatGPT"
         }
         ok, msg = self.browser_mgr.check_login_status()
         self.assertTrue(ok)
@@ -326,9 +326,9 @@ class TestIntentAndExecutorIntegration(unittest.TestCase):
 
     def test_folder_intent_parsing(self):
         """Parses natural folder commands accurately."""
-        n1 = intent_engine.parse("Create a folder called Jarvin Projects on my desktop.")
+        n1 = intent_engine.parse("Create a folder called Mochi Projects on my desktop.")
         self.assertEqual(n1.get("intent"), "workspace.create_folder")
-        self.assertEqual(n1.get("target"), "jarvin projects")
+        self.assertEqual(n1.get("target"), "mochi projects")
 
         n2 = intent_engine.parse("Create a folder called E-commerce inside Projects.")
         self.assertEqual(n2.get("intent"), "workspace.create_folder")
@@ -349,9 +349,9 @@ class TestIntentAndExecutorIntegration(unittest.TestCase):
         self.assertIn(n2.get("intent"), ["browser.open_chatgpt", "open_website"])
         self.assertEqual(n2.get("browser"), "chrome")
 
-        n3 = intent_engine.parse("Open my pinned JARVIN chat.")
+        n3 = intent_engine.parse("Open my pinned MOCHI chat.")
         self.assertEqual(n3.get("intent"), "browser.open_pinned_chat")
-        self.assertEqual(n3.get("target"), "JARVIN")
+        self.assertEqual(n3.get("target"), "MOCHI")
 
     def test_dictation_and_approval_workflow_scenario(self):
         """End-to-end scenario execution through IntentEngine and CommandExecutor."""

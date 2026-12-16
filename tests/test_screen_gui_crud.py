@@ -185,7 +185,7 @@ class TestFilesystemCrud(unittest.TestCase):
     def test_02_create_and_read_file(self):
         """Verifies file creation with UTF-8 content and safe line-budget reading."""
         target = self.base_path / "documents" / "notes.txt"
-        content = "Line 1: JARVIN architecture\nLine 2: Autonomous Evolution Engine\nLine 3: Complete."
+        content = "Line 1: MOCHI architecture\nLine 2: Autonomous Evolution Engine\nLine 3: Complete."
         
         c_res = filesystem_crud.create_file(target, content=content)
         self.assertTrue(c_res["success"])

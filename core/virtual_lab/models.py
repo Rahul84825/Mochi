@@ -1,4 +1,4 @@
-"""Data models and enums for the JARVIN Virtual Testing Room."""
+"""Data models and enums for the MOCHI Virtual Testing Room."""
 
 from dataclasses import dataclass, field
 from enum import Enum
@@ -12,7 +12,7 @@ class ExecutionMode(str, Enum):
 
 
 class ScenarioCategory(str, Enum):
-    """The 10 functional scenario categories for comprehensive Jarvin testing."""
+    """The 10 functional scenario categories for comprehensive Mochi testing."""
     APP_CONTROL = "app_control"
     NAVIGATION_SEARCH = "navigation_search"
     SCREEN_UNDERSTANDING = "screen_understanding"

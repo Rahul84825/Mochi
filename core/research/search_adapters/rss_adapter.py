@@ -1,4 +1,4 @@
-"""RSS News Search Adapter for JARVIN Research Engine.
+"""RSS News Search Adapter for MOCHI Research Engine.
 Performs live searches across curated RSS feeds including global and Indian news outlets.
 """
 

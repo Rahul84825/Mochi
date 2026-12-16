@@ -1,4 +1,4 @@
-"""Mock Tool and System Adapters for the JARVIN Virtual Testing Room.
+"""Mock Tool and System Adapters for the MOCHI Virtual Testing Room.
 Safely intercepts and redirects execution during Simulation Mode so no physical
 OS changes, file overwrites, or paid API requests occur.
 """
@@ -8,11 +8,11 @@ import logging
 from typing import Dict, Any, Optional
 from core.virtual_lab.environment_simulator import EnvironmentSimulator
 
-logger = logging.getLogger("Jarvin.VirtualLab.Adapters")
+logger = logging.getLogger("Mochi.VirtualLab.Adapters")
 
 
 class MockToolAdapters:
-    """Interception adapters routing Jarvin tool operations to the virtual environment."""
+    """Interception adapters routing Mochi tool operations to the virtual environment."""
 
     def __init__(self, env: EnvironmentSimulator):
         self.env = env

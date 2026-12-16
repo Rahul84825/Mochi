@@ -18,9 +18,9 @@ class TestProjectIntelligenceAndFileEngineering(unittest.TestCase):
 
     def setUp(self):
         # Create an isolated temporary test directory for project files
-        self.test_dir = Path(tempfile.mkdtemp(prefix="jarvin_test_proj_"))
+        self.test_dir = Path(tempfile.mkdtemp(prefix="mochi_test_proj_"))
         # Create a separate isolated directory for index database and journal
-        self.meta_dir = Path(tempfile.mkdtemp(prefix="jarvin_test_meta_"))
+        self.meta_dir = Path(tempfile.mkdtemp(prefix="mochi_test_meta_"))
 
         # Setup isolated database path
         self.db_path = self.meta_dir / "test_project_intel.db"
@@ -192,7 +192,7 @@ export const helperArrow = (x: number) => x * 2;
         # 2. Java file
         java_file = self.test_dir / "UserEntity.java"
         java_file.write_text('''
-package com.jarvin.models;
+package com.mochi.models;
 
 import java.util.Date;
 import java.io.Serializable;

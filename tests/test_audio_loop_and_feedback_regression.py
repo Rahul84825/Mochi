@@ -9,7 +9,7 @@ from unittest.mock import MagicMock, patch
 
 from config import config
 from core.listener import SpeechListener
-from core.wakeword import JarvinWakeWordDetector, WakeWordDetectorFactory, MockWakeWordDetector
+from core.wakeword import MochiWakeWordDetector, WakeWordDetectorFactory, MockWakeWordDetector
 from core.jarvis_runtime import JarvisRuntime
 from core.tts.tts_manager import TTSManager
 
@@ -131,11 +131,11 @@ class TestAudioLoopAndFeedbackRegression(unittest.TestCase):
             runtime.tts_manager.play_wake_chime = MagicMock()
 
             # First wake event -> chime plays
-            runtime._on_wakeword("jarvin")
+            runtime._on_wakeword("mochi")
             self.assertEqual(runtime.tts_manager.play_wake_chime.call_count, 1)
 
             # Rapid duplicate wake events while in LISTENING state -> ignored
-            runtime._on_wakeword("jarvin")
+            runtime._on_wakeword("mochi")
             runtime._on_wakeword("hey jarvis")
             self.assertEqual(runtime.tts_manager.play_wake_chime.call_count, 1)
 
@@ -211,7 +211,7 @@ class TestAudioLoopAndFeedbackRegression(unittest.TestCase):
     def test_10_wake_word_plus_trailing_command_preserved(self):
         """Phase 8.10: Command spoken with wake word preserves pre-roll buffer and suppresses chime echo."""
         self.listener._running = True
-        # Pre-roll has audio frames representing "Hey Jarvin open Chrome"
+        # Pre-roll has audio frames representing "Hey Mochi open Chrome"
         test_frame = np.full((1024, 1), 0.05, dtype=np.float32)
         self.listener._pre_roll_buffer = [test_frame, test_frame]
 
@@ -273,10 +273,10 @@ class TestAudioLoopAndFeedbackRegression(unittest.TestCase):
             runtime.tts_manager.stop.assert_called_once()
 
     def test_14_buffererror_prevention_on_speech_burst(self):
-        """Direct regression test for Root Cause 1: Evaluates a burst in JarvinWakeWordDetector
+        """Direct regression test for Root Cause 1: Evaluates a burst in MochiWakeWordDetector
         and verifies that np.frombuffer does not cause BufferError on bytearray.
         """
-        detector = JarvinWakeWordDetector()
+        detector = MochiWakeWordDetector()
         detector._speech_buffer = bytearray(b"\x00\x00" * 12800)  # 12,800 bytes
         detector._speech_frames = 10
         detector._silence_frames = 3

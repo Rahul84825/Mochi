@@ -4,7 +4,7 @@ Validates the presence of the 6 key defects prior to remediation:
 1. Standby indicator present during SLEEP state.
 2. TTS male/female voice mismatch between EdgeTTS (Ryan) and SAPI (Zira).
 3. Follow-up topic loss ("Explain in detail", "Re-explain", "Give an example") in ConversationManager.
-4. Missing canonical JARVIN identity contract in ConversationManager messages sent to LLM.
+4. Missing canonical MOCHI identity contract in ConversationManager messages sent to LLM.
 5. Lack of grounding for "What applications are installed on my system?" causing hallucination.
 6. Bottom button layout crowding in MainWindow resulting in label clipping.
 """
@@ -53,8 +53,8 @@ class TestIteration16DefectReproduction(unittest.TestCase):
         print(f"[REPRO 3] 'Explain in detail' resolved to: '{res3}'")
         self.assertEqual(res3, "Explain in detail", "Confirmed: 'Explain in detail' is NOT resolved to 'binary search'")
 
-    def test_defect_4_missing_jarvin_system_prompt_in_conversation_messages(self):
-        """Defect 4: ConversationManager passes raw user message without JARVIN identity system prompt."""
+    def test_defect_4_missing_mochi_system_prompt_in_conversation_messages(self):
+        """Defect 4: ConversationManager passes raw user message without MOCHI identity system prompt."""
         from core.conversation_manager import ConversationManager
         from unittest.mock import MagicMock
         cm = ConversationManager()
@@ -71,7 +71,7 @@ class TestIteration16DefectReproduction(unittest.TestCase):
         print(f"[REPRO 4] Messages sent to LLM: {captured_messages}")
         # Check if system message exists
         has_sys = any(m.get("role") == "system" for m in captured_messages)
-        self.assertFalse(has_sys, "Confirmed: No system prompt defining JARVIN identity is sent in conversation_manager!")
+        self.assertFalse(has_sys, "Confirmed: No system prompt defining MOCHI identity is sent in conversation_manager!")
 
     def test_defect_5_application_discovery_not_wired_to_query(self):
         """Defect 5: 'What applications are installed on my system' does not query ApplicationDiscovery."""

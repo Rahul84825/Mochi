@@ -273,20 +273,20 @@ class TestWakeWordAndCommandUnderstandingSemantics(unittest.TestCase):
             self.assertEqual(req.mode, "FAST_LOCAL")
 
     def test_wake_acknowledgment_when_name_spoken_alone(self):
-        for name_phrase in ["Jarvin", "hey jarvin", "samtra"]:
+        for name_phrase in ["Mochi", "hey mochi", "samtra"]:
             req = intelligence_router.route(name_phrase)
             self.assertEqual(req.layer, 1, f"Phrase '{name_phrase}' should be fast local layer 1")
             self.assertEqual(req.mode, "FAST_LOCAL")
             self.assertIn(req.intent, ["STATUS_REQUEST", "GREETING"])
 
     def test_wake_with_trailing_command(self):
-        req = intelligence_router.route("Jarvin, open Chrome.")
+        req = intelligence_router.route("Mochi, open Chrome.")
         self.assertEqual(req.intent, "OPEN_APP")
         self.assertEqual(req.action, "open")
         self.assertEqual(req.target, "chrome")
 
     def test_sleep_transition_command(self):
-        req = intelligence_router.route("Jarvin, go to sleep.")
+        req = intelligence_router.route("Mochi, go to sleep.")
         self.assertEqual(req.intent, "SYSTEM_CONTROL")
         self.assertEqual(req.action, "sleep_assistant")
 
@@ -305,7 +305,7 @@ class TestWakeWordAndCommandUnderstandingSemantics(unittest.TestCase):
         # Wake phrase while sleeping wakes assistant and preserves trailing command
         with patch.object(runtime, "wake_up") as mock_wake:
             with patch.object(runtime, "process_command") as mock_proc:
-                runtime._process_command_worker("Jarvin open Chrome")
+                runtime._process_command_worker("Mochi open Chrome")
                 mock_wake.assert_called_once()
                 mock_proc.assert_called_once_with("open Chrome")
 
@@ -328,8 +328,8 @@ class TestDeterministicCommandLatency(unittest.TestCase):
             "Search this website for Naruto.",
             "Create a Python file.",
             "Save it in my DSA folder.",
-            "Jarvin, open Chrome.",
-            "Jarvin, go to sleep."
+            "Mochi, open Chrome.",
+            "Mochi, go to sleep."
         ]
         # Warmup router and application resolver cache
         intelligence_router.route("warmup")

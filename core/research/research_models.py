@@ -1,4 +1,4 @@
-"""Data models for JARVIN Universal Research & Intelligence Engine.
+"""Data models for MOCHI Universal Research & Intelligence Engine.
 Defines strongly-typed schemas for research sessions, sources, evidence items,
 claims, product observations, price telemetry, and verification lifecycles.
 """

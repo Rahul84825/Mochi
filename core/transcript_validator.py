@@ -40,7 +40,7 @@ class TranscriptValidator:
     }
 
     WAKE_WORD_TOKENS = {
-        "jarvin", "jarvis", "goliya", "buddy", "sant", "samtra", "suntra", "santhra"
+        "mochi", "jarvis", "goliya", "buddy", "sant", "samtra", "suntra", "santhra"
     }
 
     WAKE_PREFIX_TOKENS = {
@@ -163,7 +163,7 @@ class TranscriptValidator:
                 compression_ratio=eff_comp_ratio
             )
 
-        # Check wake-word only utterances (e.g. "Jarvin", "Hey Jarvin", "Jarvin, Jarvin...", "Jarvin,Jarvin")
+        # Check wake-word only utterances (e.g. "Mochi", "Hey Mochi", "Mochi, Mochi...", "Mochi,Mochi")
         raw_tokens = [tok.lower() for tok in re.findall(r'[a-zA-Z0-9]+', text)]
         wake_tokens_present = [tok for tok in raw_tokens if tok in self.WAKE_WORD_TOKENS]
         if raw_tokens and all(tok in (self.WAKE_WORD_TOKENS | self.WAKE_PREFIX_TOKENS) for tok in raw_tokens):
@@ -341,7 +341,7 @@ class TranscriptValidator:
             if not norm_words:
                 return text, False, 1, 0.0
 
-            # Check single word dominant repetition (e.g. 'Jarvin, Jarvin, ... Sant')
+            # Check single word dominant repetition (e.g. 'Mochi, Mochi, ... Sant')
             from collections import Counter
             counts = Counter(norm_words)
             most_common_word, most_common_cnt = counts.most_common(1)[0]

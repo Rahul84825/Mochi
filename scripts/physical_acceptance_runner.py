@@ -1,5 +1,5 @@
 """
-JARVIN Iteration 14: Master Physical Acceptance, Benchmarking & Stability Runner.
+MOCHI Iteration 14: Master Physical Acceptance, Benchmarking & Stability Runner.
 Executes physical end-to-end acceptance scenarios, 20-cycle hot-swap benchmark,
 resampling audio quality audit, failure recovery tests, and audio accuracy regression.
 """
@@ -27,7 +27,7 @@ from core.audio_device_resolver import (
 from core.audio_resampler import AudioResampler
 from core.listener import SpeechListener
 from core.transcriber import SpeechTranscriber
-from core.wakeword import JarvinWakeWordDetector, MockWakeWordDetector
+from core.wakeword import MochiWakeWordDetector, MockWakeWordDetector
 from core.jarvis_runtime import JarvisRuntime
 
 
@@ -100,7 +100,7 @@ def compute_cer(ref: str, hyp: str) -> float:
 
 def run_full_physical_acceptance():
     print("=" * 80)
-    print("JARVIN ITERATION 14: PHYSICAL ACCEPTANCE & LIFECYCLE HARNESS")
+    print("MOCHI ITERATION 14: PHYSICAL ACCEPTANCE & LIFECYCLE HARNESS")
     print("=" * 80)
 
     process = psutil.Process()

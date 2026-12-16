@@ -1,4 +1,4 @@
-"""Unit and Integration Tests for Jarvin:
+"""Unit and Integration Tests for Mochi:
 - Background Startup & Hidden HUD
 - Panel Visibility Controls (Show, Hide, Minimize, Restore)
 - Global Keyboard Shortcut (Ctrl+Shift+Space)
@@ -27,13 +27,13 @@ class TestPanelVisibilityIntentParsing(unittest.TestCase):
 
     def test_show_and_open_panel_intents(self):
         show_commands = [
-            "Open Jarvin panel.",
-            "Show Jarvin.",
-            "Show Jarvin dashboard.",
-            "Restore Jarvin.",
-            "open jarvin panel",
-            "show jarvin dashboard",
-            "restore jarvin dashboard",
+            "Open Mochi panel.",
+            "Show Mochi.",
+            "Show Mochi dashboard.",
+            "Restore Mochi.",
+            "open mochi panel",
+            "show mochi dashboard",
+            "restore mochi dashboard",
             "show panel",
             "open panel",
             "restore panel"
@@ -45,12 +45,12 @@ class TestPanelVisibilityIntentParsing(unittest.TestCase):
 
     def test_hide_and_minimize_panel_intents(self):
         hide_commands = [
-            "Hide Jarvin panel.",
-            "Hide Jarvin.",
-            "Minimize Jarvin.",
-            "hide jarvin panel",
-            "hide jarvin dashboard",
-            "minimize jarvin dashboard",
+            "Hide Mochi panel.",
+            "Hide Mochi.",
+            "Minimize Mochi.",
+            "hide mochi panel",
+            "hide mochi dashboard",
+            "minimize mochi dashboard",
             "hide panel",
             "minimize panel"
         ]
@@ -61,11 +61,11 @@ class TestPanelVisibilityIntentParsing(unittest.TestCase):
 
     def test_explicit_exit_assistant_intents(self):
         exit_commands = [
-            "Exit Jarvin.",
-            "Shut down Jarvin.",
-            "Quit Jarvin.",
-            "exit jarvin",
-            "shut down jarvin"
+            "Exit Mochi.",
+            "Shut down Mochi.",
+            "Quit Mochi.",
+            "exit mochi",
+            "shut down mochi"
         ]
         for cmd in exit_commands:
             node = self.intent_engine.parse(cmd)
@@ -95,7 +95,7 @@ class TestPanelVisibilityExecution(unittest.TestCase):
         res = self.executor.execute(node)
 
         self.assertTrue(res["success"])
-        self.assertIn("Opening Jarvin dashboard", res["message"])
+        self.assertIn("Opening Mochi dashboard", res["message"])
         self.callback_mock.assert_called_once_with("show_panel")
 
     def test_execute_hide_panel(self):
@@ -103,7 +103,7 @@ class TestPanelVisibilityExecution(unittest.TestCase):
         res = self.executor.execute(node)
 
         self.assertTrue(res["success"])
-        self.assertIn("Jarvin panel hidden", res["message"])
+        self.assertIn("Mochi panel hidden", res["message"])
         self.callback_mock.assert_called_once_with("hide_panel")
 
     def test_execute_exit_assistant(self):
@@ -111,7 +111,7 @@ class TestPanelVisibilityExecution(unittest.TestCase):
         res = self.executor.execute(node)
 
         self.assertTrue(res["success"])
-        self.assertIn("Shutting down Jarvin", res["message"])
+        self.assertIn("Shutting down Mochi", res["message"])
         self.callback_mock.assert_called_once_with("exit_assistant")
 
 
@@ -197,7 +197,7 @@ class TestSingleInstanceAndDuplicationGuard(unittest.TestCase):
     """Phase 2 & 7: Verify single instance enforcement and deduplication."""
 
     def test_single_instance_guard_lifecycle(self):
-        guard = SingleInstanceGuard(mutex_name="Global\\Jarvin_Test_Mutex", ipc_port=49199)
+        guard = SingleInstanceGuard(mutex_name="Global\\Mochi_Test_Mutex", ipc_port=49199)
         # First acquire succeeds
         acquired = guard.acquire()
         self.assertTrue(acquired)

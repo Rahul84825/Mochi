@@ -40,11 +40,11 @@ class StructuredRequest:
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
 
-_GREETING_RX1 = re.compile(r"^(?:hello|hey|hi|heya|good\s+(?:morning|afternoon|evening)|greetings)\s*(?:jarvin|sandra|samtra|jarvis|friday)?[\s!.,?]*$", re.IGNORECASE)
-_GREETING_RX2 = re.compile(r"^(?:jarvin|sandra|samtra|jarvis|friday)\s*,\s*(?:hello|hey|hi|heya|good\s+(?:morning|afternoon|evening)|greetings)[\s!.,?]*$", re.IGNORECASE)
-_GREETING_RX3 = re.compile(r"^(?:jarvin|sandra|samtra|jarvis|friday)\s+(?:hello|hey|hi|heya|good\s+(?:morning|afternoon|evening)|greetings)[\s!.,?]*$", re.IGNORECASE)
+_GREETING_RX1 = re.compile(r"^(?:hello|hey|hi|heya|good\s+(?:morning|afternoon|evening)|greetings)\s*(?:mochi|sandra|samtra|jarvis|friday)?[\s!.,?]*$", re.IGNORECASE)
+_GREETING_RX2 = re.compile(r"^(?:mochi|sandra|samtra|jarvis|friday)\s*,\s*(?:hello|hey|hi|heya|good\s+(?:morning|afternoon|evening)|greetings)[\s!.,?]*$", re.IGNORECASE)
+_GREETING_RX3 = re.compile(r"^(?:mochi|sandra|samtra|jarvis|friday)\s+(?:hello|hey|hi|heya|good\s+(?:morning|afternoon|evening)|greetings)[\s!.,?]*$", re.IGNORECASE)
 _NEMOTRON_RX = re.compile(r"^(?:ask\s+)?(?:nvidia|nemotron)(?:\s+to|\s*[,:]\s*|\s+model\s+to|\s+ai\s+to|\s+explain\s+)(.+)$")
-_GREETING_SET = frozenset(["hi", "hello", "hey", "heya", "greetings", "good morning", "good afternoon", "good evening", "hi jarvin", "hello jarvin", "hey jarvin"])
+_GREETING_SET = frozenset(["hi", "hello", "hey", "heya", "greetings", "good morning", "good afternoon", "good evening", "hi mochi", "hello mochi", "hey mochi"])
 
 
 class IntelligenceRouter:
@@ -261,8 +261,8 @@ class IntelligenceRouter:
         show_hud_phrases = [
             "open your panel", "open panel", "show panel", "show hud", "bring up hud",
             "display panel", "open hud", "open the panel", "show the panel", "show the hud",
-            "open the hud", "display hud", "display the hud", "jarvin open your panel", "jarvin show panel",
-            "show dashboard", "open dashboard", "show jarvin dashboard", "open jarvin dashboard"
+            "open the hud", "display hud", "display the hud", "mochi open your panel", "mochi show panel",
+            "show dashboard", "open dashboard", "show mochi dashboard", "open mochi dashboard"
         ]
         if clean in show_hud_phrases or clean_no_punct in show_hud_phrases or re.search(r"^(?:open|show|display|bring\s+up)\s+(?:your\s+|the\s+)?(?:panel|hud|dashboard)\b", clean):
             elapsed_ms = (time.perf_counter() - t0) * 1000
@@ -283,9 +283,9 @@ class IntelligenceRouter:
         hide_hud_phrases = [
             "hide your panel", "hide panel", "close panel", "minimize hud", "go to stealth",
             "hide hud", "hide the panel", "hide the hud", "close the panel", "close hud",
-            "close the hud", "stealth mode", "enter stealth mode", "jarvin hide panel",
+            "close the hud", "stealth mode", "enter stealth mode", "mochi hide panel",
             "dismiss panel", "dismiss the panel", "dismiss hud", "dismiss the hud",
-            "minimize dashboard", "hide dashboard", "minimize jarvin dashboard", "hide jarvin dashboard"
+            "minimize dashboard", "hide dashboard", "minimize mochi dashboard", "hide mochi dashboard"
         ]
         if clean in hide_hud_phrases or clean_no_punct in hide_hud_phrases or re.search(r"^(?:hide|close|minimize|dismiss)\s+(?:your\s+|the\s+)?(?:panel|hud|dashboard)\b", clean) or "go to stealth" in clean:
             elapsed_ms = (time.perf_counter() - t0) * 1000

@@ -1,20 +1,33 @@
-# JARVIN — Autonomous AI Desktop Assistant & Reasoning Brain
+# MOCHI — Autonomous AI Desktop Assistant & Reasoning Brain
 
-**JARVIN** is a native, local-first voice assistant and autonomous desktop copilot engineered in Python 3.14 and PyQt6 for Windows 11 (with Ubuntu compatibility).
+**MOCHI** is a native, local-first voice assistant and autonomous desktop copilot engineered in Python 3.14 and PyQt6 for Windows 11 (with Ubuntu compatibility).
 
-> [!IMPORTANT]
-> **Project Identity:**
-> **JARVIN** is the official system identity. All prompts, conversational responses, wake-word models, and desktop UI elements are unified under this name.
+## Desktop companion on Windows
+
+Run **Start Mochi.cmd** to open the local companion at http://127.0.0.1:8765/.
+The monitor button enables the Windows overlay. Drag Mochi above a visible desktop
+file, folder, or message box to land there. Drop him near the purple ring to hide him.
+
+Listening starts when the page opens unless you switched the microphone off.
+The toggle remembers your choice. Speech recognition needs the cached
+Systran faster-whisper-tiny.en model. Audio stays local. Keep the page open for
+voice commands. Close it to stop listening, or use the microphone switch.
+After an abnormal disconnect the listener expires within 100 seconds.
+
+Try “Hey Mochi”, “How's your day?”, “Tell me a programming joke”, “Another one”
+or “Knock knock”. The companion uses the original SocialEngine and short-lived
+conversation context. It does not execute arbitrary system commands. The full
+assistant still starts with main.py.
 
 ---
 
 ## 1. ARCHITECTURE AT A GLANCE
 
-JARVIN combines three distinct intelligence layers to maximize speed, reliability, and cognitive power:
+MOCHI combines three distinct intelligence layers to maximize speed, reliability, and cognitive power:
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
-│                        JARVIN THREE-LAYER CORE                         │
+│                        MOCHI THREE-LAYER CORE                         │
 ├────────────────────┬──────────────────────────────────┬────────────────┤
 │ Layer              │ Engine & Technology              │ Latency Profile│
 ├────────────────────┼──────────────────────────────────┼────────────────┤
@@ -55,8 +68,8 @@ JARVIN combines three distinct intelligence layers to maximize speed, reliabilit
 ### Installation
 ```bash
 # Clone the repository
-git clone --branch codex/desktop-command-targets https://github.com/Rahul84825/Jarvin.git
-cd Jarvin
+git clone --branch codex/desktop-command-targets https://github.com/Rahul84825/Mochi.git
+cd Mochi
 
 # Create the project environment (Windows PowerShell)
 python -m venv .venv
@@ -71,11 +84,11 @@ NVIDIA_API_KEY=nvapi-your-key-here
 NVIDIA_MODEL=nvidia/nemotron-3.5-bolt-e4b
 
 # Speech & Voice Settings
-JARVIS_WAKEWORD_ENGINE=jarvin
+JARVIS_WAKEWORD_ENGINE=mochi
 TTS_PROVIDER=edge
 ```
 
-### Launching JARVIN
+### Launching MOCHI
 ```bash
 # Launch GUI Desktop Dashboard
 python main.py
@@ -86,15 +99,15 @@ python main.py --headless
 
 ### Voice Controls & AI Mode
 
-Say “Hey Jarvin, what can you do?” to hear the local feature catalogue. “Jarvis” remains a wake alias. Existing JARVIS_ environment variable names remain valid.
+Say “Hey Mochi, what can you do?” to hear the local feature catalogue. “Jarvis” remains a wake alias. Existing JARVIS_ environment variable names remain valid.
 
 ### Optional Ubuntu reasoning host
 
 Keep the HUD, wake word, microphone, transcription and application control on Windows. A second computer can serve the existing Ollama provider. Start by testing a single short query and compare the time to an answer with the Windows setup.
 
-1. On Ubuntu, install [Ollama for Linux](https://docs.ollama.com/linux). Run `ollama run llama3.2` and confirm a local prompt works. This is the default Ollama model in Jarvin. Record the CPU, RAM and GPU with `lscpu`, `free -h` and, if installed, `nvidia-smi`.
+1. On Ubuntu, install [Ollama for Linux](https://docs.ollama.com/linux). Run `ollama run llama3.2` and confirm a local prompt works. This is the default Ollama model in Mochi. Record the CPU, RAM and GPU with `lscpu`, `free -h` and, if installed, `nvidia-smi`.
 2. With SSH access to Ubuntu, run `ssh -N -L 127.0.0.1:11435:127.0.0.1:11434 user@ubuntu-host` in Windows PowerShell, substituting your login and hostname. Keep this terminal open. The model service can stay on Ubuntu loopback.
-3. In another PowerShell window in the Jarvin checkout, run the following for a single session.
+3. In another PowerShell window in the Mochi checkout, run the following for a single session.
 
 ```powershell
 Invoke-RestMethod http://127.0.0.1:11435/api/tags
@@ -103,7 +116,7 @@ $env:JARVIS_AI_PROVIDER = "ollama"
 python main.py
 ```
 
-Check that the response lists the model before launching Jarvin. Disable cloud providers in AI settings if you want to prevent cloud fallback. The model receives the prompts and context sent to the provider. Close the session to return to your usual environment.
+Check that the response lists the model before launching Mochi. Disable cloud providers in AI settings if you want to prevent cloud fallback. The model receives the prompts and context sent to the provider. Close the session to return to your usual environment.
 
 ### Additional voice commands
 
@@ -111,7 +124,7 @@ Check that the response lists the model before launching Jarvin. Disable cloud p
 - **Deactivate AI Mode:** Say `"exit AI mode"`, `"disable AI mode"`, or `"return to normal mode"` (header displays `● NORMAL MODE`).
 - **Natural Affirmative Commands:** Speak naturally: `"Yes, open Chrome"`, `"Sure, open Notepad"`, `"Please check my battery"`.
 - **Negations & Cancellations:** Say `"No, cancel that"` or `"Actually don't open Chrome"` to safely abort commands.
-- **Educational Follow-ups:** Ask `"explain binary search"`, execute any intervening command like `"open Notepad"`, then say `"give another example"` or `"in C++"` — JARVIN preserves the educational topic seamlessly.
+- **Educational Follow-ups:** Ask `"explain binary search"`, execute any intervening command like `"open Notepad"`, then say `"give another example"` or `"in C++"` — MOCHI preserves the educational topic seamlessly.
 
 ---
 
@@ -136,7 +149,7 @@ Check that the response lists the model before launching Jarvin. Disable cloud p
 
 - [Windows feature verification](docs/windows-feature-verification.md) lists each registered command and the evidence collected.
 - [Architecture](docs/architecture.md) describes the desktop app.
-- [Voice baseline](JARVIN_VOICE_BASELINE_AUDIT.md) documents earlier voice checks.
+- [Voice baseline](MOCHI_VOICE_BASELINE_AUDIT.md) documents earlier voice checks.
 
 - **[BACKLOG.md](BACKLOG.md):** Active engineering backlog and future implementation roadmap.
 - **[CHANGELOG.md](CHANGELOG.md):** Version history, bugfixes, and release candidate milestones.

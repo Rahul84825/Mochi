@@ -1,4 +1,4 @@
-"""Stage 2 Domain Validation and Measurement Script for JARVIN Research Engine.
+"""Stage 2 Domain Validation and Measurement Script for MOCHI Research Engine.
 Tests all 7 research domains with truthful status reporting and latency measurements:
 1. Shopping
 2. Technology
@@ -28,7 +28,7 @@ from core.research.research_models import PriceType, VerificationStatus
 
 def run_domain_validation():
     print("=" * 80)
-    print("JARVIN UNIVERSAL RESEARCH ENGINE — STAGE 2 DOMAIN VALIDATION")
+    print("MOCHI UNIVERSAL RESEARCH ENGINE — STAGE 2 DOMAIN VALIDATION")
     print("=" * 80)
 
     res_mgr = ResearchManager()

@@ -1,4 +1,4 @@
-"""JARVIN STAGE 3 — Real-World Acceptance & Validation Runner.
+"""MOCHI STAGE 3 — Real-World Acceptance & Validation Runner.
 Validates:
 1. Product research queries (controllers, laptops, mice, comparisons, price recheck).
 2. Conversational continuity across intervening local commands (e.g. volume control).
@@ -36,7 +36,7 @@ logger = logging.getLogger("Stage3Acceptance")
 def run_acceptance_suite():
     results = {}
     print("\n" + "=" * 70)
-    print("JARVIN STAGE 3 REAL-WORLD ACCEPTANCE & CAPABILITY VALIDATION")
+    print("MOCHI STAGE 3 REAL-WORLD ACCEPTANCE & CAPABILITY VALIDATION")
     print("=" * 70)
 
     # -------------------------------------------------------------
@@ -220,7 +220,7 @@ def run_acceptance_suite():
         # Generate clear synthetic document image
         img = Image.new("RGB", (600, 200), color="white")
         draw = ImageDraw.Draw(img)
-        draw.text((20, 20), "INVOICE #98765 JARVIN REAL OCR VERIFIED", fill="black")
+        draw.text((20, 20), "INVOICE #98765 MOCHI REAL OCR VERIFIED", fill="black")
         draw.text((20, 60), "TOTAL INR 1,499", fill="black")
         draw.text((20, 100), "Cosmic Byte Controller Purchase", fill="black")
         img.save(test_img_path)

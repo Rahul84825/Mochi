@@ -1,7 +1,7 @@
-"""Pronunciation & Wake-Word Intelligence Configuration Dialog for JARVIN PyQt6 UI.
+"""Pronunciation & Wake-Word Intelligence Configuration Dialog for MOCHI PyQt6 UI.
 
 Allows users to:
-- View and manage canonical assistant name (JARVIN) and Indian English pronunciation variants
+- View and manage canonical assistant name (MOCHI) and Indian English pronunciation variants
 - Adjust wake-word confidence threshold and VAD sensitivity
 - Select wake-word verification mode (Two-Stage Verification, Direct, Strict)
 - Enable/disable STT vocabulary biasing and background wake-word detection
@@ -47,7 +47,7 @@ class PronunciationSettingsDialog(QDialog):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("JARVIN — Pronunciation & Wake-Word Intelligence")
+        self.setWindowTitle("MOCHI — Pronunciation & Wake-Word Intelligence")
         self.setMinimumWidth(680)
         self.setMinimumHeight(520)
         self.setStyleSheet("""
@@ -108,7 +108,7 @@ class PronunciationSettingsDialog(QDialog):
         title_label.setStyleSheet("font-size: 16px; font-weight: bold; color: #38bdf8;")
         layout.addWidget(title_label)
 
-        sub_label = QLabel("Configure how JARVIN recognizes its name across natural Indian English pronunciations without altering your natural accent.")
+        sub_label = QLabel("Configure how MOCHI recognizes its name across natural Indian English pronunciations without altering your natural accent.")
         sub_label.setWordWrap(True)
         sub_label.setStyleSheet("color: #94a3b8; font-size: 12px;")
         layout.addWidget(sub_label)

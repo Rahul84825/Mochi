@@ -1,6 +1,6 @@
-"""High-Level Spotify Tool Service for Jarvin.
+"""High-Level Spotify Tool Service for Mochi.
 
-Integrates Spotify Web API with Jarvin's tool registry, permissions, context, and desktop automation.
+Integrates Spotify Web API with Mochi's tool registry, permissions, context, and desktop automation.
 Complies with Spotify policies:
 - Explicit unfollow semantics for playlist removal (accurate explanation, no false claims of permanent deletion).
 - Safe confirmation gates for destructive actions (unfollow, replace tracks, deduplication).
@@ -126,7 +126,7 @@ class SpotifyService:
             user = self.get_profile()
             payload = {
                 "name": name,
-                "description": description or f"Created by Jarvin AI assistant.",
+                "description": description or f"Created by Mochi AI assistant.",
                 "public": public
             }
             data = self.client.post(f"users/{user.id}/playlists", json_data=payload)

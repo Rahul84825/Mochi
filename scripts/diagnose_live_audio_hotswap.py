@@ -23,7 +23,7 @@ from core.listener import SpeechListener
 
 def run_diagnostics():
     print("=" * 60)
-    print("JARVIN ITERATION 13: AUDIO INPUT HOT-SWAP DIAGNOSTICS")
+    print("MOCHI ITERATION 13: AUDIO INPUT HOT-SWAP DIAGNOSTICS")
     print("=" * 60)
 
     # 1. Hardware topology

@@ -1,0 +1,400 @@
+"""Small non-activating desktop sprite. Only the cat accepts mouse input."""
+import math
+from listener import listener
+import time
+
+import psutil
+import win32gui
+import win32process
+from PyQt6.QtCore import QPoint, QRect, QRectF, Qt, QTimer
+from PyQt6.QtGui import QColor, QCursor, QPainter, QPen, QPixmap
+from PyQt6.QtTextToSpeech import QTextToSpeech
+from PyQt6.QtWidgets import QApplication, QWidget
+
+FLAGS = (Qt.WindowType.FramelessWindowHint | Qt.WindowType.Tool |
+         Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.WindowDoesNotAcceptFocus)
+
+
+from surfaces import Surfaces, work_area
+from PyQt6.QtWidgets import QLabel
+
+
+class Portal(QWidget):
+    def __init__(self):
+        super().__init__(None, FLAGS | Qt.WindowType.WindowTransparentForInput)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
+        self.resize(196,174)
+        self.hot = False
+        self.frames = []
+
+    def paintEvent(self, event):
+        if self.frames:
+            painter = QPainter(self)
+            index = int(time.monotonic()*12)%12 + (12 if self.hot else 0)
+            painter.drawPixmap(self.rect(),self.frames[index])
+
+
+class Companion(QWidget):
+    def __init__(self, events, durations):
+        super().__init__(None, FLAGS)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
+        self.setWindowTitle("Mochi companion")
+        self.resize(144, 129)
+        self.events = events
+        self.durations = durations
+        self.frames = {}
+        self.enabled = False
+        self.timeout = 150
+        self.sound = True
+        self.voice = QTextToSpeech("sapi", self)
+        self.voice.setVolume(.65)
+        self.gate = Portal()
+        self.cloud = QLabel("", None, FLAGS | Qt.WindowType.WindowTransparentForInput)
+        self.cloud.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
+        self.cloud.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.cloud.setTextFormat(Qt.TextFormat.PlainText)
+        self.cloud.setStyleSheet("background:#fff9ef;color:#142036;border:2px solid #608890;border-radius:17px;padding:10px;font: bold 14px Segoe UI;")
+        self.cloud.setMaximumWidth(260)
+        self.cloud.setWordWrap(True)
+        self.cloud.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.until = 0
+        self.check_floor = self.check_taskbar = 0
+        self.falling = False
+        self.anchor = None
+        self.dragging = False
+        self.drop = None
+        self.surfaces = Surfaces()
+        self.travel = None
+        self.next_idle = time.monotonic()+32
+        self.turn = 0
+        self.manual = False
+        self.support = None
+        self.pending = None
+        self.check_at = 0
+        self.state = "hidden"
+        self.frame = 0
+        self.last = time.monotonic()
+        self.timer = QTimer(self)
+        self.timer.setTimerType(Qt.TimerType.PreciseTimer)
+        self.timer.timeout.connect(self.tick)
+        self.timer.start(80)
+
+    def play(self, key):
+        if key=='wake' and self.state not in ('hidden','hide'):
+            if self.state=='wake':
+                return
+            key='idle'
+        if key == 'run':
+            self.stride = 220
+            self.walk_start = self.x()
+            self.direction = 1 if self.x()+72 < work_area(self.screen()).center().x() else -1
+        self.start = time.monotonic()
+        self.state = key
+        self.frame = 0
+        self.update()
+
+    def speak(self, text):
+        self.cloud.setText(text)
+        self.cloud.adjustSize()
+        self.until = time.monotonic()+4
+        if self.sound:
+            self.voice.stop()
+            listener.silent_until = time.monotonic()+.45
+            self.voice.say(text)
+
+    def perch(self,now,requested=None):
+        # Pick a real control in the foreground app, never a guessed screen position.
+        ranks = {'search':1,'message':2,'preview':3,'video':4,'channel':5,'icon':6}
+        candidates = []
+        for left,top,right,role in self.surfaces.visible(self.screen()):
+            if role not in ranks or (requested and role!=requested):
+                continue
+            if role=='channel' and right-left>480:
+                continue
+            dest = QPoint((left+right)//2-72,top-108)
+            dist = (dest-self.pos()).manhattanLength()
+            if (dist<12 and not requested) or (role=='channel' and dest.y()>self.y() and self.support=='channel'):
+                continue
+            candidates.append((ranks[role],dist,dest,role))
+        if not candidates:
+            return False
+        _,dist,dest,role = min(candidates,key=lambda e:e[:2])
+        self.play('climb')
+        self.travel = self.pos(),dest,now,min(1.35,.52+dist/1450),role
+        return True
+
+    def rest(self,now):
+        if self.state!='idle' or now<self.next_idle or now-self.last<30:
+            return
+        self.next_idle = now+42
+        self.turn += 1
+        if self.turn%2==1 and not self.manual and self.perch(now):
+            return
+        if self.turn%3==0:
+            x = self.x()+72
+            for left,top,right,role in self.surfaces.visible(self.screen()):
+                if abs(top-self.y()-108)<=3 and left+18<=x<=right-18 and right-left>145:
+                    self.play("run")
+                    self.direction = 1 if right-x>x-left else -1
+                    self.stride = min(110,max(right-x,x-left)-23)
+                    return
+        self.play('scratch')
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton and self.drop is None:
+            self.falling = False
+            self.pending = None
+            self.travel = None
+            self.surfaces.refresh(True)
+            self.cloud.hide()
+            self.until = 0
+            self.anchor = event.globalPosition().toPoint()
+            self.return_pos = self.pos()
+            self.offset = self.anchor - self.pos()
+            self.last = time.monotonic()
+            self.grabMouse()
+
+    def mouseMoveEvent(self, event):
+        if self.anchor is None:
+            return
+        pos = event.globalPosition().toPoint()
+        if not self.dragging:
+            if (pos - self.anchor).manhattanLength() < 5:
+                return
+            self.dragging = True
+            self.play("carry")
+        screen = QApplication.screenAt(pos) or self.screen()
+        area = work_area(screen)
+        gate = self.gate
+        gate.move(area.left()+12,area.bottom()-125)
+        dest = pos-self.offset
+        gate.hot = abs(dest.x()+72-gate.x()-98)<=74 and gate.y()-62<=dest.y()+70<=gate.y()+100
+        if gate.hot and dest.y()+108 < gate.y()+64:
+            # A desktop file directly below the paws wins over a distant portal.
+            gate.hot = not any(role=='icon' and l<=dest.x()+72<=r and dest.y()+83<=y<gate.y()+76
+                               for l,y,r,role in self.surfaces.visible(screen))
+        if gate.hot:
+            dest.setY(min(dest.y(),gate.y()+87-110))
+        if not gate.isVisible():
+            gate.show()
+            self.raise_()
+        self.move(dest)
+
+    def clear_drag(self):
+        self.anchor = None
+        self.dragging = False
+        self.releaseMouse()
+        self.gate.hide()
+
+    def mouseReleaseEvent(self, event):
+        if self.anchor is None or event.button() != Qt.MouseButton.LeftButton:
+            return
+        pos = event.globalPosition().toPoint()
+        if self.dragging:
+            self.mouseMoveEvent(event)
+        gate = self.gate if self.gate.isVisible() and self.gate.hot else None
+        was_dragging = self.dragging
+        self.anchor = None
+        self.dragging = False
+        self.releaseMouse()
+        self.last = time.monotonic()
+        if gate:
+            gate.hot = True
+            gate.show()
+            self.drop = (gate, self.pos(), self.last)
+            self.speak("Going undercover.")
+            self.until = 0
+        elif was_dragging:
+            self.manual = True
+            self.gate.hide()
+            bounds = work_area(QApplication.screenAt(pos) or self.screen())
+            self.move(max(bounds.left()-20, min(self.x(), bounds.right()-120)),
+                      max(bounds.top()-12, min(self.y(), bounds.bottom()-108)))
+            self.gravity(self.last)
+            self.check_floor = self.last+.25
+        else:
+            self.play("inspect")
+            self.speak("Detective Mochi, at your service.")
+
+    def gravity(self,now):
+        screen = self.screen()
+        x,feet = self.x()+72,self.y()+108
+        tops = [(work_area(screen).bottom()+1,'floor',x)]
+        for l,y,r,role in self.surfaces.visible(screen):
+            margin = 20 if self.state=='carry' else 0
+            snap = 27 if margin and role!='panel' else 3
+            if l+17-margin<=x<=r-17+margin and feet-snap<=y:
+                tops.append((y,role,max(l+17,min(x,r-17))))
+        y,self.support,cx = min(tops,key=lambda i:i[0])
+        target = y-108
+        if cx!=x or target<self.y():
+            self.move(cx-72,min(target,self.y()))
+        if target > self.y()+2:
+            self.falling = (self.y(),target,now)
+            self.play("fall")
+        elif self.state == "carry":
+            self.play("land")
+
+    def cancel_drop(self):
+        if self.drop:
+            self.drop[0].hide()
+            self.move(self.return_pos)
+            self.drop = None
+
+    def receive(self, kind, key, data, now):
+        if kind == "sprite":
+            sheet = QPixmap()
+            if sheet.loadFromData(data, "PNG"):
+                if key == "gate":
+                    self.gate.frames = [sheet.copy(i*112,0,112,100) for i in range(24)]
+                    return
+                self.frames[key] = [sheet.copy(i*112, 0, 112, 100).scaled(self.size()) for i in range(24)]
+        elif kind == "/voice":
+            self.sound = key == "on"
+            if not self.sound:
+                self.voice.stop()
+        elif kind == "/say":
+            self.speak(key)
+        elif kind == "/delay":
+            self.timeout = int(key)
+            self.last = now
+        elif kind == "/overlay":
+            self.falling = False
+            self.clear_drag()
+            self.cancel_drop()
+            self.travel = None
+            self.manual = False
+            self.pending = None
+            self.turn = 0
+            self.next_idle = now+32
+            self.enabled = key == "on"
+            self.last = now
+            if self.enabled:
+                area = work_area(QApplication.screenAt(QCursor.pos()) or self.screen())
+                self.move(area.right()-180, area.bottom()-107)
+                self.play("idle")
+            else:
+                self.play('hidden')
+                self.hide()
+        elif self.enabled and self.anchor is None:
+            self.cancel_drop()
+            self.last = now
+            self.travel = None
+            if key in ('search','message','preview','video','channel','icon','climb'):
+                self.falling = False
+                self.manual = True
+                if not self.perch(now,None if key=='climb' else key):
+                    self.play("idle")
+                    self.speak("I can't find a visible ledge there.")
+                return
+            if not self.falling:
+                self.play(key)
+            else:
+                self.pending = key
+
+    def tick(self):
+        now = time.monotonic()
+        if self.voice.state() == QTextToSpeech.State.Speaking:
+            listener.silent_until = now+.35
+        while not self.events.empty():
+            self.receive(*self.events.get_nowait(), now)
+        if self.enabled and now < self.until and self.state != 'hidden' and not self.dragging:
+            area = work_area(self.screen())
+            self.cloud.move(max(area.left(),min(area.right()-self.cloud.width(),self.x()+72-self.cloud.width()//2)),
+                            max(area.top(),self.y()-self.cloud.height()))
+            if self.y()<area.top()+self.cloud.height():
+                self.cloud.move(self.cloud.x(), self.y()+116)
+            if not self.cloud.isVisible():
+                self.cloud.show()
+        else:
+            self.cloud.hide()
+        if not self.enabled or self.state == "hidden":
+            self.timer.setInterval(70)
+            self.hide()
+            return
+        self.surfaces.refresh()
+        if now>=self.check_taskbar and not (self.anchor or self.drop or self.travel):
+            self.check_taskbar = now+.35
+            limit = work_area(self.screen()).bottom()-107
+            if self.y()>limit:
+                self.move(self.x(),limit)
+                self.falling = False
+                if self.state=='fall':
+                    self.play('land')
+        self.timer.setInterval(16 if self.drop or self.falling or self.travel or self.state=="run" else 80 if self.state=="idle" else 32)
+        if self.drop:
+            gate, origin, started = self.drop
+            distance = gate.y()+87-origin.y()
+            fraction = min(1, (now-started)/math.sqrt(distance/1650))
+            self.move(round(origin.x()+(gate.x()+26-origin.x())*min(1,fraction*3)),
+                      round(origin.y()+distance*fraction**2))
+            gate.update()
+            self.update()
+            if fraction >= 1:
+                self.cancel_drop()
+                self.hide()
+                self.move(self.return_pos)
+                self.play("hidden")
+            return
+        if self.dragging:
+            self.gate.update()
+        elif self.travel:
+            origin,dest,started,duration,role = self.travel
+            f = min(1,(now-started)/duration)
+            self.move(origin+(dest-origin)*(f*f*(3-2*f))-QPoint(0,round(46*math.sin(math.pi*f))))
+            if f>=1:
+                self.travel = None
+                self.support = role
+                self.play("land")
+        elif self.falling:
+            y,target,started = self.falling
+            self.move(self.x(),min(target,round(y+1650*(now-started)**2)))
+            if self.y() >= target:
+                self.falling = False
+                self.play(getattr(self,'pending',None) or "land")
+                self.pending = None
+        elif self.anchor is None:
+            if self.state == "run":
+                self.move(self.walk_start+self.direction*round(self.stride*min(now-self.start,2)/2),self.y())
+            if now >= self.check_floor and self.state in ("idle","run","nap"):
+                self.check_floor = now+(.1 if self.state=="run" else .4)
+                if self.y()+108 < work_area(self.screen()).bottom():
+                    self.gravity(now)
+            self.rest(now)
+            if self.timeout and now-self.last >= self.timeout and self.state != "hide":
+                self.play("hide")
+        elapsed = max(0, now-self.start)
+        duration = self.durations[self.state]
+        if duration and elapsed >= duration:
+            if self.state == "hide":
+                self.hide()
+                self.play("hidden")
+                return
+            self.play("idle")
+            elapsed = 0
+        if self.state not in self.frames:
+            return
+        if self.state in ("idle","nap"):
+            index = 0
+        elif self.state in ("land", "jump", "wake", "portal", "hide"):
+            index = min(23, int(elapsed / duration * 24))
+        else:
+            index = int(elapsed * 12) % 24
+        if index != self.frame:
+            self.frame = index
+            self.update()
+        if not self.isVisible():
+            self.show()
+
+    def paintEvent(self, event):
+        if self.state not in self.frames:
+            return
+        painter = QPainter(self)
+        if self.drop:
+            painter.setClipRect(0,0,self.width(),max(0,self.gate.y()+87-self.y()))
+        if self.state=="run" and self.direction<0:
+            painter.translate(self.width(),0)
+            painter.scale(-1,1)
+        painter.drawPixmap(0, 0, self.frames[self.state][self.frame])

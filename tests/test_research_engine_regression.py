@@ -1,4 +1,4 @@
-"""Comprehensive Automated Regression Test Suite for JARVIN Universal Research Engine.
+"""Comprehensive Automated Regression Test Suite for MOCHI Universal Research Engine.
 Validates search adapters, page/document extractors, claim verification,
 conflict resolution, freshness management, security guards, routing, and SQLite memory.
 """

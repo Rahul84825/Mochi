@@ -1,5 +1,5 @@
 """
-JARVIN Iteration 18: 100-Turn Conversational Stress Test
+MOCHI Iteration 18: 100-Turn Conversational Stress Test
 Evaluates 100 multi-turn conversational interactions using a reproducible, human-curated test set.
 Validates:
 - Topic continuation
@@ -163,7 +163,7 @@ DATASET_100_TURNS = [
 
     # Session 11: System & Native Workstation Context (Turns 91 - 95)
     ("Session 11: Grounded System Awareness", [
-        ("Who are you and what system are you running on?", "jarvin"),
+        ("Who are you and what system are you running on?", "mochi"),
         ("What can you do on Windows 11?", "windows 11"),
         ("Can you open Brave to watch HiAnime?", "brave"),
         ("What applications do I have installed?", "applications"),
@@ -182,7 +182,7 @@ DATASET_100_TURNS = [
 
 def run_100_turn_stress_test():
     print("=" * 80)
-    print("JARVIN ITERATION 18: 100-TURN CONVERSATIONAL STRESS TEST")
+    print("MOCHI ITERATION 18: 100-TURN CONVERSATIONAL STRESS TEST")
     print("=" * 80)
 
     total_turns = sum(len(turns) for _, turns in DATASET_100_TURNS)

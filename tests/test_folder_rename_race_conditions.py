@@ -1,4 +1,4 @@
-"""JARVIN Iteration 11 - Folder Rename Race Conditions & Filesystem Concurrency Suite.
+"""MOCHI Iteration 11 - Folder Rename Race Conditions & Filesystem Concurrency Suite.
 Tests:
 - Concurrent file modification during snapshot & rename
 - Concurrent file creation/deletion detection
@@ -24,7 +24,7 @@ class TestFolderRenameRaceConditions(unittest.TestCase):
     """Phase 7 Verification Suite."""
 
     def setUp(self):
-        self.temp_dir = tempfile.mkdtemp(prefix="jarvin_iteration11_fs_")
+        self.temp_dir = tempfile.mkdtemp(prefix="mochi_iteration11_fs_")
         self.base_path = Path(self.temp_dir)
         self.ws_mgr = WorkspaceManager()
 
@@ -42,7 +42,7 @@ class TestFolderRenameRaceConditions(unittest.TestCase):
         (src / ".git" / "HEAD").write_text("ref: refs/heads/main\n", encoding="utf-8")
         (src / ".git" / "config").write_text("[core]\n\trepositoryformatversion = 0\n", encoding="utf-8")
         (src / ".env").write_text("API_KEY=secret_production_key_12345\nPORT=8080\n", encoding="utf-8")
-        (src / "README.md").write_text("# Project JARVIN\n", encoding="utf-8")
+        (src / "README.md").write_text("# Project MOCHI\n", encoding="utf-8")
 
         res = self.ws_mgr.rename_folder(str(src), "MyRenamedRepo")
         self.assertTrue(res["success"])

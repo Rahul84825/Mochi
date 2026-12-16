@@ -1,4 +1,4 @@
-"""JARVIN Unified Interaction Layer.
+"""MOCHI Unified Interaction Layer.
 Exposes:
 - WorkspaceManager: Folder resolution, safe creation, safe renaming, recent tracking.
 - ApplicationManager: Executable discovery, process detection, window activation.

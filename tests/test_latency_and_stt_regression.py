@@ -27,8 +27,8 @@ class TestSTTValidationRegression(unittest.TestCase):
     """Verifies Whisper hallucination filters and transcript validation."""
 
     def test_repetitive_wakeword_hallucination_loop(self):
-        """Whisper looping 'Jarvin' 75 times ending in 'Sant' must be rejected."""
-        loop_text = " ".join(["jarvin"] * 75) + " sant"
+        """Whisper looping 'Mochi' 75 times ending in 'Sant' must be rejected."""
+        loop_text = " ".join(["mochi"] * 75) + " sant"
         res = transcript_validator.validate(loop_text)
         self.assertFalse(res.is_valid, "75x wake-word loop must not be considered valid")
         self.assertEqual(res.status, ValidationStatus.REPETITIVE_HALLUCINATION)
@@ -48,7 +48,7 @@ class TestSTTValidationRegression(unittest.TestCase):
 
     def test_pure_wakeword_address_rejection(self):
         """Stand-alone wake-word addresses should not trigger conversation/AI loop."""
-        for address in ["Jarvin", "Hey Jarvin", "Samtra", "Jarvis"]:
+        for address in ["Mochi", "Hey Mochi", "Samtra", "Jarvis"]:
             res = transcript_validator.validate(address)
             self.assertFalse(res.is_valid, f"Pure wake-word '{address}' must be rejected")
             self.assertEqual(res.status, ValidationStatus.WAKEWORD_ONLY)

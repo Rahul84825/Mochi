@@ -64,7 +64,7 @@ class MockWakeWordDetector(WakeWordDetector):
     """
 
     def __init__(self, wake_words=None, **kwargs):
-        self.wake_words = [w.lower() for w in (wake_words or ["jarvin", "hey jarvin", "jarvis", "hey jarvis", "hello jarvin"])]
+        self.wake_words = [w.lower() for w in (wake_words or ["mochi", "hey mochi", "jarvis", "hey jarvis", "hello mochi"])]
         self._running = False
         self._thread = None
         self._callback = None
@@ -145,7 +145,7 @@ class OpenWakeWordDetector(WakeWordDetector):
     """
 
     def __init__(self, wake_words=None, sensitivity=None, model_path=None, **kwargs):
-        self.wake_words = [w.lower() for w in (wake_words or ["hey jarvin", "jarvin", "hey jarvis", "jarvis"])]
+        self.wake_words = [w.lower() for w in (wake_words or ["hey mochi", "mochi", "hey jarvis", "jarvis"])]
         self.sensitivity = sensitivity if sensitivity is not None else getattr(config, "wakeword_sensitivity", 0.45)
         self.model_path = model_path or getattr(config, "openwakeword_model_path", "")
         self._running = False
@@ -368,7 +368,7 @@ class OpenWakeWordDetector(WakeWordDetector):
                     prediction = self._model.predict(chunk)
 
                     for word, score in prediction.items():
-                        is_match = any(w in word.lower() for w in self.wake_words) or ("jarvin" in word.lower()) or ("jarvis" in word.lower())
+                        is_match = any(w in word.lower() for w in self.wake_words) or ("mochi" in word.lower()) or ("jarvis" in word.lower())
                         if is_match and score >= self.sensitivity:
                             current_time = time.time()
                             if current_time > self._debounce_until:
@@ -482,8 +482,8 @@ class PorcupineWakeWordDetector(WakeWordDetector):
 
 from core.pronunciation_manager import pronunciation_manager
 
-class JarvinWakeWordDetector(WakeWordDetector):
-    """Native, lightweight, local wake-word detector for 'Jarvin'.
+class MochiWakeWordDetector(WakeWordDetector):
+    """Native, lightweight, local wake-word detector for 'Mochi'.
     Uses energy/VAD-gated streaming audio frames and fast local Faster-Whisper
     acoustic keyword spotting with Indian English pronunciation adaptation,
     without cloud dependencies or unbounded audio loops.
@@ -491,15 +491,15 @@ class JarvinWakeWordDetector(WakeWordDetector):
 
     def __init__(self, wake_words=None, sensitivity=None, **kwargs):
         self.pronunciation_mgr = pronunciation_manager
-        self.wake_words = [w.lower() for w in (wake_words or ["jarvin", "hey jarvin", "hello jarvin", "hi jarvin", "wake up", "jarvis", "hey jarvis"])]
-        # Accept phonetic variations that Whisper might transcribe for "Jarvin"
+        self.wake_words = [w.lower() for w in (wake_words or ["mochi", "hey mochi", "hello mochi", "hi mochi", "wake up", "jarvis", "hey jarvis"])]
+        # Accept phonetic variations that Whisper might transcribe for "Mochi"
         self.phonetic_variants = list(self.pronunciation_mgr.variants)
         self.sensitivity = sensitivity if sensitivity is not None else getattr(config, "wakeword_sensitivity", 0.45)
         self._running = False
         self._callback = None
         self._thread = None
         self._lock = threading.Lock()
-        self._diagnostic = "JarvinWakeWordDetector ready."
+        self._diagnostic = "MochiWakeWordDetector ready."
 
         # Audio queue and bounded buffer
         self._audio_queue = queue.Queue(maxsize=100)
@@ -516,7 +516,7 @@ class JarvinWakeWordDetector(WakeWordDetector):
         """Allows sharing an already initialized Faster-Whisper model to conserve memory/CPU."""
         with self._model_lock:
             self._whisper_model = model
-            logger.info("[JARVIN_WAKE] Shared Faster-Whisper model registered.")
+            logger.info("[MOCHI_WAKE] Shared Faster-Whisper model registered.")
 
     def _get_model(self):
         with self._model_lock:
@@ -534,7 +534,7 @@ class JarvinWakeWordDetector(WakeWordDetector):
                     compute = "int8" if dev.lower() == "cpu" else "float16"
                     self._whisper_model = WhisperModel(model_size, device=dev, compute_type=compute, cpu_threads=2)
                 except Exception as e:
-                    logger.error(f"Error loading local model for JarvinWakeWordDetector: {e}")
+                    logger.error(f"Error loading local model for MochiWakeWordDetector: {e}")
             return self._whisper_model
 
     def feed_pcm_frame(self, pcm_frame):
@@ -558,7 +558,7 @@ class JarvinWakeWordDetector(WakeWordDetector):
             self._speech_frames = 0
             self._silence_frames = 0
             self._debounce_until = time.time() + 0.35
-            logger.info("[JarvinWake] Buffer flushed for audio device hot-swap.")
+            logger.info("[MochiWake] Buffer flushed for audio device hot-swap.")
 
     def release_standalone_stream(self):
         """Marks external feed active to trigger immediate release of standalone stream."""
@@ -578,31 +578,31 @@ class JarvinWakeWordDetector(WakeWordDetector):
     def start(self, callback):
         with self._lock:
             if self._running:
-                logger.warning("Jarvin Wake Word detector is already running.")
+                logger.warning("Mochi Wake Word detector is already running.")
                 return
             self._callback = callback
             self._running = True
-            logger.info("Starting Jarvin Wake Word Detector background thread...")
-            self._thread = threading.Thread(target=self._run_detector, name="JarvinWakeWordThread", daemon=True)
+            logger.info("Starting Mochi Wake Word Detector background thread...")
+            self._thread = threading.Thread(target=self._run_detector, name="MochiWakeWordThread", daemon=True)
             self._thread.start()
 
     def stop(self):
         with self._lock:
             if not self._running:
                 return
-            logger.info("Stopping Jarvin Wake Word Detector.")
+            logger.info("Stopping Mochi Wake Word Detector.")
             self._running = False
         if self._thread:
             self._thread.join(timeout=2.0)
             self._thread = None
-        logger.info("Jarvin Wake Word Detector stopped.")
+        logger.info("Mochi Wake Word Detector stopped.")
 
     def _run_detector(self):
         import sounddevice as sd
 
         def audio_callback(indata, frames, time_info, status):
             if status:
-                logger.debug(f"Jarvin wake stream status: {status}")
+                logger.debug(f"Mochi wake stream status: {status}")
             clipped = np.clip(indata[:, 0], -1.0, 1.0)
             pcm_data = (clipped * 32767.0).astype(np.int16).tobytes()
             try:
@@ -625,7 +625,7 @@ class JarvinWakeWordDetector(WakeWordDetector):
 
             if is_externally_fed:
                 if stream is not None:
-                    logger.info("Shared audio feed active from SpeechListener. Releasing standalone Jarvin stream.")
+                    logger.info("Shared audio feed active from SpeechListener. Releasing standalone Mochi stream.")
                     try:
                         stream.stop()
                         stream.close()
@@ -635,7 +635,7 @@ class JarvinWakeWordDetector(WakeWordDetector):
             else:
                 if stream is None:
                     try:
-                        logger.info("Opening standalone microphone stream for JarvinWakeWordDetector...")
+                        logger.info("Opening standalone microphone stream for MochiWakeWordDetector...")
                         from core.audio_device_resolver import resolve_audio_input_device
                         pref = getattr(config, "audio_input_device", None) or getattr(config, "microphone_device", None)
                         input_dev, dev_name = resolve_audio_input_device(pref)
@@ -649,7 +649,7 @@ class JarvinWakeWordDetector(WakeWordDetector):
                             dtype='float32'
                         )
                         stream.start()
-                        self._diagnostic = f"JarvinWakeWord active on [{input_dev}] '{dev_name}'."
+                        self._diagnostic = f"MochiWakeWord active on [{input_dev}] '{dev_name}'."
                         reconnect_delay = 1.0
                     except Exception as e:
                         self._diagnostic = f"Microphone connection failed ({e}). Standby mode active."
@@ -722,7 +722,7 @@ class JarvinWakeWordDetector(WakeWordDetector):
                                             beam_size=1,
                                             temperature=0.0,
                                             language="en",
-                                            initial_prompt="Jarvin, Hey Jarvin, Jarwin, Jarvis."
+                                            initial_prompt="Mochi, Hey Mochi, Jarwin, Jarvis."
                                         )
                                         segment_list = list(segments)
                                         transcript = " ".join(s.text for s in segment_list).lower().strip()
@@ -750,19 +750,19 @@ class JarvinWakeWordDetector(WakeWordDetector):
                                                         self._audio_queue.get_nowait()
                                                     except queue.Empty:
                                                         break
-                                                logger.info(f"[JARVIN_WAKE] Detected wake phrase '{detected_variant}' in '{clean_text}' (score={score:.2f})")
+                                                logger.info(f"[MOCHI_WAKE] Detected wake phrase '{detected_variant}' in '{clean_text}' (score={score:.2f})")
                                                 if self._callback:
                                                     threading.Thread(
                                                         target=self._callback,
                                                         args=(transcript,),
-                                                        name="JarvinWakeCallback",
+                                                        name="MochiWakeCallback",
                                                         daemon=True
                                                     ).start()
                                     except Exception as te:
-                                        logger.debug(f"Jarvin verification check error: {te}")
+                                        logger.debug(f"Mochi verification check error: {te}")
 
             except Exception as e:
-                logger.error(f"Error in JarvinWakeWordDetector execution loop: {e}", exc_info=True)
+                logger.error(f"Error in MochiWakeWordDetector execution loop: {e}", exc_info=True)
                 if stream:
                     try:
                         stream.stop()
@@ -778,7 +778,7 @@ class JarvinWakeWordDetector(WakeWordDetector):
                 stream.close()
             except Exception:
                 pass
-        logger.info("JarvinWakeWordDetector loop stopped cleanly.")
+        logger.info("MochiWakeWordDetector loop stopped cleanly.")
 
 
 class WakeWordDetectorFactory:
@@ -786,16 +786,16 @@ class WakeWordDetectorFactory:
 
     @staticmethod
     def create_detector(engine_type: str, **kwargs) -> WakeWordDetector:
-        engine_lower = (engine_type or "jarvin").lower().strip()
+        engine_lower = (engine_type or "mochi").lower().strip()
         logger.info(f"Factory creating WakeWordDetector of type: '{engine_lower}'")
 
-        if engine_lower in ("jarvin", "santra", "native", "default"):
-            return JarvinWakeWordDetector(**kwargs)
+        if engine_lower in ("mochi", "jarvin", "santra", "native", "default"):
+            return MochiWakeWordDetector(**kwargs)
         elif engine_lower == "openwakeword":
             det = OpenWakeWordDetector(**kwargs)
             if not det.is_available():
-                logger.warning(f"[WAKE_WORD_DIAGNOSTIC] OpenWakeWord unavailable: {det.get_diagnostic()}. Falling back to JarvinWakeWordDetector.")
-                return JarvinWakeWordDetector(**kwargs)
+                logger.warning(f"[WAKE_WORD_DIAGNOSTIC] OpenWakeWord unavailable: {det.get_diagnostic()}. Falling back to MochiWakeWordDetector.")
+                return MochiWakeWordDetector(**kwargs)
             return det
         elif engine_lower == "porcupine":
             return PorcupineWakeWordDetector(**kwargs)
@@ -805,3 +805,6 @@ class WakeWordDetectorFactory:
             logger.info(f"Defaulting to MockWakeWordDetector for unrecognized engine type: '{engine_type}'")
             return MockWakeWordDetector(**kwargs)
 
+
+# Existing clients may still import the old detector name.
+JarvinWakeWordDetector = MochiWakeWordDetector

@@ -82,7 +82,7 @@ class BootOverlayWidget(QWidget):
             painter.setPen(QPen(QColor(0, 240, 255, int(240 * self._alpha))))
             font_title = QFont("Segoe UI Variable", 16, QFont.Weight.Bold)
             painter.setFont(font_title)
-            painter.drawText(int(cx - 180), int(cy - 90), "INITIATING JARVIN AI CORE...")
+            painter.drawText(int(cx - 180), int(cy - 90), "INITIATING MOCHI AI CORE...")
 
             # Segmented Progress Bar
             num_cells = 24
@@ -128,10 +128,10 @@ class BootOverlayWidget(QWidget):
             painter.drawEllipse(QPointF(cx, cy), r_outer * 0.5, r_outer * 0.5)
 
             # Resolving Title
-            font_jarvin = QFont("Segoe UI Variable", 24, QFont.Weight.Black)
-            painter.setFont(font_jarvin)
+            font_mochi = QFont("Segoe UI Variable", 24, QFont.Weight.Black)
+            painter.setFont(font_mochi)
             painter.setPen(QPen(QColor(255, 255, 255, int(255 * self._alpha))))
-            painter.drawText(QRectF(cx - 150, cy - 25, 300, 50), Qt.AlignmentFlag.AlignCenter, "JARVIN")
+            painter.drawText(QRectF(cx - 150, cy - 25, 300, 50), Qt.AlignmentFlag.AlignCenter, "MOCHI")
 
             font_sub = QFont("Segoe UI Variable", 10, QFont.Weight.Bold)
             painter.setFont(font_sub)

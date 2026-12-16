@@ -1,5 +1,5 @@
 """
-Adversarial and Stress Tests for JARVIN Audio Input Hot-Swap,
+Adversarial and Stress Tests for MOCHI Audio Input Hot-Swap,
 Dynamic Recovery, Watchdog Health, and PortAudio Resilience.
 """
 

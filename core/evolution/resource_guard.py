@@ -1,5 +1,5 @@
 """
-JARVIN Autonomous Learning & Evolution Engine (ALEE)
+MOCHI Autonomous Learning & Evolution Engine (ALEE)
 Resource Guard Module
 
 Governs background maintenance execution to prevent VRAM, CPU, and thread contention.
@@ -15,7 +15,7 @@ try:
 except ImportError:
     psutil = None
 
-logger = logging.getLogger("Jarvin.Evolution.ResourceGuard")
+logger = logging.getLogger("Mochi.Evolution.ResourceGuard")
 
 # Games and competitive 3D applications where background CPU/GPU spikes cause frame drops
 GAME_PROCESS_NAMES: Set[str] = {
@@ -36,7 +36,7 @@ GAME_PROCESS_NAMES: Set[str] = {
     "javaw.exe",
 }
 
-# Runtime statuses where JARVIN is actively interacting with the user
+# Runtime statuses where MOCHI is actively interacting with the user
 ACTIVE_VOICE_STATUSES = {
     "LISTENING",
     "TRANSCRIBING",

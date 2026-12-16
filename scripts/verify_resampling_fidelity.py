@@ -1,5 +1,5 @@
 """
-JARVIN Iteration 15: Exact Mathematical Resampling Verification.
+MOCHI Iteration 15: Exact Mathematical Resampling Verification.
 Demonstrates measured filter characteristics vs. theoretical design:
 - Input/output sample rates & sample counts
 - In-band signal vs. out-of-band alias test tone (14kHz folding to 2kHz)
@@ -20,7 +20,7 @@ from core.audio_resampler import AudioResampler
 
 def verify_resampling_fidelity():
     print("=" * 80)
-    print("JARVIN ITERATION 15: MATHEMATICAL RESAMPLING FIDELITY AUDIT")
+    print("MOCHI ITERATION 15: MATHEMATICAL RESAMPLING FIDELITY AUDIT")
     print("=" * 80)
 
     # 1. 48kHz -> 16kHz Test Configuration

@@ -1,7 +1,7 @@
 """Explicit desktop command forms whose verbs also occur in unrelated commands."""
 import re
 
-REASONING_PREFIX = re.compile(r"^(?:(?:hey )?jarvin[, ]+)?(?:(?:api|search|reason)\s*[:*]+\s*|reason with nemotron\b[, :]*)(?P<prompt>.+)$", re.I | re.S)
+REASONING_PREFIX = re.compile(r"^(?:(?:hey )?mochi[, ]+)?(?:(?:api|search|reason)\s*[:*]+\s*|reason with nemotron\b[, :]*)(?P<prompt>.+)$", re.I | re.S)
 
 _IDE = r"(?:anti[- ]?gravity|integravity)"
 _CHAT = r"(?:chats?|chat ?(?:box|panel|bot|board|window)|agent panel)"
@@ -62,7 +62,7 @@ _COMMANDS = (
 
 
 def explicit_command(text):
-    phrase = re.sub(r"^(?:hey\s+)?(?:jarvin|jarvis)\b[, :]+", "", text.strip(), flags=re.I)
+    phrase = re.sub(r"^(?:hey\s+)?(?:mochi|jarvis)\b[, :]+", "", text.strip(), flags=re.I)
     panel_phrase = re.sub(r"[,\s]+", " ", phrase.strip(" .!?")).strip()
     if re.fullmatch(r"split (?:them |the windows )?(?:in )?side[- ]?by[- ]?side", panel_phrase, re.I):
         return dict(intent="desktop.split", action="split", confirm_pair=True, confidence=1.0, raw_text=text)

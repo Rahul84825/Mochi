@@ -1,4 +1,4 @@
-"""JARVIN Unified Interaction Layer - Application Manager.
+"""MOCHI Unified Interaction Layer - Application Manager.
 Handles dynamic executable discovery, running instance detection, window activation,
 and parameter passing for desktop applications (Antigravity IDE, Google Chrome, etc.).
 """
@@ -12,7 +12,7 @@ import subprocess
 from pathlib import Path
 from typing import Optional, Dict, Any, List, Tuple
 
-logger = logging.getLogger("Jarvin.ApplicationManager")
+logger = logging.getLogger("Mochi.ApplicationManager")
 
 
 class ApplicationManager:

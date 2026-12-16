@@ -16,7 +16,7 @@ logger = logging.getLogger("Jarvis.Main")
 def print_headless_banner(runtime: JarvisRuntime):
     banner = f"""
 ============================================================
-           JARVIN VOICE CORE INITIALIZING
+           MOCHI VOICE CORE INITIALIZING
 ============================================================
 Wake word engine : READY ({getattr(config, "wakeword_engine", "mock")})
 Microphone       : READY ({getattr(runtime.listener, "active_input_device_name", "Default Mic")} | VAD: {getattr(config, "vad_threshold", 0.015)})
@@ -25,18 +25,18 @@ Command Engine   : READY (Intent & Multi-Command Parser)
 Executor         : READY (Platform: {runtime.executor.history_tracker and "Active"})
 TTS Engine       : READY (Provider: {runtime.tts_manager.provider.get_name()})
 ================================================== deployment successful ==========
-JARVIN ONLINE — Standing by for wake word...
+MOCHI ONLINE — Standing by for wake word...
 ============================================================
 """
     print(banner)
 
 def run_headless(guard=None):
-    logger.info("Initializing Jarvin in Headless Voice Core Mode.")
+    logger.info("Initializing Mochi in Headless Voice Core Mode.")
     runtime = JarvisRuntime()
     print_headless_banner(runtime)
 
     def handle_sigint(sig, frame):
-        print("\nStopping Jarvin Voice Core...")
+        print("\nStopping Mochi Voice Core...")
         runtime.stop()
         if guard:
             guard.release()
@@ -50,14 +50,14 @@ def run_headless(guard=None):
         while True:
             time.sleep(0.5)
     except KeyboardInterrupt:
-        print("\nStopping Jarvin Voice Core...")
+        print("\nStopping Mochi Voice Core...")
         runtime.stop()
         if guard:
             guard.release()
         sys.exit(0)
 
 def run_ui_mode(start_minimized=False, guard=None):
-    logger.info("Initializing Jarvin in UI GUI Dashboard Mode.")
+    logger.info("Initializing Mochi in UI GUI Dashboard Mode.")
     try:
         from PyQt6.QtCore import QTimer, Qt
         from PyQt6.QtWidgets import QApplication, QSystemTrayIcon, QMenu
@@ -205,9 +205,9 @@ def run_ui_mode(start_minimized=False, guard=None):
 
     startup_action.triggered.connect(toggle_startup)
 
-    exit_action = QAction("❌ Shut Down Jarvin", menu)
+    exit_action = QAction("❌ Shut Down Mochi", menu)
     def handle_exit():
-        logger.info("Executing clean shutdown of Jarvin...")
+        logger.info("Executing clean shutdown of Mochi...")
         try:
             hotkey_mgr.unregister()
         except Exception:
@@ -241,10 +241,10 @@ def run_ui_mode(start_minimized=False, guard=None):
 
     def update_tray_status(status: str):
         mic_lbl = "MUTED" if runtime.muted else "ACTIVE"
-        tray_icon.setToolTip(f"JARVIN Autonomous Assistant // [{status}] (Mic: {mic_lbl})")
+        tray_icon.setToolTip(f"MOCHI Autonomous Assistant // [{status}] (Mic: {mic_lbl})")
         status_action.setText(f"● Status: {status.upper()}")
         wakeword_action.setChecked(not runtime.muted)
-        sleep_action.setText("⚡ Wake Jarvin" if status == "SLEEPING" else "🌙 Sleep Mode")
+        sleep_action.setText("⚡ Wake Mochi" if status == "SLEEPING" else "🌙 Sleep Mode")
 
     # Tray activation: single or double click toggles panel visibility
     tray_icon.activated.connect(
@@ -261,7 +261,7 @@ def run_ui_mode(start_minimized=False, guard=None):
         show_window()
     else:
         window.hide()
-        logger.info("Jarvin launched in background tray mode (main HUD panel hidden).")
+        logger.info("Mochi launched in background tray mode (main HUD panel hidden).")
 
     exit_code = app.exec()
     try:
@@ -273,7 +273,7 @@ def run_ui_mode(start_minimized=False, guard=None):
     sys.exit(exit_code)
 
 def main():
-    parser = argparse.ArgumentParser(description="Jarvin Desktop Assistant")
+    parser = argparse.ArgumentParser(description="Mochi Desktop Assistant")
     parser.add_argument("--headless", action="store_true", help="Run in headless voice core mode (no GUI)")
     parser.add_argument("--ui", action="store_true", help="Run with PyQt6 HUD UI Dashboard")
     parser.add_argument("--minimized", action="store_true", help="Launch UI minimized to system tray")
@@ -285,7 +285,7 @@ def main():
     from core.single_instance import SingleInstanceGuard
     guard = SingleInstanceGuard()
     if not guard.acquire():
-        logger.warning("Another instance of JARVIN is already running. Notifying existing instance and exiting cleanly.")
+        logger.warning("Another instance of MOCHI is already running. Notifying existing instance and exiting cleanly.")
         guard.notify_existing("RESTORE_HUD")
         sys.exit(0)
 

@@ -29,7 +29,7 @@ from core.intent_engine import IntentEngine
 
 def run_iteration18_stability_run():
     print("=" * 80)
-    print("JARVIN ITERATION 18: STABILITY & ENDURANCE PROFILE")
+    print("MOCHI ITERATION 18: STABILITY & ENDURANCE PROFILE")
     print("=" * 80)
     
     proc = psutil.Process()

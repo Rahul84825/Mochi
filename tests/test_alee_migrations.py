@@ -1,5 +1,5 @@
 """
-JARVIN ALEE Stage 7 - SQLite Migration Verification Suite
+MOCHI ALEE Stage 7 - SQLite Migration Verification Suite
 Tests incremental upgrades from temporary mock databases at every version level (v0 -> v1 -> v2 -> v3 -> v4).
 Strictly isolated using tempfile.TemporaryDirectory().
 """

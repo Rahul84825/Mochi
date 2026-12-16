@@ -185,43 +185,43 @@ class TestSTTValidationDefects(unittest.TestCase):
     """Phase E: Speech recognition anti-hallucination and fragment tests."""
 
     def test_repetitive_wake_word_comma_separated(self):
-        """'Jarvin, Jarvin, Jarvin...' must be rejected as REPETITIVE_HALLUCINATION."""
-        res = transcript_validator.validate("Jarvin, Jarvin, Jarvin...")
+        """'Mochi, Mochi, Mochi...' must be rejected as REPETITIVE_HALLUCINATION."""
+        res = transcript_validator.validate("Mochi, Mochi, Mochi...")
         self.assertFalse(res.is_valid)
         self.assertEqual(res.status, ValidationStatus.REPETITIVE_HALLUCINATION)
 
     def test_repetitive_wake_word_no_spaces(self):
-        """'Jarvin,Jarvin,Jarvin...' without spaces must be rejected as REPETITIVE_HALLUCINATION."""
-        res = transcript_validator.validate("Jarvin,Jarvin,Jarvin...")
+        """'Mochi,Mochi,Mochi...' without spaces must be rejected as REPETITIVE_HALLUCINATION."""
+        res = transcript_validator.validate("Mochi,Mochi,Mochi...")
         self.assertFalse(res.is_valid)
         self.assertEqual(res.status, ValidationStatus.REPETITIVE_HALLUCINATION)
 
     def test_37_repeated_wake_words(self):
         """37 repeated wake words must be rejected as REPETITIVE_HALLUCINATION."""
-        text = " ".join(["Jarvin"] * 37)
+        text = " ".join(["Mochi"] * 37)
         res = transcript_validator.validate(text)
         self.assertFalse(res.is_valid)
         self.assertEqual(res.status, ValidationStatus.REPETITIVE_HALLUCINATION)
 
     def test_75_repeated_wake_words(self):
         """75 repeated wake words must be rejected as REPETITIVE_HALLUCINATION."""
-        text = " ".join(["Jarvin"] * 75)
+        text = " ".join(["Mochi"] * 75)
         res = transcript_validator.validate(text)
         self.assertFalse(res.is_valid)
         self.assertEqual(res.status, ValidationStatus.REPETITIVE_HALLUCINATION)
 
     def test_mixed_wake_word_repetition(self):
-        """'Jarvin Jarvis Jarvin' must be rejected as REPETITIVE_HALLUCINATION."""
-        res = transcript_validator.validate("Jarvin Jarvis Jarvin")
+        """'Mochi Jarvis Mochi' must be rejected as REPETITIVE_HALLUCINATION."""
+        res = transcript_validator.validate("Mochi Jarvis Mochi")
         self.assertFalse(res.is_valid)
         self.assertEqual(res.status, ValidationStatus.REPETITIVE_HALLUCINATION)
 
-    def test_legitimate_sentence_with_jarvin_passes(self):
-        """A normal question mentioning Jarvin once must pass as VALID."""
+    def test_legitimate_sentence_with_mochi_passes(self):
+        """A normal question mentioning Mochi once must pass as VALID."""
         valid_queries = [
-            "Jarvin what is binary search?",
-            "Hey Jarvin explain quicksort",
-            "What is the capital of Japan, Jarvin?"
+            "Mochi what is binary search?",
+            "Hey Mochi explain quicksort",
+            "What is the capital of Japan, Mochi?"
         ]
         for q in valid_queries:
             res = transcript_validator.validate(q)

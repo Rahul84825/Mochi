@@ -1,6 +1,6 @@
-"""Jarvin Spotify Control & Playlist Management Panel.
+"""Mochi Spotify Control & Playlist Management Panel.
 
-Native PyQt6 HUD interface conforming to Jarvin aesthetics:
+Native PyQt6 HUD interface conforming to Mochi aesthetics:
 - Spotify OAuth 2.0 PKCE Connect & Disconnect.
 - Account status (Free / Premium product type, country, display name).
 - Currently playing track metadata & album art.
@@ -92,13 +92,13 @@ class ImageDownloadWorker(QThread):
 
 
 class SpotifyDialog(QDialog):
-    """Main Holographic Spotify Management Panel for Jarvin."""
+    """Main Holographic Spotify Management Panel for Mochi."""
 
     sig_poll_data_ready = pyqtSignal(object, list)
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("JARVIN // Spotify Intelligence & Playback Control")
+        self.setWindowTitle("MOCHI // Spotify Intelligence & Playback Control")
         self.resize(920, 680)
         self.setMinimumSize(840, 580)
 
@@ -255,7 +255,7 @@ class SpotifyDialog(QDialog):
         # Header bar
         header_bar = QHBoxLayout()
 
-        title_lbl = QLabel("🎵 JARVIN // SPOTIFY SUITE")
+        title_lbl = QLabel("🎵 MOCHI // SPOTIFY SUITE")
         title_lbl.setStyleSheet("font-size: 16px; font-weight: bold; color: #00e5ff; letter-spacing: 1.5px;")
         header_bar.addWidget(title_lbl)
 
@@ -643,7 +643,7 @@ class SpotifyDialog(QDialog):
         self.btn_auth.setStyleSheet("")
 
         if not user.is_premium:
-            self.banner_warning.setText("ℹ️ Spotify Free Account: Web API playback controls require Spotify Premium. Jarvin uses desktop media keys as a fallback.")
+            self.banner_warning.setText("ℹ️ Spotify Free Account: Web API playback controls require Spotify Premium. Mochi uses desktop media keys as a fallback.")
             self.banner_warning.show()
 
     # =========================================================================
@@ -664,7 +664,7 @@ class SpotifyDialog(QDialog):
             reply = QMessageBox.question(
                 self,
                 "Disconnect Spotify",
-                "Are you sure you want to disconnect your Spotify account from Jarvin?",
+                "Are you sure you want to disconnect your Spotify account from Mochi?",
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
             )
             if reply == QMessageBox.StandardButton.Yes:
@@ -891,7 +891,7 @@ class SpotifyDialog(QDialog):
         reply = QMessageBox.question(
             self,
             "Clean Duplicates",
-            f"Found {report.total_duplicates} duplicate occurrences in '{p.name}'.\n\nWould you like Jarvin to clean them up?",
+            f"Found {report.total_duplicates} duplicate occurrences in '{p.name}'.\n\nWould you like Mochi to clean them up?",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
         )
         if reply == QMessageBox.StandardButton.Yes:

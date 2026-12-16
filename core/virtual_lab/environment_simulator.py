@@ -1,4 +1,4 @@
-"""Isolated Virtual Computer Environment for the JARVIN Virtual Testing Room.
+"""Isolated Virtual Computer Environment for the MOCHI Virtual Testing Room.
 Simulates applications, sandboxed filesystem, browser pages, screen OCR, and telemetry.
 Guarantees zero physical OS side effects or real data modification during simulation.
 """
@@ -10,7 +10,7 @@ import logging
 from typing import Dict, List, Optional, Any
 from copy import deepcopy
 
-logger = logging.getLogger("Jarvin.VirtualLab.EnvSim")
+logger = logging.getLogger("Mochi.VirtualLab.EnvSim")
 
 
 class VirtualApplication:
@@ -66,7 +66,7 @@ class VirtualFileSystem:
     """Isolated, temporary directory tree simulating Windows user folders."""
 
     def __init__(self):
-        self._temp_dir = tempfile.TemporaryDirectory(prefix="jarvin_virtual_fs_")
+        self._temp_dir = tempfile.TemporaryDirectory(prefix="mochi_virtual_fs_")
         self.root_path = self._temp_dir.name
         self.desktop_path = os.path.join(self.root_path, "Desktop")
         self.documents_path = os.path.join(self.root_path, "Documents")

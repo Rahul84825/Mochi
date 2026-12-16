@@ -29,7 +29,7 @@ from modules.system.executor import CommandExecutor, CommandOutcome
 
 def run_physical_live_scenarios():
     print("=" * 80)
-    print("JARVIN LIVE WORKSPACE & APPLICATION INTERACTION VERIFICATION")
+    print("MOCHI LIVE WORKSPACE & APPLICATION INTERACTION VERIFICATION")
     print("=" * 80)
 
     executor = CommandExecutor()
@@ -48,7 +48,7 @@ def run_physical_live_scenarios():
 
     # Safe test directory on Desktop
     desktop = Path.home() / "Desktop"
-    test_folder_name = "Jarvin Live Projects Test"
+    test_folder_name = "Mochi Live Projects Test"
     renamed_folder_name = "Mithai World Live Test"
     target_path = desktop / test_folder_name
     renamed_path = desktop / renamed_folder_name
@@ -272,9 +272,9 @@ def run_physical_live_scenarios():
     })
     print(f"  Step 1 (Open ChatGPT in Chrome): Success={res_cg.get('success')} ({t_exec_cg:.2f}ms)")
 
-    # Step 2: Open pinned JARVIN chat
+    # Step 2: Open pinned MOCHI chat
     t0 = time.perf_counter()
-    node_pinned = intent_engine.parse("Open my pinned JARVIN chat.")
+    node_pinned = intent_engine.parse("Open my pinned MOCHI chat.")
     t_parse_pinned = (time.perf_counter() - t0) * 1000.0
 
     t0 = time.perf_counter()
@@ -284,7 +284,7 @@ def run_physical_live_scenarios():
     scenario_b["steps"].append({
         "step": 2,
         "action": "open_pinned_chat",
-        "phrase": "Open my pinned JARVIN chat.",
+        "phrase": "Open my pinned MOCHI chat.",
         "target": node_pinned.get("target"),
         "success": res_pinned.get("success"),
         "parse_latency_ms": t_parse_pinned,

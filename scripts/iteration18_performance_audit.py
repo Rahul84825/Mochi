@@ -1,5 +1,5 @@
 """
-JARVIN Iteration 18: Performance Measurement Audit
+MOCHI Iteration 18: Performance Measurement Audit
 Repeatedly measures:
 - Cold and warm startup
 - Idle and active CPU
@@ -30,7 +30,7 @@ from core.ai.providers.nvidia_provider import NvidiaNemotronProvider
 
 def run_performance_audit():
     print("=" * 80)
-    print("JARVIN ITERATION 18: PERFORMANCE MEASUREMENT AUDIT (REPEATED TRIALS)")
+    print("MOCHI ITERATION 18: PERFORMANCE MEASUREMENT AUDIT (REPEATED TRIALS)")
     print("=" * 80)
 
     proc = psutil.Process()

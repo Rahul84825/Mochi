@@ -1,12 +1,12 @@
 """tests/test_indian_accent_wakeword_regression.py - Comprehensive Regression Suite
-for JARVIN Indian Accent Adaptation, Wake-Word Intelligence & Trailing Command Preservation.
+for MOCHI Indian Accent Adaptation, Wake-Word Intelligence & Trailing Command Preservation.
 
 Covers the 10 core regression cases mandated by Phase 7:
-1. 'Jarvin, open Chrome.'
+1. 'Mochi, open Chrome.'
 2. 'Samtra, open Chrome.'
-3. 'Hey Jarvin, search YouTube for Valorant.'
-4. 'Jarvin, explain the code on my screen.'
-5. 'Jarvin, go to sleep.'
+3. 'Hey Mochi, search YouTube for Valorant.'
+4. 'Mochi, explain the code on my screen.'
+5. 'Mochi, go to sleep.'
 6. A command spoken immediately after the name (no pause).
 7. Similar-sounding words used in ordinary conversation (negative confusers).
 8. Silence and background noise rejection.
@@ -23,7 +23,7 @@ from config import config
 from core.pronunciation_manager import PronunciationManager, pronunciation_manager
 from core.command_normalizer import CommandNormalizer
 from core.listener import SpeechListener
-from core.wakeword import JarvinWakeWordDetector, WakeWordDetectorFactory, MockWakeWordDetector
+from core.wakeword import MochiWakeWordDetector, WakeWordDetectorFactory, MockWakeWordDetector
 from core.jarvis_runtime import JarvisRuntime
 from core.wake_word_evaluator import wake_word_evaluator
 
@@ -34,13 +34,13 @@ class TestIndianAccentWakeWordRegression(unittest.TestCase):
         self.pronunciation_mgr = pronunciation_manager
 
     # -------------------------------------------------------------
-    # Case 1: Canonical 'Jarvin, open Chrome.'
+    # Case 1: Canonical 'Mochi, open Chrome.'
     # -------------------------------------------------------------
-    def test_case_01_canonical_jarvin_open_chrome(self):
-        raw = "Jarvin, open Chrome."
+    def test_case_01_canonical_mochi_open_chrome(self):
+        raw = "Mochi, open Chrome."
         is_wake, var, conf = self.pronunciation_mgr.evaluate_candidate(raw)
         self.assertTrue(is_wake)
-        self.assertEqual(var, "jarvin")
+        self.assertEqual(var, "mochi")
 
         norm = self.normalizer.normalize(raw)
         self.assertEqual(norm["normalized"], "open chrome")
@@ -56,17 +56,17 @@ class TestIndianAccentWakeWordRegression(unittest.TestCase):
 
         is_addr, canon, trailing = self.pronunciation_mgr.extract_wake_and_command(raw)
         self.assertTrue(is_addr)
-        self.assertEqual(canon, "Jarvin")
+        self.assertEqual(canon, "Mochi")
         self.assertEqual(trailing, "open Chrome.")
 
         norm = self.normalizer.normalize(raw)
         self.assertEqual(norm["normalized"], "open chrome")
 
     # -------------------------------------------------------------
-    # Case 3: 'Hey Jarvin, search YouTube for Valorant.'
+    # Case 3: 'Hey Mochi, search YouTube for Valorant.'
     # -------------------------------------------------------------
-    def test_case_03_hey_jarvin_youtube_search(self):
-        raw = "Hey Jarvin, search YouTube for Valorant."
+    def test_case_03_hey_mochi_youtube_search(self):
+        raw = "Hey Mochi, search YouTube for Valorant."
         is_wake, var, conf = self.pronunciation_mgr.evaluate_candidate(raw)
         self.assertTrue(is_wake)
 
@@ -74,10 +74,10 @@ class TestIndianAccentWakeWordRegression(unittest.TestCase):
         self.assertEqual(norm["normalized"], "search youtube for valorant")
 
     # -------------------------------------------------------------
-    # Case 4: 'Jarvin, explain the code on my screen.' (Code preservation)
+    # Case 4: 'Mochi, explain the code on my screen.' (Code preservation)
     # -------------------------------------------------------------
     def test_case_04_code_preservation_not_corrupted_to_vscode(self):
-        raw = "Jarvin, explain the code on my screen."
+        raw = "Mochi, explain the code on my screen."
         norm = self.normalizer.normalize(raw)
         # Ensure 'code' was NOT aggressively rewritten to 'vscode'
         self.assertEqual(norm["normalized"], "explain the code on my screen")
@@ -89,10 +89,10 @@ class TestIndianAccentWakeWordRegression(unittest.TestCase):
         self.assertNotIn("vscode", norm_v["normalized"])
 
     # -------------------------------------------------------------
-    # Case 5: 'Jarvin, go to sleep.'
+    # Case 5: 'Mochi, go to sleep.'
     # -------------------------------------------------------------
-    def test_case_05_jarvin_go_to_sleep(self):
-        raw = "Jarvin, go to sleep."
+    def test_case_05_mochi_go_to_sleep(self):
+        raw = "Mochi, go to sleep."
         is_wake, var, conf = self.pronunciation_mgr.evaluate_candidate(raw)
         self.assertTrue(is_wake)
 
@@ -107,7 +107,7 @@ class TestIndianAccentWakeWordRegression(unittest.TestCase):
     # -------------------------------------------------------------
     def test_case_06_immediate_command_no_pause(self):
         cases = [
-            ("Jarvin open Chrome", "open chrome"),
+            ("Mochi open Chrome", "open chrome"),
             ("Samtra open Chrome", "open chrome"),
             ("Suntra take a screenshot", "take screenshot"),
             ("Santhra increase volume", "volume up")
@@ -159,11 +159,11 @@ class TestIndianAccentWakeWordRegression(unittest.TestCase):
     # Case 9: Two consecutive wake words
     # -------------------------------------------------------------
     def test_case_09_two_consecutive_wake_words(self):
-        raw = "Jarvin Jarvin open Chrome"
+        raw = "Mochi Mochi open Chrome"
         norm = self.normalizer.normalize(raw)
         self.assertEqual(norm["normalized"], "open chrome")
 
-        raw_mixed = "Hey Jarvin Samtra open Chrome"
+        raw_mixed = "Hey Mochi Samtra open Chrome"
         norm_m = self.normalizer.normalize(raw_mixed)
         self.assertEqual(norm_m["normalized"], "open chrome")
 
@@ -234,7 +234,7 @@ class TestIndianAccentWakeWordRegression(unittest.TestCase):
     # Case 14: Shared Faster-Whisper Model Registration
     # -------------------------------------------------------------
     def test_case_14_shared_model_registration(self):
-        det = JarvinWakeWordDetector()
+        det = MochiWakeWordDetector()
         mock_model = MagicMock()
         det.set_shared_model(mock_model)
         self.assertIs(det._get_model(), mock_model)

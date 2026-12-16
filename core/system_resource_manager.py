@@ -1,6 +1,6 @@
 """
 
-Centralized System & Hardware Resource Manager for JARVIN.
+Centralized System & Hardware Resource Manager for MOCHI.
 
 Provides thread-safe, non-blocking telemetry for CPU, RAM, and NVIDIA GPU acceleration.
 
@@ -54,7 +54,7 @@ class ResourceSnapshot:
 
     timestamp: float
 
-    # Process Metrics (Jarvin specific)
+    # Process Metrics (Mochi specific)
 
     process_pid: int
 
@@ -1129,7 +1129,7 @@ class SystemResourceManager:
 
                 target=self._monitor_loop,
 
-                name="JarvinResourceMonitor",
+                name="MochiResourceMonitor",
 
                 daemon=True
 

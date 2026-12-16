@@ -1,5 +1,5 @@
 """
-JARVIN Iteration 18: TTS Final Acceptance Runner
+MOCHI Iteration 18: TTS Final Acceptance Runner
 Tests 20 consecutive speech generations across:
 1. Normal online operation (EdgeTTS en-GB-RyanNeural)
 2. Network drop simulation & offline fallback (Windows SAPI5 Microsoft David)
@@ -28,7 +28,7 @@ logger = logging.getLogger("Iteration18.TTSAcceptance")
 
 def run_tts_acceptance():
     print("=" * 80)
-    print("JARVIN ITERATION 18: TTS FINAL ACCEPTANCE BENCHMARK (20 RESPONSES)")
+    print("MOCHI ITERATION 18: TTS FINAL ACCEPTANCE BENCHMARK (20 RESPONSES)")
     print("=" * 80)
 
     results = {
@@ -53,7 +53,7 @@ def run_tts_acceptance():
     # 20 Diverse Test Queries covering short, multi-sentence, and technical text
     test_phrases = [
         # Normal online EdgeTTS (Responses 1 - 5)
-        ("R1_Online", "Hello Sir, I am JARVIN, your desktop assistant.", False),
+        ("R1_Online", "Hello Sir, I am MOCHI, your desktop assistant.", False),
         ("R2_Online", "Quicksort is an efficient sorting algorithm with average O(n log n) runtime.", False),
         ("R3_Online", "I am monitoring your workstation telemetry.", False),
         ("R4_Online", "The battery is currently at optimal capacity and plugged in.", False),

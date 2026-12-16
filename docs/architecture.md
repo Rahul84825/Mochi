@@ -1,7 +1,7 @@
-# JARVIN Autonomous Architecture & ALEE Specifications
+# MOCHI Autonomous Architecture & ALEE Specifications
 
 ## Overview
-JARVIN is an autonomous native AI desktop assistant for Windows 11 built with Python, PyQt6, SQLite, Faster-Whisper, and NVIDIA Nemotron.
+MOCHI is an autonomous native AI desktop assistant for Windows 11 built with Python, PyQt6, SQLite, Faster-Whisper, and NVIDIA Nemotron.
 
 ## Subsystems
 1. **Voice Pipeline:**

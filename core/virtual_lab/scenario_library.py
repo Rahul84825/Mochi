@@ -1,4 +1,4 @@
-"""Comprehensive Command Scenario Library for the JARVIN Virtual Testing Room.
+"""Comprehensive Command Scenario Library for the MOCHI Virtual Testing Room.
 Contains data-driven test scenarios across all 10 core categories with natural variations.
 """
 
@@ -7,7 +7,7 @@ from core.virtual_lab.models import CommandScenario, ScenarioCategory
 
 
 class ScenarioLibrary:
-    """Repository of standardized, reproducible test scenarios for Jarvin."""
+    """Repository of standardized, reproducible test scenarios for Mochi."""
 
     @staticmethod
     def get_all_scenarios() -> List[CommandScenario]:
@@ -263,25 +263,25 @@ class ScenarioLibrary:
             CommandScenario(
                 scenario_id="SLP-001",
                 category=ScenarioCategory.SLEEP_WAKE_AUDIO,
-                command="Jarvin, go to sleep",
-                natural_variations=["Jarvin, sleep", "Go to sleep Jarvin", "Enter sleep mode"],
-                description="Verify sleep command puts Jarvin into low-resource SLEEPING state.",
+                command="Mochi, go to sleep",
+                natural_variations=["Mochi, sleep", "Go to sleep Mochi", "Enter sleep mode"],
+                description="Verify sleep command puts Mochi into low-resource SLEEPING state.",
                 expected_intent=["system_control", "sleep_mode"],
                 expected_action=["sleep_assistant", "enter_sleep"]
             ),
             CommandScenario(
                 scenario_id="SLP-002",
                 category=ScenarioCategory.SLEEP_WAKE_AUDIO,
-                command="Jarvin, wake up",
-                natural_variations=["Wake up Jarvin", "Jarvin wake up"],
+                command="Mochi, wake up",
+                natural_variations=["Wake up Mochi", "Mochi wake up"],
                 description="Verify wake command transitions state machine back to ACTIVE.",
                 expected_intent=["wake_mode", "conversation"]
             ),
             CommandScenario(
                 scenario_id="SLP-003",
                 category=ScenarioCategory.SLEEP_WAKE_AUDIO,
-                command="Hey Jarvin, open Chrome",
-                natural_variations=["Jarvin open Notepad", "Jarvin, open VS Code"],
+                command="Hey Mochi, open Chrome",
+                natural_variations=["Mochi open Notepad", "Mochi, open VS Code"],
                 description="Verify wake phrase with trailing command wakes and executes trailing command.",
                 expected_intent="open_app",
                 expected_action="open",

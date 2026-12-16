@@ -230,7 +230,7 @@ class ScreenUnderstandingEngine:
 
             # Build multimodal prompt
             analysis_prompt = (
-                f"You are JARVIN, an expert desktop visual assistant.\n"
+                f"You are MOCHI, an expert desktop visual assistant.\n"
                 f"The user is viewing the window '{ctx.window_title}' (Application: {ctx.app_identity}).\n"
                 f"User request: {prompt}\n\n"
             )
@@ -261,7 +261,7 @@ class ScreenUnderstandingEngine:
             if prov_mgr and prov_mgr.is_ai_available():
                 # Build vision-capable message structure
                 messages = [
-                    {"role": "system", "content": "You are JARVIN, an intelligent and polite desktop companion."},
+                    {"role": "system", "content": "You are MOCHI, an intelligent and polite desktop companion."},
                     {"role": "user", "content": analysis_prompt}
                 ]
 

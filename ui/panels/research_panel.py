@@ -1,4 +1,4 @@
-"""JARVIN Universal Research & Live Intelligence Panel.
+"""MOCHI Universal Research & Live Intelligence Panel.
 Interactive PyQt6 panel displaying real-time research stages, source citations,
 extracted evidence, conflict statuses, and persistent knowledge retrieval.
 """

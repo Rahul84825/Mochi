@@ -25,7 +25,7 @@ class TestConfig(unittest.TestCase):
         cfg = Config(config_path=str(self.temp_path))
         self.assertIn("jarvis", cfg.wake_words)
         self.assertEqual(cfg.audio_sample_rate, 16000)
-        self.assertIn(cfg.assistant_name, ["Jarvin", "Jarvis"])
+        self.assertIn(cfg.assistant_name, ["Mochi", "Jarvis"])
         self.assertEqual(cfg.owner_name, "Active Gamer")
         self.assertIn("v1.1 - AI Desktop Assistant", cfg.ui_title)
         self.assertEqual(cfg.log_level, "DEBUG")

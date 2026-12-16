@@ -1,4 +1,4 @@
-"""Search adapters package for JARVIN Research Engine."""
+"""Search adapters package for MOCHI Research Engine."""
 
 from core.research.search_adapters.base import BaseSearchAdapter, SearchResult
 from core.research.search_adapters.ddg_adapter import DuckDuckGoSearchAdapter
