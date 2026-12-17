@@ -1,5 +1,6 @@
 """Small non-activating desktop sprite. Only the cat accepts mouse input."""
 import math
+import re
 from listener import listener
 import time
 
@@ -16,7 +17,63 @@ FLAGS = (Qt.WindowType.FramelessWindowHint | Qt.WindowType.Tool |
 
 
 from surfaces import Surfaces, work_area
-from PyQt6.QtWidgets import QLabel
+from PyQt6.QtGui import QFont, QTextLayout
+
+
+class ReplyBubble(QWidget):
+    """Paint the entire popup, including the opaque backing on Windows."""
+    def __init__(self):
+        super().__init__(None, FLAGS | Qt.WindowType.WindowTransparentForInput)
+        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        font = QFont("Segoe UI")
+        font.setPixelSize(14)
+        font.setWeight(QFont.Weight.DemiBold)
+        self.setFont(font)
+        self.lines = []
+
+    def set_reply(self, text):
+        text = " ".join(text.split())
+        # Keep the useful move even when the opening commentary is long.
+        move = re.search(r"\bMy move is .+", text)
+        if move:
+            text = move.group().removeprefix("My move is ")
+            text = text[0].upper()+text[1:]
+        elif len(text) > 78:
+            first = re.split(r"(?<=[.!?])\s+", text, maxsplit=1)[0]
+            if len(first) >= 12:
+                text = first
+        metrics = self.fontMetrics()
+        layout = QTextLayout(text, self.font())
+        layout.beginLayout()
+        self.lines = []
+        for row in range(3):
+            line = layout.createLine()
+            if not line.isValid():
+                break
+            line.setLineWidth(192)
+            rest = text[line.textStart():]
+            part = rest if row == 2 else rest[:line.textLength()]
+            visible = metrics.elidedText(part.strip(), Qt.TextElideMode.ElideRight, 192)
+            if visible.endswith("\u2026") and " " in visible:
+                visible = visible.rsplit(" ",1)[0].rstrip(".,:;") + "\u2026"
+            self.lines.append(visible)
+        layout.endLayout()
+        self.resize(max([54]+[metrics.horizontalAdvance(t) for t in self.lines])+24,
+                    metrics.lineSpacing()*len(self.lines)+16)
+        self.update()
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(QPen(QColor("#38716e"), 1.5))
+        painter.setBrush(QColor("#fffaf0"))
+        painter.drawRoundedRect(QRectF(self.rect()).adjusted(1,1,-1,-1), 13, 13)
+        painter.setPen(QColor("#102338"))
+        height = self.fontMetrics().lineSpacing()
+        for i, line in enumerate(self.lines):
+            painter.drawText(QRect(5,8+i*height,self.width()-10,height),
+                             Qt.AlignmentFlag.AlignCenter, line)
 
 
 class Portal(QWidget):
@@ -51,14 +108,7 @@ class Companion(QWidget):
         self.voice = QTextToSpeech("sapi", self)
         self.voice.setVolume(.65)
         self.gate = Portal()
-        self.cloud = QLabel("", None, FLAGS | Qt.WindowType.WindowTransparentForInput)
-        self.cloud.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
-        self.cloud.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
-        self.cloud.setTextFormat(Qt.TextFormat.PlainText)
-        self.cloud.setStyleSheet("background:#fff9ef;color:#142036;border:2px solid #608890;border-radius:17px;padding:10px;font: bold 14px Segoe UI;")
-        self.cloud.setMaximumWidth(260)
-        self.cloud.setWordWrap(True)
-        self.cloud.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.cloud = ReplyBubble()
         self.until = 0
         self.check_floor = self.check_taskbar = 0
         self.falling = False
@@ -84,6 +134,9 @@ class Companion(QWidget):
         self.timer.start(80)
 
     def play(self, key):
+        # Physics can still move the window while the pose stays asleep.
+        if self.state == 'nap' and key not in ('wake', 'hidden'):
+            return
         if key=='wake' and self.state not in ('hidden','hide'):
             if self.state=='wake':
                 return
@@ -98,9 +151,8 @@ class Companion(QWidget):
         self.update()
 
     def speak(self, text):
-        self.cloud.setText(text)
-        self.cloud.adjustSize()
-        self.until = time.monotonic()+max(4,min(22,len(text)*.07))
+        self.cloud.set_reply(text)
+        self.until = time.monotonic()+3+len(self.cloud.lines)
         if self.sound:
             self.voice.stop()
             listener.silent_until = time.monotonic()+.45
@@ -180,6 +232,11 @@ class Companion(QWidget):
         # Releasing on the icon itself should work regardless of where the cat was grabbed.
         self.icon_target = next(((l,y,r) for l,y,r,role in self.surfaces.visible(screen)
                                  if role=='icon' and l-3<=pos.x()<=r+3 and y-12<=pos.y()<=y+56),None)
+        if self.state == 'nap':
+            gate.hot = False
+            gate.hide()
+            self.move(dest)
+            return
         gate.hot = not self.icon_target and abs(dest.x()+72-gate.x()-98)<=74 and gate.y()-62<=dest.y()+70<=gate.y()+100
         if gate.hot and dest.y()+108 < gate.y()+64:
             # A desktop file directly below the paws wins over a distant portal.
@@ -230,7 +287,7 @@ class Companion(QWidget):
             else:
                 self.gravity(self.last)
             self.check_floor = self.last+.25
-        else:
+        elif self.state != "nap":
             self.play("inspect")
             self.speak("Detective Mochi, at your service.")
 
@@ -331,7 +388,15 @@ class Companion(QWidget):
             else:
                 self.play('hidden')
                 self.hide()
-        elif self.enabled and self.anchor is None:
+        elif self.enabled and key in ('nap', 'wake'):
+            self.cancel_drop()
+            self.last = now
+            self.travel = self.rising = self.pending = None
+            if key == 'nap':
+                self.gate.hide()
+                self.gate.hot = False
+            self.play(key)
+        elif self.enabled and self.anchor is None and self.state != 'nap':
             self.cancel_drop()
             self.last = now
             self.travel = None
@@ -359,7 +424,7 @@ class Companion(QWidget):
             self.cloud.move(max(area.left(),min(area.right()-self.cloud.width(),self.x()+72-self.cloud.width()//2)),
                             max(area.top(),self.y()-self.cloud.height()))
             if self.y()<area.top()+self.cloud.height():
-                self.cloud.move(self.cloud.x(), self.y()+116)
+                self.cloud.move(self.cloud.x(), min(area.bottom()-self.cloud.height(), self.y()+116))
             if not self.cloud.isVisible():
                 self.cloud.show()
         else:
@@ -417,7 +482,7 @@ class Companion(QWidget):
                 if self.y()+108 < work_area(self.screen()).bottom():
                     self.gravity(now)
             self.rest(now)
-            if self.timeout and now-self.last >= self.timeout and self.state != "hide":
+            if self.timeout and now-self.last >= self.timeout and self.state not in ("hide", "nap"):
                 self.play("hide")
         elapsed = max(0, now-self.start)
         duration = self.durations[self.state]

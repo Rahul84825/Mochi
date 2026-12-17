@@ -54,3 +54,5 @@ header{text-shadow:0 2px 6px #000a}
  form{padding:2px}
  #guide{margin:0;height:22px}
 }
+
+#actions button:disabled{opacity:.55;cursor:default;transform:none}

@@ -19,6 +19,31 @@ or “Knock knock”. The companion uses the original SocialEngine and short-liv
 conversation context. It does not execute arbitrary system commands. The full
 assistant still starts with main.py.
 
+Say "nap" to pause commands. With the microphone enabled, speech is still
+transcribed locally to detect the wake name or phrases like "wake up" or
+"rise and shine". Ordinary conversation, clicks and dragging leave Mochi asleep.
+Use the Wake button or type the wake name if the mic is off.
+
+### Windows commands in the companion
+
+Prefix voice commands with "Mochi". Typed commands need no prefix. The local
+`/assistant` endpoint reuses the original router, Windows executor, verified
+drafts and active-window screen reader. Try "What apps are open?", "Read my
+screen", "Read my desktop", "Battery status", "Switch to Antigravity", or
+"Open ChatGPT in Chrome". Screen reading uses accessible text and local OCR.
+The desktop popup shows up to three lines. Longer results open in the web view.
+Use "Mochi, yes, send it" only after a verified draft. Terminal, power and
+other unrestricted operations aren't exposed through this companion.
+
+- "Suggest an anime wallpaper" or "Show me a rainy wallpaper" previews one
+  of two bundled images. Say "apply wallpaper" to change your background.
+- "My desktop is a mess" previews a compact, alphabetical arrangement of
+  folders, shortcuts and files. Say "apply layout" to reposition icons.
+  This requires one display and Auto arrange icons off. File paths stay intact.
+- Previews expire in 90 seconds. Cancel to leave things alone. "Mochi, undo
+  layout" and "Mochi, undo wallpaper" restore the previous positions or image
+  in the same server session. Keep the same icons and source image available.
+
 For optional offline conversation on Windows x64, run
 `python scripts/setup_mochi_chat.py` once to download llama.cpp and the quantized
 Qwen2.5 1.5B model (about 1.1 GB) into %LOCALAPPDATA%\Mochi\chat.

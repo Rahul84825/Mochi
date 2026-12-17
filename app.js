@@ -54,6 +54,13 @@ function choose(key,lines){
  return lastLine[key]=choices[Math.floor(Math.random()*choices.length)]
 }
 function act(key,text,spoken=true,target=key){
+ if(state==='nap'&&key!=='wake')return;
+ if(key==='nap'||state==='nap'){
+  const napButton=$('actions').querySelector('[data-key="nap"]');
+  napButton.lastChild.textContent=key==='nap'?'Wake':'Nap';
+  for(const btn of $('actions').children)btn.disabled=key==='nap'&&btn!==napButton;
+  if(key==='nap'){conversationUntil=0;dismissDesktop()}
+ }
  if(!text&&alternatives[key])text=choose(key,alternatives[key]);
  if(key==='wake'&&!['hidden','hide'].includes(state))key='idle';
  nextFidget=performance.now()+42000;
@@ -61,14 +68,14 @@ function act(key,text,spoken=true,target=key){
  state=key;last=start=performance.now();say(text||messages[key]);
  if(spoken&&(sound||desktop)&&key!=='listen'){
   const reply=text||messages[key];
-  send('say',reply).catch(()=>say('Voice service unavailable'))
+  send('say',reply.slice(0,500)).catch(()=>say('Voice service unavailable'))
  }
  for(const el of $('actions').children)el.classList.toggle('active',el.dataset.key===key);
  if(desktop)send('action',target).catch(()=>say('Desktop connection lost'))
 }
 for(const [key,title] of Object.entries(actions)){
  const btn=document.createElement('button');btn.dataset.key=key;btn.innerHTML='<i>'+icon(key)+'</i>'+title;
- btn.onclick=()=>{turn++;thinking=false;act(key)};$('actions').append(btn)
+ btn.onclick=()=>{turn++;thinking=false;act(key==='nap'&&state==='nap'?'wake':key)};$('actions').append(btn)
 }
 let nextFidget=performance.now()+42000;
 let lastCall=-Infinity,conversationUntil=0,turn=0,thinking=false;
@@ -85,17 +92,72 @@ async function reason(question,id){
   if(id===turn)act('idle','The local chat model is unavailable. I can still use my basic commands.')
  }finally{if(id===turn)thinking=false}
 }
+// Only typed requests and explicitly addressed speech can reach Windows.
+function desktopRequest(s){
+ if(/^(?:stand|sit|land|hang|climb|jump|walk|dance|go to sleep|nap|wave|portal)\b/.test(s))return false;
+ return /^(?:open|launch|switch|start|snap|slide|split|minimize|maximize|restore|sort|arrange|organize|organise|clean|tidy|apply|undo|cancel|no$|first$|second$|third$|show|list|read|analy[sz]e|describe|scan|search|find|google|calculate|solve|type|write|chat ?gpt|antigravity|notepad|change|edit|replace|clear|delete|erase|send|yes send|play|pause|next|previous|skip|volume|battery|system|cpu|memory|close|hide chat|help|what can you do|how much is|what is \d+)\b/.test(s)
+  || /\b(?:wallpaper|desktop|screen|active window|open apps|apps are open|windows are open|capabilities|battery|chatbox|chat box)\b/.test(s)
+}
+function desktopResult(result){
+ const text=result.text;
+ act('idle',text);
+ if(!result.preview&&!result.confirm&&text.length<=190)return;
+ modal(result.preview?'Wallpaper preview':result.confirm?'Desktop layout':'Desktop assistant','');
+ const body=dialog.querySelector('article');
+ if(result.preview){
+  const pic=document.createElement('img');
+  pic.src=result.preview;pic.alt='Suggested Windows wallpaper';pic.style.width='100%';pic.style.borderRadius='12px';body.append(pic)
+ }
+ const p=document.createElement('p');p.textContent=text;body.append(p);
+ if(result.confirm||result.preview){
+  for(const label of [result.preview?'Apply wallpaper':'Apply layout','Cancel']){
+   const button=document.createElement('button');button.textContent=label;
+   button.onclick=()=>command(label);
+   body.append(button)
+  }
+ }
+ dialog.dataset.desktop=result.preview?'apply wallpaper':result.confirm?'apply layout':'details'
+}
+function dismissDesktop(cancel=true){
+ const pending=dialog.dataset.desktop;
+ if(!pending)return;
+ delete dialog.dataset.desktop;
+ dialog.close();
+ if(cancel&&pending!=='details')send('assistant','cancel preview').catch(()=>{})
+}
+dialog.addEventListener('cancel',()=>dismissDesktop());
 async function command(raw,voice=false){
  let s=raw.toLowerCase().replace(/[.,!?;:]+/g,' ').replace(/\s+/g,' ').trim();
  if(!s)return;
  s=s.replace(/^(?:(?:uh+|um+|erm+|so|well|okay|ok|actually|basically|you know|i mean)\s+)+/,'');
+ const now=performance.now();
  const names=[wake.toLowerCase(),'mochi','mo chi','mochee','mochy','moji','mochie','moti','muchy','jarvis','jarvin','javis','jar vis','jarves','jervis','hijavis','hijavision','chat service'];
- let directed=false;
+ let directed=false,desktopWake=false;
  while(s){
   const tail=s.replace(/^(?:hi|hello|hey|he|hay|yo|okay|ok)\s+/,'');
   const name=names.find(n=>tail===n||tail.startsWith(n+' '));
   if(!name)break;
+  desktopWake ||= name===wake.toLowerCase()||['mochi','mo chi','mochee','mochy','mochie','moji'].includes(name);
+  if(state==='nap'&&!desktopWake)break;
   directed=true;s=tail.slice(name.length).trim()
+ }
+ // Filter before chess, dialogue, model requests and command dispatch.
+ const sleepRequest=/^(?:(?:please|can you|could you|time to|just) )*(?:nap|take (?:a )?(?:little |quick )?nap|go (?:back )?to sleep|sleep(?: mode)?|rest)(?: (?:now|please))?$/.test(s);
+ const wakeRequest=/^(?:(?:please|can you|could you|time to|hey) )*(?:wake(?: up)?|awake|awaken|get up|rise and shine|stop (?:sleeping|napping)|end nap|come back)(?: (?:now|please))*$/.test(s.replace(/ (?:mochi|mo chi)$/,''));
+ if(state==='nap'){
+  if(sleepRequest||(!wakeRequest&&!directed))return;
+  turn++;thinking=false;lastCall=now;
+  if(wakeRequest||!s){conversationUntil=now+30000;return act('wake')}
+  act('wake','',false)
+ }else if(sleepRequest||wakeRequest){
+  turn++;thinking=false;
+  return act(sleepRequest?'nap':'wake')
+ }
+ const confirmation=dialog.open&&dialog.dataset.desktop&&
+  (s===dialog.dataset.desktop||s==='cancel'||s==='no');
+ if(dialog.open&&dialog.dataset.desktop){
+  if(voice&&!desktopWake&&!confirmation)return;
+  dismissDesktop(!confirmation)
  }
  const playing=practice.active;
  const chessReply=practice.command(s);
@@ -104,14 +166,18 @@ async function command(raw,voice=false){
   if(desktop&&playing!==practice.active)send('delay',practice.active?'0':String(timeout)).catch(()=>{});
   return act('idle',chessReply)
  }
- const now=performance.now();
+ const localRequest=desktopRequest(s.replace(/^(?:(?:please|can you|could you|would you|just) )+/,''));
  const inChat=directed||!voice||now<conversationUntil;
  // Ambient speech may match only known conversational or action patterns.
  // Never ask the model to interpret an arbitrary background transcript.
  const social=/^(?:how|what|who|tell|why|can i tell|i have a joke|want to hear|hi\b|hello\b|hey\b|good\b|thank|knock knock|another|one more|make me laugh|i |i['’]?m |am |feeling |bored\b|by the way |just wondering |please |can you |could you )/i.test(s);
  const action=/^(?:(?:can you|please|could you|would you|will you|mochi|just|lets|let's)\s+)*(?:jump|hop|bounce|dance|play music|inspect|investigate|wave|walk|run|stroll|patrol|climb|stand|go to sleep|sleep|wake up|hide|portal|teleport|disappear|vanish|go away|point|nap|rest|stop|stay|sit|home|mute|unmute|help|search|hang|land|meow|pet|purr|speak|talk|come back|come out|appear|show yourself|voice|be quiet)\b/.test(s);
- if(!inChat&&!social&&!action)return;
- if(!inChat&&state==='hidden'&&!/^(?:wake up|come back|come out|show yourself)$/.test(s))return;
+ if(localRequest&&voice&&!desktopWake&&!confirmation){
+  if(state!=='hidden'&&inChat)say('Say '+wake+' before a desktop command.');
+  return
+ }
+ if(!inChat&&!social&&!action&&!confirmation)return;
+ if(!inChat&&!confirmation&&state==='hidden'&&!/^(?:wake up|come back|come out|show yourself)$/.test(s))return;
  if(!s&&directed&&voice&&now-lastCall<2200&&state!=='hidden')return;
  const id=++turn;
  thinking=false;
@@ -123,6 +189,21 @@ async function command(raw,voice=false){
  if(/^(?:wake(?: up)?|come back|come out|appear|show yourself)$/.test(s))return act('wake');
  if(/^(?:mute|voice off|be quiet|stop talking)$/.test(s)){sound=false;localStorage.voice='off';voiceButton();act('idle','Voice off',false);return}
  if(/^(?:unmute|voice on)$/.test(s)){sound=true;localStorage.voice='on';voiceButton();act('speak','Voice on');return}
+ // Match the first command word after wake words without rewriting any dictation.
+ const tokens=[...raw.matchAll(/[^\s.,!?;:]+/g)];
+ const first=tokens[tokens.length-s.split(' ').length];
+ const question=confirmation?s:directed&&first?raw.slice(first.index):raw.trim();
+ if(localRequest){
+  const timer=setTimeout(()=>{if(id===turn)say('Checking...')},350);
+  try{
+   const result=await (await send('assistant',question)).json();
+   if(id!==turn)return;
+   if(result.text)return desktopResult(result)
+  }catch{
+   if(id===turn)act('idle','I lost contact with the desktop assistant.');
+   return
+  }finally{clearTimeout(timer)}
+ }
  if(/what time|tell me the time/.test(s))return act('speak','It’s '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}));
  if(/what (?:day|date)|today.?s date/.test(s))return act('speak',new Date().toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'}));
  try{
@@ -134,7 +215,6 @@ async function command(raw,voice=false){
   }
  }catch{if(inChat)say('The local chat service is unavailable.')}
  if(id!==turn)return;
- const question=directed?raw.trim().split(/\s+/).slice(-s.split(' ').length).join(' '):raw.trim();
  const ask=()=>{if(inChat)return reason(question,id);say('Say '+wake+' before an open question.');last=start=performance.now()};
  if(/^(?:do not|don.t|dont|never)\b/.test(s))return act('idle','Okay, I’ll stay put.');
  if(!action)return ask();
@@ -181,12 +261,13 @@ pet.onpointermove=e=>{
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
  if(!drag.held&&Math.hypot(dx,dy)<5)return;
  if(!drag.held){
-  drag.held=true;document.body.classList.add('carrying');say('');
-  state='carry';start=performance.now()
+  drag.held=true;say('');
+  if(state!=='nap'){document.body.classList.add('carrying');state='carry'}
+  start=performance.now()
  }
  home.x=drag.ox+dx*100/innerWidth;home.y=drag.oy+dy*100/innerHeight;
  stage.style.left=home.x+'%';stage.style.top=home.y+'%';
- const hot=hitGate();
+ const hot=state!=='nap'&&hitGate();
  gate.classList.toggle('hot',hot);
  if(hot){
   const band=gate.getBoundingClientRect();
@@ -197,7 +278,7 @@ let dropping=false;
 function release(e,cancel=false){
  if(!drag)return;
  const picked=drag;drag=null;
- const into=!cancel&&hitGate();
+ const into=state!=='nap'&&!cancel&&hitGate();
  document.body.classList.remove('carrying');
  gate.classList.remove('hot');
  if(!picked.held){if(!cancel)act('love');return}
@@ -217,7 +298,7 @@ function release(e,cancel=false){
   const cx=box.left+box.width/2;
   stage.style.left=(cx+(x-cx)*Math.min(1,f*3))+'px';
   stage.style.top=(top+box.height*.8)+'px';
-  drawCat(ctx,'fall',now/1000);
+  drawCat(ctx,state==='nap'?'nap':'fall',now/1000);
   if(into)ctx.clearRect(0,Math.max(0,(y-top)*100/box.height),112,100);
   if(f<1)return requestAnimationFrame(fall);
   dropping=false;gate.classList.remove('drop');
@@ -239,7 +320,7 @@ pet.onpointercancel=e=>release(e,true);
 pet.onkeydown=e=>{if(['Enter',' '].includes(e.key))act('love')};
 $('audio').onclick=()=>{
  sound=!sound;localStorage.voice=sound?'on':'off';voiceButton();
- if(sound)act('speak','Detective Mochi, at your service.')
+ if(sound&&state!=='nap')act('speak','Detective Mochi, at your service.')
 };
 let listening=false,session=0;
 function wakeHint(){return (listening?'Say ':'Type ')+wake+' to call me back'}
@@ -261,9 +342,10 @@ async function microphone(enabled){
     command(result.phrase,true);
     if(turn!==before)heard=result.phrase.slice(0,80)
    }
+   if(state==='nap')heard='';
    $('hearing').textContent=result.status+(heard?' / '+heard:'');
    if(!result.status.startsWith('Starting')&&!result.status.startsWith('Listening'))break;
-   if(!heard&&result.status.startsWith('Listening'))$('hearing').textContent='Listening locally · Say '+wake;
+   if(!heard&&result.status.startsWith('Listening'))$('hearing').textContent=(state==='nap'?'Napping \u00b7 Say ':'Listening locally \u00b7 Say ')+wake;
    body='poll';await new Promise(done=>setTimeout(done,300))
   }while(id===session)
  }catch{if(id===session)$('hearing').textContent='Local microphone unavailable'}
@@ -277,17 +359,17 @@ window.addEventListener('pagehide',()=>{if(listening)fetch('/mic',{method:'POST'
 function modal(title,markup){
  dialog.querySelector('strong').textContent=title;dialog.querySelector('article').innerHTML=markup;dialog.showModal()
 }
-$('close').onclick=()=>dialog.close();
+$('close').onclick=()=>dialog.dataset.desktop?dismissDesktop():dialog.close();
 $('settings').onclick=()=>{
- modal('Companion settings','<label>Wake name<input id="name" maxlength="16"></label><label>Hide after<select id="delay"><option value="15">15s demo</option><option value="120">2 minutes</option><option value="150">2½ minutes</option><option value="180">3 minutes</option><option value="0">Never</option></select></label><p>Say your wake name before an open question. Local AI runs on this PC. Local Whisper starts with this page. Tap the mic to stop. Your choice is saved. Closing the page stops listening.</p><button id="reset">Center Mochi</button>');
+ modal('Companion settings','<label>Wake name<input id="name" maxlength="16"></label><label>Hide after<select id="delay"><option value="15">15s demo</option><option value="120">2 minutes</option><option value="150">2½ minutes</option><option value="180">3 minutes</option><option value="0">Never</option></select></label><p>Say your wake name before desktop commands and open questions. Local AI runs on this PC. Local Whisper starts with this page. Tap the mic to stop. Your choice is saved. Closing the page stops listening.</p><button id="reset">Center Mochi</button>');
  $('name').value=wake;$('delay').value=timeout;
  $('name').onchange=e=>{wake=localStorage.wake=e.target.value.trim()||'Mochi'};
  $('delay').onchange=e=>{timeout=Number(localStorage.timeout=e.target.value);last=performance.now();if(desktop)send('delay',String(timeout))};
- $('reset').onclick=()=>{home.x=50;home.y=59;dialog.close();act('wake')}
+ $('reset').onclick=()=>{home.x=50;home.y=59;dialog.close();if(state!=='nap')act('wake')}
 };
 $('guide').onclick=()=>{
  modal('Try a command','<p>Click a phrase, type it, or say your wake name. Drag Mochi to move or click to pet.</p><div id="examples"></div><p>Drag the desktop cat over any app. Release it above the lower-left ring to hide it. Call it back here with your wake name.</p>');
- for(const phrase of ['Hey '+wake,'How are you doing?','How was your day?','I’m feeling bored','How is your day going so far?','Suggest a fun ten-minute study break','Play chess with me','Pawn to e4','Repeat your move','Undo move','Stop chess','Tell me a joke','Another one','Knock knock','Tell me a fun fact','Stand on a desktop folder','Inspect','Who are you?','What time is it?','Wave','Walk','Point','Climb','Stand on the search bar','Sit on the message box','Climb the channels','Stand on the video','Stand on a desktop icon','Hang from the search bar','Purr','Meow','Go to sleep','Disappear','Wake up','Sit']){
+ for(const phrase of ['Hey '+wake,'What apps are open?','Read my screen','List my desktop icons','Suggest an anime wallpaper','Sort my desktop','Battery status','How are you doing?','How was your day?','I’m feeling bored','How is your day going so far?','Suggest a fun ten-minute study break','Play chess with me','Pawn to e4','Repeat your move','Undo move','Stop chess','Tell me a joke','Another one','Knock knock','Tell me a fun fact','Stand on a desktop folder','Inspect','Who are you?','What time is it?','Wave','Walk','Point','Climb','Stand on the search bar','Sit on the message box','Climb the channels','Stand on the video','Stand on a desktop icon','Hang from the search bar','Purr','Meow','Go to sleep','Disappear','Wake up','Sit']){
   const btn=document.createElement('button');btn.textContent=phrase;btn.onclick=()=>{dialog.close();command(phrase)};$('examples').append(btn)
  }
 };
@@ -313,6 +395,7 @@ $('desktop').onclick=async()=>{
   if(!desktop)await send('delay',practice.active?'0':String(timeout));
   await send('overlay',desktop?'off':'on');desktop=!desktop;localStorage.mochiOverlay=desktop?'on':'off';
   button.setAttribute('aria-pressed',desktop);button.querySelector('span').textContent=desktop?'Exit desktop':'Desktop mode';
+  if(desktop&&state==='nap')await send('action','nap');
   if(!turn)act('idle',desktop?'Desktop mode is on.':'I’m back!',false)
  }catch{say('Start the local Windows app')}finally{button.disabled=false}
 };
@@ -331,7 +414,7 @@ function frame(now){
  }
  if(now-previous<(state==='idle'?65:16))return;
  previous=now;
- if(!drag&&!practice.active&&timeout&&now-last>timeout*1000&&!['hidden','hide','listen'].includes(state)&&!dialog.open){
+ if(!drag&&!practice.active&&timeout&&now-last>timeout*1000&&!['hidden','hide','listen','nap'].includes(state)&&!dialog.open){
   // Desktop interactions reset their own idle timer, independently of this preview.
   state='hide';start=now;say('')
  }
@@ -345,10 +428,11 @@ function frame(now){
   say(state==='hidden'?wakeHint():'');
   for(const b of $('actions').children)b.classList.remove('active')
  }
+ if(state==='nap'&&elapsed>3000&&!bubble.hidden)say('');
  if(!thinking&&state==='idle'&&elapsed>Math.max(7500,bubble.textContent.length*68)&&!bubble.hidden)say('');
- if(state==='idle'&&elapsed>7600&&!drag&&previousIdleWidth===innerWidth&&previousIdleHeight===innerHeight)return;
+ if((state==='idle'||state==='nap')&&elapsed>7600&&!drag&&previousIdleWidth===innerWidth&&previousIdleHeight===innerHeight)return;
  previousIdleWidth=innerWidth;previousIdleHeight=innerHeight;
- if(drag?.held){drawCat(ctx,'carry',elapsed/1000);return}
+ if(drag?.held){drawCat(ctx,state==='nap'?'nap':'carry',elapsed/1000);return}
  if(state==='run')home.x=walkFrom+direction*Math.min(22,Math.max(0,(direction>0?81-walkFrom:walkFrom-19)))*progress;
  const x=home.x;
  stage.style.left=x+'%';

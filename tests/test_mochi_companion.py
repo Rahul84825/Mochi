@@ -55,6 +55,31 @@ class CompanionChecks(unittest.TestCase):
         Companion.play(cat,'wake')
         self.assertEqual(cat.start,start)
 
+    def test_sleep_survives_motion_until_wake(self):
+        from companion import Companion
+        from unittest.mock import Mock
+        cat=Mock(state='nap')
+        for action in ('carry','fall','land','climb','inspect','idle','hide'):
+            Companion.play(cat,action)
+            self.assertEqual(cat.state,'nap')
+        Companion.play(cat,'wake')
+        self.assertEqual(cat.state,'idle')
+
+    def test_compact_popup(self):
+        from PyQt6.QtWidgets import QApplication
+        from companion import ReplyBubble
+        app=QApplication.instance() or QApplication([])
+        bubble=ReplyBubble()
+        bubble.set_reply("A very long answer with several words "*10)
+        self.assertEqual(len(bubble.lines),3)
+        self.assertLessEqual(bubble.width(),216)
+        self.assertTrue(bubble.lines[-1].endswith("\u2026"))
+        image=bubble.grab().toImage()
+        self.assertEqual(image.pixelColor(10,10).alpha(),255)
+        self.assertGreater(image.pixelColor(10,10).lightness(),220)
+        bubble.set_reply("Nice opening! My move is pawn from e7 to e5.")
+        self.assertEqual(bubble.lines,["Pawn from e7 to e5."])
+
     def test_taskbar(self):
         with patch('win32gui.FindWindow',return_value=1):
             for y,floor in [(1078,862),(1050,838),(1020,814)]:
