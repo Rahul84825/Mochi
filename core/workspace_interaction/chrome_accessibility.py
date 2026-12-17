@@ -17,12 +17,31 @@ class ChromeWindow:
         return [elements.GetElement(i) for i in range(elements.Length)]
 
     def tabs(self):
-        tabs = self.controls(self.api.UIA_TabItemControlTypeId)
-        # Web apps can expose their own tab lists inside the page.
-        tabs = [t for t in tabs if t.CurrentAutomationId.startswith("view_")]
-        if not tabs:
-            raise RuntimeError("Chrome did not expose its tab strip to Windows accessibility.")
-        return tabs
+        # A freshly activated or restored Chrome window can expose web content
+        # before the native tab strip. Never treat tabs inside the page as browser tabs.
+        for delay in (0, .15, .35, .55):
+            if delay:
+                time.sleep(delay)
+                self.root = self.uia.ElementFromHandle(self.hwnd)
+            tabs = [t for t in self.controls(self.api.UIA_TabItemControlTypeId)
+                    if t.CurrentClassName == "Tab" and (t.CurrentAutomationId or "").startswith("view_")]
+            if tabs:
+                return tabs
+        raise RuntimeError("Chrome did not expose its tab strip. Exit full screen and try again.")
+
+    def leave_fullscreen_video(self):
+        # Only invoke a known exit control on YouTube. Never send a blind
+        # Escape/F11 to an editor, browser prompt or another foreground app.
+        host = urlsplit(self.selected_url()).hostname or ""
+        if host != "youtube.com" and not host.endswith(".youtube.com"):
+            return False
+        for button in self.controls(self.api.UIA_ButtonControlTypeId):
+            if ("ytp-fullscreen-button" in (button.CurrentClassName or "").split()
+                    and (button.CurrentName or "").lower().startswith("exit full screen")):
+                pattern = button.GetCurrentPattern(self.api.UIA_InvokePatternId)
+                pattern.QueryInterface(self.api.IUIAutomationInvokePattern).Invoke()
+                return True
+        return False
 
     def select(self, tab):
         pattern = tab.GetCurrentPattern(self.api.UIA_SelectionItemPatternId)
@@ -69,7 +88,14 @@ def open_verified_chatgpt(manager, choice=None):
     try:
         for window in windows:
             chrome = ChromeWindow(window["hwnd"])
-            tabs = chrome.tabs()
+            try:
+                tabs = chrome.tabs()
+            except RuntimeError:
+                if win32gui.IsIconic(chrome.hwnd):
+                    focus_window_by_hwnd(chrome.hwnd)
+                elif not chrome.leave_fullscreen_video():
+                    raise
+                tabs = chrome.tabs()
             selected = next(t for t in tabs if t.GetCurrentPropertyValue(chrome.api.UIA_SelectionItemIsSelectedPropertyId))
             try:
                 for tab in tabs:

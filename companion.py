@@ -9,7 +9,7 @@ import win32gui
 import win32process
 from PyQt6.QtCore import QPoint, QRect, QRectF, Qt, QTimer
 from PyQt6.QtGui import QColor, QCursor, QPainter, QPen, QPixmap
-from PyQt6.QtTextToSpeech import QTextToSpeech
+from core.mochi_voice import CompanionVoice
 from PyQt6.QtWidgets import QApplication, QWidget
 
 FLAGS = (Qt.WindowType.FramelessWindowHint | Qt.WindowType.Tool |
@@ -105,8 +105,7 @@ class Companion(QWidget):
         self.enabled = False
         self.timeout = 150
         self.sound = True
-        self.voice = QTextToSpeech("sapi", self)
-        self.voice.setVolume(.65)
+        self.voice = CompanionVoice(self)
         self.gate = Portal()
         self.cloud = ReplyBubble()
         self.until = 0
@@ -359,6 +358,9 @@ class Companion(QWidget):
                     return
                 self.frames[key] = [sheet.copy(i*112, 0, 112, 100).scaled(self.size()) for i in range(24)]
         elif kind == "/voice":
+            if key in ("male", "female"):
+                self.voice.select(key)
+                return
             self.sound = key == "on"
             if not self.sound:
                 self.voice.stop()
@@ -415,7 +417,7 @@ class Companion(QWidget):
 
     def tick(self):
         now = time.monotonic()
-        if self.voice.state() == QTextToSpeech.State.Speaking:
+        if self.voice.speaking():
             listener.silent_until = now+.35
         while not self.events.empty():
             self.receive(*self.events.get_nowait(), now)

@@ -37,9 +37,12 @@ class Listener:
             import sounddevice as sd
             import numpy as np
             from faster_whisper import WhisperModel
-            model_name = os.getenv('MOCHI_WHISPER_MODEL','tiny.en')
-            model = WhisperModel(model_name,device='cpu', compute_type='int8',
-                                 cpu_threads=3,local_files_only=True)
+            model_name = os.getenv('MOCHI_WHISPER_MODEL','base')
+            options = dict(device='cpu',compute_type='int8',cpu_threads=3,local_files_only=True)
+            try:
+                model = WhisperModel(model_name,**options)
+            except (OSError,RuntimeError,ValueError):
+                model = WhisperModel('tiny.en',**options)
             if time.monotonic() >= self.until:
                 return
             # Keep capturing short follow-ups while the previous phrase transcribes.
@@ -77,7 +80,7 @@ class Listener:
                         if active>=3:
                             segments,_ = model.transcribe(np.concatenate(buf),language='en',
                                 beam_size=2,condition_on_previous_text=False,
-                                hotwords='Mochi, Jarvis')
+                                hotwords='Mochi, ChatGPT, Chrome, Antigravity IDE, gaming mode, study mode, wallpaper, apply, undo, cancel')
                             text = ' '.join(seg.text.strip() for seg in segments if seg.no_speech_prob<.65)
                             if text and time.monotonic()>self.silent_until and not self.results.full() and time.monotonic()<self.until:
                                 self.results.put_nowait(text)

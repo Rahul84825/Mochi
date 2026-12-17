@@ -14,9 +14,10 @@ class DesktopChecks(unittest.TestCase):
         changes.request("cancel")
         changes.request("apply wallpaper")
         apply.assert_not_called()
-        changes.request("change my wallpaper to anime")
+        second = changes.request("change my wallpaper to anime")
+        self.assertNotEqual(result["preview"],second["preview"])
         changes.request("apply wallpaper")
-        self.assertTrue(apply.call_args.args[0].endswith("anime.png"))
+        self.assertTrue(apply.call_args.args[0].endswith(second["preview"]))
         changes.request("undo wallpaper")
         apply.assert_called_with(__file__)
 
@@ -73,3 +74,85 @@ class DesktopChecks(unittest.TestCase):
         with patch.object(assistant.drafts,"_insert",return_value="draft") as insert:
             self.assertEqual(assistant.route("ChatGPT, type 'One and Two.'"),"draft")
             self.assertEqual(insert.call_args.args[1],"One and Two.")
+
+    @patch("core.mochi_desktop.set_wallpaper")
+    @patch("core.mochi_desktop.wallpaper",return_value=__file__)
+    def test_voice_wallpaper_flow(self, current, apply):
+        a=Assistant()
+        self.assertTrue(a.route("change the wallpaper")["styles"])
+        choices=[a.route("suggest an anime wallpaper")["preview"] for _ in range(3)]
+        self.assertEqual(len(set(choices)),3)
+        a.route("Apply the out.")
+        apply.assert_called_once()
+        self.assertEqual(a.route("Undo, Wallpaper."),"Wallpaper restored.")
+        apply.assert_called_with(__file__)
+        self.assertIn("preview",a.route("apply it"))
+        a.route("suggest an anime wallpaper")
+        a.route("cancel")
+        self.assertIn("preview",a.route("apply it"))
+
+    def test_voice_chatgpt_destination(self):
+        a=Assistant()
+        a.warm()
+        a.executor=Mock()
+        a.executor.execute.return_value={"message":"ok"}
+        for phrase in ("Open ChatGPT and Chrome","Open Charge Bitty in Chrome.", "open chat g p t in a Chrome tab"):
+            a.executor.execute.reset_mock()
+            a.route(phrase)
+            self.assertEqual(a.executor.execute.call_args.args[0]["intent"],"browser.open_chatgpt")
+        with patch.object(a.drafts,"_insert",return_value="draft") as insert:
+            a.route("ChatGPT, type 'Open Charge Bitty in Chrome.'")
+            self.assertEqual(insert.call_args.args[1],"Open Charge Bitty in Chrome.")
+
+    def test_screen_cleanup(self):
+        from core.mochi_assistant import screen_summary
+        context=Mock(window_title="Report", extracted_text="Report\nAccessible Controls:\nBudget\nBudget\nPIN: [REDACTED_SENSITIVE_FIELD]\nTotal: 27")
+        self.assertEqual(screen_summary(context),"Report. Budget. Total: 27")
+
+    @patch("core.mochi_modes.wait_for_ide",return_value=True)
+    def test_mode_commands(self, wait):
+        from core.workspace_interaction import application_manager, browser_interaction_manager
+        a=Assistant()
+        a.warm()
+        a.executor=Mock()
+        a.executor.execute.return_value={"success":True,"message":"ok"}
+        with patch.object(application_manager,'get_application_windows',return_value=[]), \
+             patch.object(browser_interaction_manager,'open_or_focus_chatgpt',return_value={"success":True}) as browser:
+            self.assertIn("ready",a.route("start study mode"))
+            self.assertEqual(a.executor.execute.call_args.args[0]["target"],"antigravity")
+            browser.assert_called_once()
+        a.executor.reset_mock()
+        self.assertTrue(a.route("turn on gaming mode")["gaming"])
+        a.executor.execute.assert_not_called()
+        a.route("cancel")
+        a.executor.execute.assert_not_called()
+        a.route("open game mode")
+        a.route("with discord")
+        self.assertEqual([call.args[0]["target"] for call in a.executor.execute.call_args_list],
+                         ["valorant","discord"])
+
+    @patch("core.mochi_modes.wait_for_ide",return_value=True)
+    def test_current_project(self, wait):
+        from pathlib import Path
+        from core.workspace_interaction import application_manager, workspace_manager
+        a=Assistant()
+        with patch("core.mochi_modes.explorer_project",return_value=Path.cwd()), \
+             patch.object(application_manager,"open_workspace_in_antigravity",
+                          return_value={"success":True,"message":"ok"}) as launch, \
+             patch.object(workspace_manager,"track_workspace"):
+            self.assertEqual(a.route("open this project into anti-gravity IDE"),"ok")
+            launch.assert_called_once_with(Path.cwd())
+
+    def test_fullscreen_exit_requires_youtube_and_exit_control(self):
+        from core.workspace_interaction.chrome_accessibility import ChromeWindow
+        chrome=Mock()
+        button=Mock(CurrentClassName="ytp-fullscreen-button ytp-button", CurrentName="Exit full screen (f)")
+        chrome.controls.return_value=[button]
+        chrome.selected_url.return_value="https://example.org/"
+        self.assertFalse(ChromeWindow.leave_fullscreen_video(chrome))
+        chrome.selected_url.return_value="https://www.youtube.com/watch?v=test"
+        button.CurrentName="Full screen (f)"
+        self.assertFalse(ChromeWindow.leave_fullscreen_video(chrome))
+        button.CurrentName="Exit full screen (f)"
+        self.assertTrue(ChromeWindow.leave_fullscreen_video(chrome))
+        button.GetCurrentPattern.return_value.QueryInterface.return_value.Invoke.assert_called_once()

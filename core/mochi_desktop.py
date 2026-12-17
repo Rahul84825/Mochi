@@ -72,12 +72,46 @@ class DesktopIcons:
             raise OSError("Windows did not keep the requested icon positions.")
 
 
+WALLPAPERS = {
+    "anime.png":"Sunset over the bay",
+    "aurora.png":"Northern lights by the lake",
+    "spring.png":"Spring train through the hills",
+    "office.png":"Rainy detective office",
+}
+
+
+def previous_background(current):
+    """Recover the Windows history entry immediately preceding a Mochi image."""
+    import winreg
+    if Path(current) not in [ROOT/file for file in WALLPAPERS]:
+        return None
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER,
+                            r"Software\Microsoft\Windows\CurrentVersion\Explorer\Wallpapers") as key:
+            newest = winreg.QueryValueEx(key, "BackgroundHistoryPath0")[0]
+            previous = winreg.QueryValueEx(key, "BackgroundHistoryPath1")[0]
+        if Path(newest) == Path(current) and not previous.startswith("\\\\") and Path(previous).is_file():
+            return previous
+    except OSError:
+        pass
+    return None
+
+
 class DesktopChanges:
     def __init__(self):
         self.pending = None
         self.previous_layout = self.previous_wallpaper = None
+        self.last_preview = None
+        self.last_change = None
+        self.restored = False
 
     def request(self, s):
+        if s in ("undo", "restore", "undo it", "restore it", "go back"):
+            s = "undo " + (self.last_change or "wallpaper")
+        if s in ("apply", "apply it", "apply the out", "apply changes", "apply the changes", "apply this"):
+            if not self.pending:
+                return "Please preview that change first."
+            s = "apply " + self.pending[1]
         if s in ("cancel", "no", "cancel preview"):
             if self.pending:
                 self.pending = None
@@ -93,8 +127,12 @@ class DesktopChanges:
             if kind == "wallpaper":
                 if wallpaper() != before:
                     return "The wallpaper changed. Preview again."
-                self.previous_wallpaper = before
+                if Path(before) == Path(after):
+                    return "That wallpaper is already in use."
                 set_wallpaper(after)
+                self.previous_wallpaper = before
+                self.last_change = "wallpaper"
+                self.restored = False
                 return "Wallpaper applied. Say undo wallpaper to restore it."
             icons = DesktopIcons()
             if icons.positions() != before or icons.plan() != after:
@@ -105,30 +143,50 @@ class DesktopChanges:
             except Exception:
                 icons.apply(before)
                 return "Windows could not sort the icons. I restored their positions."
+            self.last_change = "layout"
             return "Icons sorted. Say undo layout to restore their positions."
         self.pending = None
         if s in ("undo layout", "undo sort", "restore desktop layout"):
             if not self.previous_layout:
                 return "No previous icon layout in this session."
             DesktopIcons().apply(self.previous_layout)
-            self.previous_layout = None
+            self.previous_layout = self.last_change = None
             return "Icon positions restored."
-        if s in ("undo wallpaper", "restore wallpaper", "restore my wallpaper"):
+        if re.fullmatch(r"(?:undo|restore|revert|bring back)(?: (?:my|the|previous|old|original|last))* (?:wallpaper|desktop background)(?: change)?",s):
+            if not self.previous_wallpaper and not self.restored:
+                self.previous_wallpaper = previous_background(wallpaper())
             if not self.previous_wallpaper:
-                return "No previous wallpaper in this session."
+                return "I couldn't find a previous wallpaper to restore."
             set_wallpaper(self.previous_wallpaper)
-            self.previous_wallpaper = None
+            self.previous_wallpaper = self.last_change = None
+            self.restored = True
             return "Wallpaper restored."
         if re.search(r"\b(wallpaper|desktop background)\b", s) and not s.startswith(("type ", "write ", "search ", "open ")):
-            if re.search(r"\b(current|using|right now)\b", s):
+            if re.search(r"\b(current|using)\b", s):
                 return "Your wallpaper is " + (Path(wallpaper()).name or "managed by Windows") + "."
-            night = re.search(r"\b(office|rain|rainy|detective|pixel|dark)\b", s) and "anime" not in s
-            name, file = ("Rainy detective office", "office.png") if night else ("Anime sunset with a white cat", "anime.png")
+            styles = [(r"office|rainy|rain|detective|pixel","office.png"),
+                      (r"aurora|night|lake|northern lights|dark","aurora.png"),
+                      (r"spring|train|green|daytime|bright","spring.png"),
+                      (r"sunset|bay|rooftop","anime.png")]
+            file = next((name for pattern,name in styles if re.search(r"\b(?:"+pattern+r")\b",s)),None)
             before = wallpaper()
+            if not file:
+                if not re.search(r"\b(anime|another|next|different|random|surprise|new|unique)\b",s):
+                    return {"text":"What style? Anime, northern lights, spring, sunset or rainy office?", "styles":True}
+                choices = list(WALLPAPERS)[:3]
+                start = self.last_preview if self.last_preview in choices else Path(before).name
+                if start in choices:
+                    index = choices.index(start)+1
+                    choices = choices[index:]+choices[:index]
+                file = next(name for name in choices if ROOT/name != Path(before))
+            name = WALLPAPERS[file]
             if not before or not Path(before).is_file():
                 return name+". I can't back up your current wallpaper, so I won't change it."
+            if Path(before) == ROOT/file:
+                return name+" is already on your desktop. Ask for another wallpaper."
+            self.last_preview = file
             self.pending = time.monotonic(), "wallpaper", before, str(ROOT/file)
-            return {"text":name+". Say apply wallpaper or cancel.", "preview":file}
+            return {"text":name+". Say apply, another one, or cancel.", "preview":file}
         if re.search(r"\b(desktop|icons)\b",s) and re.search(r"\b(sort|organize|organise|arrange|tidy|clean|mess|messy|cluttered|declutter|sort out)\b",s):
             icons = DesktopIcons()
             if not icons.items:

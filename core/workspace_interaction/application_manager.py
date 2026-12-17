@@ -256,9 +256,38 @@ class ApplicationManager:
         import win32gui
         foreground = foreground or win32gui.GetForegroundWindow()
         windows = self.get_application_windows("") if windows is None else windows
-        windows = [w for w in windows if w["title"] and win32gui.IsWindow(w["hwnd"]) and not win32gui.GetWindow(w["hwnd"], 4)]
-        titles = [f"{w['title']} ({w['process_name']})" for w in windows]
-        return {"success": bool(titles), "message": f"Foreground: {win32gui.GetWindowText(foreground)}. Open windows: " + ", ".join(titles)}
+        import ctypes
+        names = {"antigravity ide":"Antigravity IDE","chrome":"Chrome", "chatgpt":"ChatGPT", "spotify":"Spotify",
+                 "msedge":"Edge", "explorer":"File Explorer", "code":"VS Code",
+                 "winword":"Word", "powerpnt":"PowerPoint", "ms-teams":"Teams"}
+        apps = []
+        active = None
+        for window in windows:
+            hwnd = window["hwnd"]
+            try:
+                if not window["title"] or not win32gui.IsWindowVisible(hwnd):
+                    continue
+                style = win32gui.GetWindowLong(hwnd, -20)
+                if style & 0x80 or (win32gui.GetWindow(hwnd,4) and not style & 0x40000):
+                    continue
+                cloaked = ctypes.c_uint()
+                ctypes.windll.dwmapi.DwmGetWindowAttribute(hwnd,14,ctypes.byref(cloaked),4)
+                if cloaked.value or win32gui.GetClassName(hwnd) in ("Progman","WorkerW","Shell_TrayWnd"):
+                    continue
+                key = window["process_name"].lower().removesuffix(".exe")
+                app = names.get(key, key.title())
+                if key == "applicationframehost":
+                    app = window["title"]
+                if app and app not in apps:
+                    apps.append(app)
+                if hwnd == foreground:
+                    active = app
+            except win32gui.error:
+                continue
+        message = ", ".join(sorted(apps)) + "." if apps else "I found no visible apps."
+        if active:
+            message += f" {active} is in front."
+        return {"success":bool(apps), "message":message, "applications":apps}
 
     def switch_visible_window(self, app_name, choice=None, windows=None):
         import win32gui

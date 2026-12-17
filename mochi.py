@@ -4,6 +4,7 @@ from listener import listener
 from core.mochi_chat import SmallTalk
 from core.mochi_local_chat import LocalChat
 from core.mochi_assistant import Assistant
+from core.mochi_desktop import WALLPAPERS
 
 # The full assistant config enables debug logging. Avoid logging every UIA object in the companion.
 logging.getLogger().setLevel(logging.WARNING)
@@ -19,7 +20,7 @@ from companion import Companion
 
 ROOT = Path(__file__).resolve().parent
 URL = "http://127.0.0.1:8765"
-FILES = {"/": "index.html", **{"/" + f: f for f in ("style.css", "app.js", "cat.js", "office.png","anime.png","detective.png","chess-practice.mjs","vendor/chess.mjs")}}
+FILES = {"/": "index.html", **{"/" + f: f for f in ("style.css", "app.js", "cat.js", *WALLPAPERS,"detective.png","chess-practice.mjs","preview-replies.mjs","vendor/chess.mjs")}}
 TIMES = {"climb":0,"scratch":1.8,"idle": 0, "nap": 0, "wave": 2.2, "love": 2, "run": 2, "land": .24, "fall": 0, "point": 2, "dance": 4,
          "jump": .85, "wake": 1.1, "hide": 1.1, "portal": 2.1, "hang": 6,
          "listen": 8, "speak": 2.4, "carry": 0, "inspect": 2.6}
@@ -93,7 +94,7 @@ class Preview(BaseHTTPRequestHandler):
                     self.send_response(204)
                     self.end_headers()
                     return
-                allowed = {"/action": (*TIMES,"search","message","preview","channel","video","icon"), "/voice": ("on", "off"), "/overlay": ("on", "off"),
+                allowed = {"/action": (*TIMES,"search","message","preview","channel","video","icon"), "/voice": ("on", "off", "male", "female"), "/overlay": ("on", "off"),
                            "/delay": ("0", "15", "120", "150", "180")}
                 if value not in allowed.get(self.path, ()):
                     return self.send_error(400)

@@ -10,7 +10,7 @@ file, folder, or message box to land there. Drop him near the purple ring to hid
 
 Listening starts when the page opens unless you switched the microphone off.
 The toggle remembers your choice. Speech recognition needs the cached
-Systran faster-whisper-tiny.en model. Audio stays local. Keep the page open for
+Systran faster-whisper-base model or tiny.en fallback. Audio stays local. Keep the page open for
 voice commands. Close it to stop listening, or use the microphone switch.
 After an abnormal disconnect the listener expires within 100 seconds.
 
@@ -36,13 +36,30 @@ Use "Mochi, yes, send it" only after a verified draft. Terminal, power and
 other unrestricted operations aren't exposed through this companion.
 
 - "Suggest an anime wallpaper" or "Show me a rainy wallpaper" previews one
-  of two bundled images. Say "apply wallpaper" to change your background.
+  of four bundled images. "Change my wallpaper" asks for a style. Say "another
+  one" to cycle through the anime scenes, "apply it" to use the preview or
+  "cancel" to dismiss it. Say "Mochi, restore my wallpaper" to go back.
+  If Mochi restarts, wallpaper undo can recover the immediately preceding
+  image when Windows history still matches a bundled wallpaper.
 - "My desktop is a mess" previews a compact, alphabetical arrangement of
   folders, shortcuts and files. Say "apply layout" to reposition icons.
   This requires one display and Auto arrange icons off. File paths stay intact.
 - Previews expire in 90 seconds. Cancel to leave things alone. "Mochi, undo
   layout" and "Mochi, undo wallpaper" restore the previous positions or image
   in the same server session. Keep the same icons and source image available.
+
+For the optional natural voice, run `python scripts/setup_mochi_voice.py` once
+on Windows x64 and restart Mochi. It uses local Piper voices. Amy is the lighter
+default. Try "Mochi, change the voice to male" for Ryan, or "switch to a female
+voice" to switch back. The settings menu remembers the selection. Text stays local. Set `MOCHI_VOICE=system` before
+launch to use the Windows voice instead.
+
+Say "Mochi, start study mode" to bring up ChatGPT in Chrome and Antigravity IDE.
+Say "Mochi, open this project in Antigravity" with a folder selected in the
+foreground Explorer window, or name a project such as "open Mochi in Antigravity".
+Without an Explorer selection the current Explorer folder or last project is used.
+"Mochi, start gaming mode" offers Valorant alone or with Discord. It leaves
+the Windows power plan unchanged.
 
 For optional offline conversation on Windows x64, run
 `python scripts/setup_mochi_chat.py` once to download llama.cpp and the quantized

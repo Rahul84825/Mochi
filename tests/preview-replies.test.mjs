@@ -1,0 +1,28 @@
+import {previewReply,voiceChoice} from '../preview-replies.mjs';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+test('spoken wallpaper approval stays bound to the visible preview',()=>{
+ for(const phrase of ['apply','apply it','apply the out','apply the changes','yes apply it','apply the wallpaper']){
+  assert.equal(previewReply(phrase,'apply wallpaper'),'apply wallpaper');
+  assert.equal(previewReply(phrase,'details'),null);
+  assert.equal(previewReply(phrase,'styles'),null)
+ }
+ for(const phrase of ['undo wallpaper','do not apply','apply layout','apply it later','yes']){
+  assert.equal(previewReply(phrase,'apply wallpaper'),null)
+ }
+ assert.equal(previewReply('cancel it','apply wallpaper'),'cancel');
+ assert.equal(previewReply('another one','apply wallpaper'),'another anime wallpaper');
+ assert.equal(previewReply('anime','styles'),'anime wallpaper');
+ assert.equal(previewReply('apply wallpaper','apply layout'),null)
+});
+
+test('spoken voice changes and gaming prompts',()=>{
+ assert.equal(voiceChoice('change the voice into mail'),'male');
+ assert.equal(voiceChoice('switch to a female voice'),'female');
+ assert.equal(voiceChoice('type switch to male voice'),null);
+ assert.equal(previewReply('with discord','gaming'),'with discord');
+ assert.equal(previewReply('game only','gaming'),'game only');
+ assert.equal(previewReply('apply','gaming'),null);
+ assert.equal(previewReply('with discord','apply wallpaper'),null)
+});

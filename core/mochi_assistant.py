@@ -3,6 +3,7 @@ import logging
 import re
 import threading
 from core.mochi_desktop import DesktopChanges
+from core.mochi_modes import Modes
 
 # The model's output is never submitted here. Restrict commands exposed to the
 # browser even if a classification or a transcript is wrong.
@@ -30,16 +31,35 @@ def read_screen():
     from core.vision.screen_understanding import screen_understanding_engine
     context = screen_understanding_engine.capture_screen_context(
         target=CaptureTarget.ACTIVE_WINDOW, include_base64=False)
-    text = " ".join(context.extracted_text.split())
+    return screen_summary(context)
+
+
+def screen_summary(context):
+    """Keep distinct readable lines, with the active window first."""
+    seen = set()
+    lines = []
+    for line in context.extracted_text.splitlines():
+        line = " ".join(line.split())
+        key = line.casefold().strip(" .:")
+        if not key or key in seen or key in ("accessible controls", "visible screen text (ocr)"):
+            continue
+        if "redacted_sensitive_field" in key or key == context.window_title.casefold():
+            continue
+        seen.add(key)
+        lines.append(line)
+    text = ". ".join(part.rstrip(".") for part in lines)
     title = context.window_title or "the active window"
     if not text:
         return f"I couldn't read text from {title}."
-    return f"{title}. {text[:800]}"
+    if len(text) > 800:
+        text = text[:800].rsplit(" ",1)[0]+"..."
+    return f"{title}. {text}"
 
 
 class Assistant:
     def __init__(self):
         self.changes = DesktopChanges()
+        self.modes = Modes()
         self.lock = threading.Lock()
         self.executor = self.drafts = None
 
@@ -74,12 +94,27 @@ class Assistant:
 
     def route(self, text):
         text = re.sub(r"^(?:(?:please|can you|could you|would you|just)\s+)+","",text.strip(),flags=re.I)
-        s = text.lower().rstrip(" .!?")
+        s = re.sub(r"[\s,.!?;:]+", " ", text.lower()).strip()
+        s = re.sub(r"\bwall paper\b", "wallpaper", s)
+        s = re.sub(r"^(?:i want (?:you )?to|i need (?:you )?to|let['\u2019]?s|go ahead and) ", "", s)
+        s = re.sub(r"^(?:get ready (?:to|for) |time to )?(study|play games|game|gaming)$",
+                   lambda m:"study mode" if m[1]=="study" else "gaming mode",s)
+        s = re.sub(r"^openchat\b","open chat",s)
+        # Correct recognizer substitutions only in an explicit browser command.
+        if re.fullmatch(r"(?:open|launch|go to) (?:charge bitty|charge gpt|chat g p tea|"
+                        r"chat gbt|chat jpt|cha[td] ?g ?p ?[td]) (?:in|on|and) "
+                        r"(?:a |the )?(?:google )?chrome(?: tab)?", s):
+            text = "Open ChatGPT in Chrome"
         if s == "prepare companion":
             self.warm()
             return None
         if re.match(r"^(?:do not|don't|never|dont)\b",s):
             return "Okay, nothing changed."
+        if self.modes.game_until or re.search(r"\b(mode|workspace|setup|anti[ -]?gravity)\b", s):
+            self.warm()
+            result = self.modes.handle(s, self.executor)
+            if result:
+                return result
         if s == "cancel preview":
             return self.changes.request(s)
         if not re.search(r"\b(?:type|write|draft|edit|replace|send|search)\b", s):

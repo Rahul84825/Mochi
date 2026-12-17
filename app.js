@@ -1,3 +1,4 @@
+import {previewReply,voiceChoice} from './preview-replies.mjs';
 import {Practice} from './chess-practice.mjs';
 const practice=new Practice();
 const $=id=>document.getElementById(id);
@@ -36,6 +37,16 @@ function voiceButton(){
  send('voice',sound?'on':'off').catch(()=>say('Voice service unavailable'))
 }
 voiceButton();
+let voiceMode=localStorage.mochiVoice==='male'?'male':'female';
+send('voice',voiceMode).catch(()=>say('Voice service unavailable'));
+async function chooseVoice(mode){
+ const id=++turn;thinking=false;
+ try{
+  await send('voice',mode);
+  voiceMode=localStorage.mochiVoice=mode;
+  if(id===turn)act('idle',mode==='female'?'Hi, I’m Mochi. How does this sound?':'Hey, it’s Mochi. How’s this voice?')
+ }catch{say('I couldn’t change voices.')}
+}
 async function send(path,body){
  const res=await fetch('/'+path,{method:'POST',headers:{'X-Mochi':'1'},body});
  if(!res.ok)throw Error('Desktop service unavailable');return res
@@ -94,29 +105,34 @@ async function reason(question,id){
 }
 // Only typed requests and explicitly addressed speech can reach Windows.
 function desktopRequest(s){
+ if(/^(?:i want to|i need to|let['\u2019]?s|time to|get ready to) (?:study|play games|game)$/.test(s))return true;
  if(/^(?:stand|sit|land|hang|climb|jump|walk|dance|go to sleep|nap|wave|portal)\b/.test(s))return false;
- return /^(?:open|launch|switch|start|snap|slide|split|minimize|maximize|restore|sort|arrange|organize|organise|clean|tidy|apply|undo|cancel|no$|first$|second$|third$|show|list|read|analy[sz]e|describe|scan|search|find|google|calculate|solve|type|write|chat ?gpt|antigravity|notepad|change|edit|replace|clear|delete|erase|send|yes send|play|pause|next|previous|skip|volume|battery|system|cpu|memory|close|hide chat|help|what can you do|how much is|what is \d+)\b/.test(s)
-  || /\b(?:wallpaper|desktop|screen|active window|open apps|apps are open|windows are open|capabilities|battery|chatbox|chat box)\b/.test(s)
+ return /^(?:openchat|open|launch|switch|start|snap|slide|split|minimize|maximize|restore|revert|sort|arrange|organize|organise|clean|tidy|apply|undo|cancel|no$|first$|second$|third$|show|list|read|analy[sz]e|describe|scan|search|find|google|calculate|solve|type|write|chat ?gpt|antigravity|notepad|change|edit|replace|clear|delete|erase|send|yes send|play|pause|next|previous|skip|volume|battery|system|cpu|memory|close|hide chat|help|what can you do|how much is|what is \d+)\b/.test(s)
+  || /\b(?:(?:study|studying|gaming|game) (?:mode|workspace|setup)|wallpaper|desktop|screen|active window|open apps|apps are open|windows are open|capabilities|battery|chatbox|chat box)\b/.test(s)
 }
+let undoUntil=0;
 function desktopResult(result){
+ if(/^(Wallpaper applied|Icons sorted)/.test(result.text))undoUntil=performance.now()+90000;
  const text=result.text;
  act('idle',text);
- if(!result.preview&&!result.confirm&&text.length<=190)return;
- modal(result.preview?'Wallpaper preview':result.confirm?'Desktop layout':'Desktop assistant','');
+ if(!result.gaming&&!result.preview&&!result.styles&&!result.confirm&&text.length<=190)return;
+ modal(result.gaming?'Gaming mode':result.styles?'Choose a wallpaper':result.preview?'Wallpaper preview':result.confirm?'Desktop layout':'Desktop assistant','');
  const body=dialog.querySelector('article');
  if(result.preview){
   const pic=document.createElement('img');
   pic.src=result.preview;pic.alt='Suggested Windows wallpaper';pic.style.width='100%';pic.style.borderRadius='12px';body.append(pic)
  }
  const p=document.createElement('p');p.textContent=text;body.append(p);
- if(result.confirm||result.preview){
-  for(const label of [result.preview?'Apply wallpaper':'Apply layout','Cancel']){
+ if(result.confirm||result.preview||result.styles||result.gaming){
+  const options=result.gaming?['Game only','With Discord','Cancel']:result.styles?['Anime','Northern lights','Spring','Sunset','Rainy office','Cancel']:
+   result.preview?['Apply wallpaper','Another one','Cancel']:['Apply layout','Cancel'];
+  for(const label of options){
    const button=document.createElement('button');button.textContent=label;
    button.onclick=()=>command(label);
    body.append(button)
   }
  }
- dialog.dataset.desktop=result.preview?'apply wallpaper':result.confirm?'apply layout':'details'
+ dialog.dataset.desktop=result.gaming?'gaming':result.styles?'styles':result.preview?'apply wallpaper':result.confirm?'apply layout':'details'
 }
 function dismissDesktop(cancel=true){
  const pending=dialog.dataset.desktop;
@@ -127,7 +143,7 @@ function dismissDesktop(cancel=true){
 }
 dialog.addEventListener('cancel',()=>dismissDesktop());
 async function command(raw,voice=false){
- let s=raw.toLowerCase().replace(/[.,!?;:]+/g,' ').replace(/\s+/g,' ').trim();
+ let s=raw.toLowerCase().replace(/\bwall paper\b/g,'wallpaper').replace(/[.,!?;:]+/g,' ').replace(/\s+/g,' ').trim();
  if(!s)return;
  s=s.replace(/^(?:(?:uh+|um+|erm+|so|well|okay|ok|actually|basically|you know|i mean)\s+)+/,'');
  const now=performance.now();
@@ -153,30 +169,35 @@ async function command(raw,voice=false){
   turn++;thinking=false;
   return act(sleepRequest?'nap':'wake')
  }
- const confirmation=dialog.open&&dialog.dataset.desktop&&
-  (s===dialog.dataset.desktop||s==='cancel'||s==='no');
+ const confirmation=dialog.open&&previewReply(s,dialog.dataset.desktop);
+ const restoring=/^(?:undo|restore|revert)(?: it| (?:my |the |previous |old )*wallpaper)?$/.test(s);
  if(dialog.open&&dialog.dataset.desktop){
-  if(voice&&!desktopWake&&!confirmation)return;
-  dismissDesktop(!confirmation)
+  if(voice&&!desktopWake&&!confirmation&&!restoring)return;
+  // The next desktop request consumes or replaces the server preview.
+  dismissDesktop(false)
  }
+ if(confirmation)s=confirmation;
+ const selectedVoice=voiceChoice(s);
+ if(selectedVoice&&(!voice||desktopWake||/\bvoice\b/.test(s)))return chooseVoice(selectedVoice);
  const playing=practice.active;
- const chessReply=practice.command(s);
+ const chessReply=confirmation?null:practice.command(s);
  if(chessReply){
   turn++;thinking=false;
   if(desktop&&playing!==practice.active)send('delay',practice.active?'0':String(timeout)).catch(()=>{});
   return act('idle',chessReply)
  }
- const localRequest=desktopRequest(s.replace(/^(?:(?:please|can you|could you|would you|just) )+/,''));
+ const localRequest=!!confirmation||desktopRequest(s.replace(/^(?:(?:please|can you|could you|would you|just) )+/,''));
  const inChat=directed||!voice||now<conversationUntil;
  // Ambient speech may match only known conversational or action patterns.
  // Never ask the model to interpret an arbitrary background transcript.
  const social=/^(?:how|what|who|tell|why|can i tell|i have a joke|want to hear|hi\b|hello\b|hey\b|good\b|thank|knock knock|another|one more|make me laugh|i |i['’]?m |am |feeling |bored\b|by the way |just wondering |please |can you |could you )/i.test(s);
  const action=/^(?:(?:can you|please|could you|would you|will you|mochi|just|lets|let's)\s+)*(?:jump|hop|bounce|dance|play music|inspect|investigate|wave|walk|run|stroll|patrol|climb|stand|go to sleep|sleep|wake up|hide|portal|teleport|disappear|vanish|go away|point|nap|rest|stop|stay|sit|home|mute|unmute|help|search|hang|land|meow|pet|purr|speak|talk|come back|come out|appear|show yourself|voice|be quiet)\b/.test(s);
- if(localRequest&&voice&&!desktopWake&&!confirmation){
+ const undoVoice=restoring&&(now<undoUntil||s.includes('wallpaper'));
+ if(localRequest&&voice&&!desktopWake&&!confirmation&&!undoVoice){
   if(state!=='hidden'&&inChat)say('Say '+wake+' before a desktop command.');
   return
  }
- if(!inChat&&!social&&!action&&!confirmation)return;
+ if(!inChat&&!social&&!action&&!confirmation&&!undoVoice)return;
  if(!inChat&&!confirmation&&state==='hidden'&&!/^(?:wake up|come back|come out|show yourself)$/.test(s))return;
  if(!s&&directed&&voice&&now-lastCall<2200&&state!=='hidden')return;
  const id=++turn;
@@ -192,7 +213,7 @@ async function command(raw,voice=false){
  // Match the first command word after wake words without rewriting any dictation.
  const tokens=[...raw.matchAll(/[^\s.,!?;:]+/g)];
  const first=tokens[tokens.length-s.split(' ').length];
- const question=confirmation?s:directed&&first?raw.slice(first.index):raw.trim();
+ const question=confirmation|| (directed&&first?raw.slice(first.index):raw.trim());
  if(localRequest){
   const timer=setTimeout(()=>{if(id===turn)say('Checking...')},350);
   try{
@@ -361,7 +382,9 @@ function modal(title,markup){
 }
 $('close').onclick=()=>dialog.dataset.desktop?dismissDesktop():dialog.close();
 $('settings').onclick=()=>{
- modal('Companion settings','<label>Wake name<input id="name" maxlength="16"></label><label>Hide after<select id="delay"><option value="15">15s demo</option><option value="120">2 minutes</option><option value="150">2½ minutes</option><option value="180">3 minutes</option><option value="0">Never</option></select></label><p>Say your wake name before desktop commands and open questions. Local AI runs on this PC. Local Whisper starts with this page. Tap the mic to stop. Your choice is saved. Closing the page stops listening.</p><button id="reset">Center Mochi</button>');
+ modal('Companion settings','<label>Wake name<input id="name" maxlength="16"></label><label>Voice<select id="voiceChoice"><option value="female">Amy · Female</option><option value="male">Ryan · Male</option></select></label><label>Hide after<select id="delay"><option value="15">15s demo</option><option value="120">2 minutes</option><option value="150">2½ minutes</option><option value="180">3 minutes</option><option value="0">Never</option></select></label><p>Say your wake name before desktop commands and open questions. Local AI runs on this PC. Local Whisper starts with this page. Tap the mic to stop. Your choice is saved. Closing the page stops listening.</p><button id="reset">Center Mochi</button>');
+ $('voiceChoice').value=voiceMode;
+ $('voiceChoice').onchange=e=>chooseVoice(e.target.value);
  $('name').value=wake;$('delay').value=timeout;
  $('name').onchange=e=>{wake=localStorage.wake=e.target.value.trim()||'Mochi'};
  $('delay').onchange=e=>{timeout=Number(localStorage.timeout=e.target.value);last=performance.now();if(desktop)send('delay',String(timeout))};
@@ -369,7 +392,7 @@ $('settings').onclick=()=>{
 };
 $('guide').onclick=()=>{
  modal('Try a command','<p>Click a phrase, type it, or say your wake name. Drag Mochi to move or click to pet.</p><div id="examples"></div><p>Drag the desktop cat over any app. Release it above the lower-left ring to hide it. Call it back here with your wake name.</p>');
- for(const phrase of ['Hey '+wake,'What apps are open?','Read my screen','List my desktop icons','Suggest an anime wallpaper','Sort my desktop','Battery status','How are you doing?','How was your day?','I’m feeling bored','How is your day going so far?','Suggest a fun ten-minute study break','Play chess with me','Pawn to e4','Repeat your move','Undo move','Stop chess','Tell me a joke','Another one','Knock knock','Tell me a fun fact','Stand on a desktop folder','Inspect','Who are you?','What time is it?','Wave','Walk','Point','Climb','Stand on the search bar','Sit on the message box','Climb the channels','Stand on the video','Stand on a desktop icon','Hang from the search bar','Purr','Meow','Go to sleep','Disappear','Wake up','Sit']){
+ for(const phrase of ['Hey '+wake,'Switch to a female voice','Switch to a male voice','Start study mode','Start gaming mode','Open this project in Antigravity','What apps are open?','Read my screen','List my desktop icons','Suggest an anime wallpaper','Sort my desktop','Battery status','How are you doing?','How was your day?','I’m feeling bored','How is your day going so far?','Suggest a fun ten-minute study break','Play chess with me','Pawn to e4','Repeat your move','Undo move','Stop chess','Tell me a joke','Another one','Knock knock','Tell me a fun fact','Stand on a desktop folder','Inspect','Who are you?','What time is it?','Wave','Walk','Point','Climb','Stand on the search bar','Sit on the message box','Climb the channels','Stand on the video','Stand on a desktop icon','Hang from the search bar','Purr','Meow','Go to sleep','Disappear','Wake up','Sit']){
   const btn=document.createElement('button');btn.textContent=phrase;btn.onclick=()=>{dialog.close();command(phrase)};$('examples').append(btn)
  }
 };
