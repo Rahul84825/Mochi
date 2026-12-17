@@ -6,6 +6,27 @@ import time
 from core.social_engine import SocialEngine
 
 
+def normalize_chat(text):
+    """Normalize speech for conversation only. Never modify a draft or app command."""
+    s = re.sub(r"[^a-z0-9]+", " ", text.lower().replace("’","").replace("'","")).strip()
+    s = re.sub(r"\b(?:uh+|um+|erm+|actually|basically|you know|i mean)\b", " ", s)
+    s = " ".join(s.split())
+    s = re.sub(r"^(?:(?:well|so|okay|ok|hey|hi|hello|mochi|jarvis|tell me|please|can you|could you|would you|just wondering|by the way) )+(?=how|what|i |im |feeling|am |bored)", "", s)
+    s = re.sub(r"(?: (?:buddy|mate|bro|mochi|jarvis|please|yaar|by the way|tell me))+$", "", s)
+    s = re.sub(r"\b(how|what) \1\b", r"\1", s)
+    s = re.sub(r"\b(?:ur|youre|yourr|ya) day\b", "your day", s)
+    if re.fullmatch(r"(?:how(?:s|z| is| s| was| has| did|s been)? (?:your|you|the) day(?:s)?|how(?:s| is| was| did) (?:today|things) (?:going )?for you)(?: (?:been|going|goin|go|went|coming along|looking|so far|today|till now|until now|like|for you|is going|was|right now))*", s):
+        return 'how is your day'
+    if re.fullmatch(r"how (?:did|do) you spend (?:your day|today)|how (?:has|is) (?:the )?day been treating you",s):
+        return 'how was your day'
+    s = re.sub(r"^(?:i am|i m|im|am|ive been|i have been|i was) (?:just |really |kinda |kind of )?(?:feeling|getting) ", "i feel ", s)
+    if re.fullmatch(r"(?:(?:im|i am|i feel|i m|feeling|am|getting|i get) )(?:(?:very|really|quite|too|so|a little|a bit|kind of|kinda|little|pretty|just|super|extremely) )*(?:bored|bore|board|boring|bored out of my mind)(?: (?:right now|today|at the moment|now|here|a lot|only|what should i do|what can i do))*",s):
+        return "im bored"
+    if re.fullmatch(r"(?:i have|ive got|theres) nothing to do(?: today| right now)?|(?:im |i am )?bored (?:right )?now", s):
+        return 'im bored'
+    return s
+
+
 class SmallTalk:
     def __init__(self):
         self.social = SocialEngine()
@@ -26,8 +47,7 @@ class SmallTalk:
                 self.topic = None
             old = self.topic
             self.topic = None
-            s = re.sub(r"[^a-z0-9 ]", "", text.lower().replace("’", "'"))
-            s = " ".join(s.split())
+            s = normalize_chat(text)
             s = re.sub(r"^(?:please |can you |could you |would you )", "", s)
             s = re.sub(r" (?:please|buddy|mate|bro|mochi)$", "", s)
             result = self.respond(s,old)

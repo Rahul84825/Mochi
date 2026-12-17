@@ -1,3 +1,5 @@
+import {Practice} from './chess-practice.mjs';
+const practice=new Practice();
 const $=id=>document.getElementById(id);
 const icons={
  paw:'M4 10a2 3 -25 1 0 0 .1 M9 6a2 3 -10 1 0 0 .1 M15 6a2 3 10 1 0 0 .1 M20 10a2 3 25 1 0 0 .1 M6 18Q12 7 18 18Q20 23 12 21Q4 23 6 18Z',
@@ -66,14 +68,28 @@ function act(key,text,spoken=true,target=key){
 }
 for(const [key,title] of Object.entries(actions)){
  const btn=document.createElement('button');btn.dataset.key=key;btn.innerHTML='<i>'+icon(key)+'</i>'+title;
- btn.onclick=()=>act(key);$('actions').append(btn)
+ btn.onclick=()=>{turn++;thinking=false;act(key)};$('actions').append(btn)
 }
 let nextFidget=performance.now()+42000;
-let lastCall=-Infinity,conversationUntil=0;
+let lastCall=-Infinity,conversationUntil=0,turn=0,thinking=false;
+async function reason(question,id){
+ thinking=true;
+ last=performance.now();
+ say('Let me think…');
+ try{
+  const result=await (await send('reason',question.slice(0,240))).json();
+  if(id!==turn)return;
+  conversationUntil=performance.now()+30000;
+  act('idle',result.text||'I couldn’t get a local answer. Can you ask that another way?')
+ }catch{
+  if(id===turn)act('idle','The local chat model is unavailable. I can still use my basic commands.')
+ }finally{if(id===turn)thinking=false}
+}
 async function command(raw,voice=false){
  let s=raw.toLowerCase().replace(/[.,!?;:]+/g,' ').replace(/\s+/g,' ').trim();
  if(!s)return;
- const names=[wake.toLowerCase(),'mochi','mo chi','mochee','mochy','moji','jarvis','jarvin','javis','jar vis','jarves','jervis','hijavis','hijavision','chat service'];
+ s=s.replace(/^(?:(?:uh+|um+|erm+|so|well|okay|ok|actually|basically|you know|i mean)\s+)+/,'');
+ const names=[wake.toLowerCase(),'mochi','mo chi','mochee','mochy','moji','mochie','moti','muchy','jarvis','jarvin','javis','jar vis','jarves','jervis','hijavis','hijavision','chat service'];
  let directed=false;
  while(s){
   const tail=s.replace(/^(?:hi|hello|hey|he|hay|yo|okay|ok)\s+/,'');
@@ -81,16 +97,29 @@ async function command(raw,voice=false){
   if(!name)break;
   directed=true;s=tail.slice(name.length).trim()
  }
+ const playing=practice.active;
+ const chessReply=practice.command(s);
+ if(chessReply){
+  turn++;thinking=false;
+  if(desktop&&playing!==practice.active)send('delay',practice.active?'0':String(timeout)).catch(()=>{});
+  return act('idle',chessReply)
+ }
  const now=performance.now();
+ const inChat=directed||!voice||now<conversationUntil;
+ // Ambient speech may match only known conversational or action patterns.
+ // Never ask the model to interpret an arbitrary background transcript.
+ const social=/^(?:how|what|who|tell|why|can i tell|i have a joke|want to hear|hi\b|hello\b|hey\b|good\b|thank|knock knock|another|one more|make me laugh|i |i['’]?m |am |feeling |bored\b|by the way |just wondering |please |can you |could you )/i.test(s);
+ const action=/^(?:(?:can you|please|could you|would you|will you|mochi|just|lets|let's)\s+)*(?:jump|hop|bounce|dance|play music|inspect|investigate|wave|walk|run|stroll|patrol|climb|stand|go to sleep|sleep|wake up|hide|portal|teleport|disappear|vanish|go away|point|nap|rest|stop|stay|sit|home|mute|unmute|help|search|hang|land|meow|pet|purr|speak|talk|come back|come out|appear|show yourself|voice|be quiet)\b/.test(s);
+ if(!inChat&&!social&&!action)return;
+ if(!inChat&&state==='hidden'&&!/^(?:wake up|come back|come out|show yourself)$/.test(s))return;
+ if(!s&&directed&&voice&&now-lastCall<2200&&state!=='hidden')return;
+ const id=++turn;
+ thinking=false;
  if(directed)conversationUntil=now+30000;
  if(!s&&directed){
-  if(voice&&now-lastCall<2200&&state!=='hidden')return;
   lastCall=now;
   return act('wake')
  }
- const inChat=directed||!voice||now<conversationUntil;
- if(!inChat&&(state==='hidden'||s.split(/\s+/).length>7))return;
- if(!inChat&&!/^(?:how|what|who|tell|can i tell|i have a joke|want to hear|hi\b|hello\b|hey\b|good\b|thank|jump|dance|inspect|wave|walk|climb|stand|go to sleep|sleep|wake up|hide|portal|point|nap|stop|mute|unmute|help|knock knock|another|one more|make me laugh|i am |i['’]?m )/.test(s))return;
  if(/^(?:wake(?: up)?|come back|come out|appear|show yourself)$/.test(s))return act('wake');
  if(/^(?:mute|voice off|be quiet|stop talking)$/.test(s)){sound=false;localStorage.voice='off';voiceButton();act('idle','Voice off',false);return}
  if(/^(?:unmute|voice on)$/.test(s)){sound=true;localStorage.voice='on';voiceButton();act('speak','Voice on');return}
@@ -98,12 +127,17 @@ async function command(raw,voice=false){
  if(/what (?:day|date)|today.?s date/.test(s))return act('speak',new Date().toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'}));
  try{
   const result=await (await send('chat',s.slice(0,240))).json();
+  if(id!==turn)return;
   if(result.text){
    conversationUntil=performance.now()+30000;
    return act('idle',result.text)
   }
  }catch{if(inChat)say('The local chat service is unavailable.')}
- if(/\b(?:do not|don.t|dont|never)\b/.test(s))return act('idle','Okay, I’ll stay put.');
+ if(id!==turn)return;
+ const question=directed?raw.trim().split(/\s+/).slice(-s.split(' ').length).join(' '):raw.trim();
+ const ask=()=>{if(inChat)return reason(question,id);say('Say '+wake+' before an open question.');last=start=performance.now()};
+ if(/^(?:do not|don.t|dont|never)\b/.test(s))return act('idle','Okay, I’ll stay put.');
+ if(!action)return ask();
  const surfaces=[[/search (?:bar|box|field)|google search/,'search'],[/message (?:area|box|section)|chat ?box|composer/,'message'],[/web preview|preview pane/,'preview'],[/video|youtube/,'video'],[/channels?|sidebar/,'channel'],[/desktop (?:icon|file|folder)s?|app icon|(?:file|folder)s? on (?:the |my )?desktop|folder icon|(?:sit|stand|land|climb) (?:on|above|onto) (?:a |the |my )?(?:folder|file|icon)/,'icon']];
  const match=surfaces.find(([re])=>re.test(s));
  if(match||/\bclimb\b/.test(s)){
@@ -125,7 +159,7 @@ async function command(raw,voice=false){
   if(s==='home'){home.x=50;home.y=59}
   act(result[1])
  }
- else if(inChat)act('idle',choose('unknown',['I didn’t catch that. Could you say it another way?','I’m not sure what you mean. Can you give me a little more detail?']))
+ else return ask()
 }
 document.querySelector('form').onsubmit=e=>{e.preventDefault();command(input.value);input.value=''};
 const gate=document.querySelector('.gate'),gc=gate.getContext('2d');
@@ -137,6 +171,7 @@ function hitGate(){
 }
 pet.onpointerdown=e=>{
  if(e.button!==0||drag||dropping)return;
+ turn++;thinking=false;
  pet.setPointerCapture(e.pointerId);
  drag={x:e.clientX,y:e.clientY,ox:home.x,oy:home.y,held:false};
  last=performance.now()
@@ -193,7 +228,7 @@ function release(e,cancel=false){
    if(desktop)send('action','hide');
    if(sound)send('say','Going undercover.')
   }else{
-   home.x=x*100/innerWidth;home.y=(floor-box.height*.04)*100/innerHeight+(innerHeight<=620?3:0);
+   home.x=x*100/innerWidth;home.y=(floor-box.height*.04)*100/innerHeight;
    if(state==='carry'){state='land';start=last=now}
   }
  }
@@ -215,15 +250,16 @@ async function microphone(enabled){
  $('mic').title=enabled?'Stop local listening':'Start local listening';
  $('mic').classList.toggle('live',enabled);
  $('mic').setAttribute('aria-pressed',enabled);
- $('hearing').textContent=enabled?'Starting local Whisper...':'';
+ $('hearing').textContent=enabled?'Starting local Whisper...':'Mic off · Tap the mic to listen';
  let body=enabled?'on':'off',heard='';
  try{
   do{
    const result=await (await send('mic',body)).json();
    if(id!==session||!enabled)return;
    if(result.phrase){
-    const before=start;await command(result.phrase,true);
-    if(start!==before)heard=result.phrase.slice(0,45)
+    const before=turn;
+    command(result.phrase,true);
+    if(turn!==before)heard=result.phrase.slice(0,80)
    }
    $('hearing').textContent=result.status+(heard?' / '+heard:'');
    if(!result.status.startsWith('Starting')&&!result.status.startsWith('Listening'))break;
@@ -235,6 +271,7 @@ async function microphone(enabled){
 }
 $('mic').onclick=()=>{localStorage.mochiMic=listening?'off':'on';microphone(!listening)};
 if(localStorage.mochiMic!=='off')microphone(true);
+else $('hearing').textContent='Mic off · Tap the mic to listen';
 window.addEventListener('pageshow',e=>{if(e.persisted&&localStorage.mochiMic!=='off')microphone(true)});
 window.addEventListener('pagehide',()=>{if(listening)fetch('/mic',{method:'POST',headers:{'X-Mochi':'1'},body:'off',keepalive:true})});
 function modal(title,markup){
@@ -242,7 +279,7 @@ function modal(title,markup){
 }
 $('close').onclick=()=>dialog.close();
 $('settings').onclick=()=>{
- modal('Companion settings','<label>Wake name<input id="name" maxlength="16"></label><label>Hide after<select id="delay"><option value="15">15s demo</option><option value="120">2 minutes</option><option value="150">2½ minutes</option><option value="180">3 minutes</option><option value="0">Never</option></select></label><p>Local Whisper starts with this page. Tap the mic to stop. Your choice is saved. Closing the page stops listening.</p><button id="reset">Center Mochi</button>');
+ modal('Companion settings','<label>Wake name<input id="name" maxlength="16"></label><label>Hide after<select id="delay"><option value="15">15s demo</option><option value="120">2 minutes</option><option value="150">2½ minutes</option><option value="180">3 minutes</option><option value="0">Never</option></select></label><p>Say your wake name before an open question. Local AI runs on this PC. Local Whisper starts with this page. Tap the mic to stop. Your choice is saved. Closing the page stops listening.</p><button id="reset">Center Mochi</button>');
  $('name').value=wake;$('delay').value=timeout;
  $('name').onchange=e=>{wake=localStorage.wake=e.target.value.trim()||'Mochi'};
  $('delay').onchange=e=>{timeout=Number(localStorage.timeout=e.target.value);last=performance.now();if(desktop)send('delay',String(timeout))};
@@ -250,7 +287,7 @@ $('settings').onclick=()=>{
 };
 $('guide').onclick=()=>{
  modal('Try a command','<p>Click a phrase, type it, or say your wake name. Drag Mochi to move or click to pet.</p><div id="examples"></div><p>Drag the desktop cat over any app. Release it above the lower-left ring to hide it. Call it back here with your wake name.</p>');
- for(const phrase of ['Hey '+wake,'How are you doing?','How was your day?','I’m bored','Tell me a joke','Another one','Knock knock','Tell me a fun fact','Stand on a desktop folder','Inspect','Who are you?','What time is it?','Wave','Walk','Point','Climb','Stand on the search bar','Sit on the message box','Climb the channels','Stand on the video','Stand on a desktop icon','Hang from the search bar','Purr','Meow','Go to sleep','Disappear','Wake up','Sit']){
+ for(const phrase of ['Hey '+wake,'How are you doing?','How was your day?','I’m feeling bored','How is your day going so far?','Suggest a fun ten-minute study break','Play chess with me','Pawn to e4','Repeat your move','Undo move','Stop chess','Tell me a joke','Another one','Knock knock','Tell me a fun fact','Stand on a desktop folder','Inspect','Who are you?','What time is it?','Wave','Walk','Point','Climb','Stand on the search bar','Sit on the message box','Climb the channels','Stand on the video','Stand on a desktop icon','Hang from the search bar','Purr','Meow','Go to sleep','Disappear','Wake up','Sit']){
   const btn=document.createElement('button');btn.textContent=phrase;btn.onclick=()=>{dialog.close();command(phrase)};$('examples').append(btn)
  }
 };
@@ -273,10 +310,10 @@ $('desktop').onclick=async()=>{
  const button=$('desktop');button.disabled=true;
  try{
   if(!desktop&&!ready)await sprites();
-  if(!desktop)await send('delay',String(timeout));
+  if(!desktop)await send('delay',practice.active?'0':String(timeout));
   await send('overlay',desktop?'off':'on');desktop=!desktop;localStorage.mochiOverlay=desktop?'on':'off';
   button.setAttribute('aria-pressed',desktop);button.querySelector('span').textContent=desktop?'Exit desktop':'Desktop mode';
-  act('idle',desktop?'Desktop mode is on.':'I’m back!',false)
+  if(!turn)act('idle',desktop?'Desktop mode is on.':'I’m back!',false)
  }catch{say('Start the local Windows app')}finally{button.disabled=false}
 };
 window.addEventListener('pagehide',()=>{if(desktop)fetch('/overlay',{method:'POST',headers:{'X-Mochi':'1'},body:'off',keepalive:true})});
@@ -294,11 +331,11 @@ function frame(now){
  }
  if(now-previous<(state==='idle'?65:16))return;
  previous=now;
- if(!drag&&timeout&&now-last>timeout*1000&&!['hidden','hide','listen'].includes(state)&&!dialog.open){
+ if(!drag&&!practice.active&&timeout&&now-last>timeout*1000&&!['hidden','hide','listen'].includes(state)&&!dialog.open){
   // Desktop interactions reset their own idle timer, independently of this preview.
   state='hide';start=now;say('')
  }
- if(state==='idle'&&!drag&&now>nextFidget&&!dialog.open){
+ if(!thinking&&state==='idle'&&!drag&&now>nextFidget&&!dialog.open){
   nextFidget=now+42000;state='scratch';start=now
  }
  let elapsed=now-start,progress=elapsed/(durations[state]||Infinity);
@@ -308,7 +345,7 @@ function frame(now){
   say(state==='hidden'?wakeHint():'');
   for(const b of $('actions').children)b.classList.remove('active')
  }
- if(state==='idle'&&elapsed>7500&&!bubble.hidden)say('');
+ if(!thinking&&state==='idle'&&elapsed>Math.max(7500,bubble.textContent.length*68)&&!bubble.hidden)say('');
  if(state==='idle'&&elapsed>7600&&!drag&&previousIdleWidth===innerWidth&&previousIdleHeight===innerHeight)return;
  previousIdleWidth=innerWidth;previousIdleHeight=innerHeight;
  if(drag?.held){drawCat(ctx,'carry',elapsed/1000);return}
@@ -318,7 +355,7 @@ function frame(now){
  const width=bubble.offsetWidth;
  const center=x*innerWidth/100;
  const safeCenter=Math.max(width/2+8,Math.min(innerWidth-width/2-8,center));
- bubble.style.marginLeft=(safeCenter-center)+'px';stage.style.top=home.y+(innerHeight<=620?-3:0)+'%';
+ bubble.style.marginLeft=(safeCenter-center)+'px';stage.style.top=home.y+'%';
  pet.style.pointerEvents=state==='hidden'?'none':'auto';
  drawCat(ctx,state,elapsed/1000,progress,state==="run"&&direction<0)
 }

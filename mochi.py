@@ -2,6 +2,7 @@
 import queue, json, logging
 from listener import listener
 from core.mochi_chat import SmallTalk
+from core.mochi_local_chat import LocalChat
 
 # The full assistant config enables debug logging. Avoid logging every UIA object in the companion.
 logging.getLogger().setLevel(logging.WARNING)
@@ -17,12 +18,13 @@ from companion import Companion
 
 ROOT = Path(__file__).resolve().parent
 URL = "http://127.0.0.1:8765"
-FILES = {"/": "index.html", **{"/" + f: f for f in ("style.css", "app.js", "cat.js", "scene.js","detective.png")}}
+FILES = {"/": "index.html", **{"/" + f: f for f in ("style.css", "app.js", "cat.js", "office.png","detective.png","chess-practice.mjs","vendor/chess.mjs")}}
 TIMES = {"climb":0,"scratch":1.8,"idle": 0, "nap": 0, "wave": 2.2, "love": 2, "run": 2, "land": .24, "fall": 0, "point": 2, "dance": 4,
          "jump": .85, "wake": 1.1, "hide": 1.1, "portal": 2.1, "hang": 6,
          "listen": 8, "speak": 2.4, "carry": 0, "inspect": 2.6}
 events = queue.Queue(maxsize=64)
 chat = SmallTalk()
+reasoner = LocalChat()
 
 
 class Preview(BaseHTTPRequestHandler):
@@ -38,7 +40,7 @@ class Preview(BaseHTTPRequestHandler):
         file = ROOT / FILES[self.path]
         body = file.read_bytes()
         self.send_response(200)
-        mime = {".png":"image/png",".html": "text/html", ".css": "text/css", ".js": "text/javascript"}
+        mime = {".png":"image/png",".html": "text/html", ".css": "text/css", ".js": "text/javascript",".mjs":"text/javascript"}
         self.send_header("Content-Type", mime[file.suffix] + "; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Frame-Options", "DENY")
@@ -61,8 +63,11 @@ class Preview(BaseHTTPRequestHandler):
                 events.put_nowait(("sprite", self.path[8:], body))
             else:
                 value = body.decode("utf8")
-                if self.path == "/chat" and 0 < len(value) <= 240:
-                    data = json.dumps({"text":chat.reply(value)}).encode()
+                if self.path in ("/chat","/reason") and 0 < len(value) <= 240:
+                    reply = chat.reply(value) if self.path == "/chat" else reasoner.answer(value)
+                    if self.path=="/chat" and reply:
+                        reasoner.remember(value,reply)
+                    data = json.dumps({"text":reply}).encode()
                     self.send_response(200)
                     self.send_header("Content-Type","application/json")
                     self.send_header("Content-Length",str(len(data)))

@@ -71,6 +71,8 @@ class Companion(QWidget):
         self.turn = 0
         self.manual = False
         self.support = None
+        self.floor_y = None
+        self.rising = None
         self.pending = None
         self.check_at = 0
         self.state = "hidden"
@@ -98,7 +100,7 @@ class Companion(QWidget):
     def speak(self, text):
         self.cloud.setText(text)
         self.cloud.adjustSize()
-        self.until = time.monotonic()+4
+        self.until = time.monotonic()+max(4,min(22,len(text)*.07))
         if self.sound:
             self.voice.stop()
             listener.silent_until = time.monotonic()+.45
@@ -113,7 +115,11 @@ class Companion(QWidget):
                 continue
             if role=='channel' and right-left>480:
                 continue
-            dest = QPoint((left+right)//2-72,top-108)
+            # Keep the center of a search field and its cursor unobstructed.
+            center = (left+right)//2
+            if role=='search' and right-left>200:
+                center = right-65 if self.x()+72>center else left+65
+            dest = QPoint(center-72,top-108)
             dist = (dest-self.pos()).manhattanLength()
             if (dist<12 and not requested) or (role=='channel' and dest.y()>self.y() and self.support=='channel'):
                 continue
@@ -145,6 +151,7 @@ class Companion(QWidget):
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton and self.drop is None:
             self.falling = False
+            self.rising = None
             self.pending = None
             self.travel = None
             self.surfaces.refresh(True)
@@ -170,7 +177,10 @@ class Companion(QWidget):
         gate = self.gate
         gate.move(area.left()+12,area.bottom()-125)
         dest = pos-self.offset
-        gate.hot = abs(dest.x()+72-gate.x()-98)<=74 and gate.y()-62<=dest.y()+70<=gate.y()+100
+        # Releasing on the icon itself should work regardless of where the cat was grabbed.
+        self.icon_target = next(((l,y,r) for l,y,r,role in self.surfaces.visible(screen)
+                                 if role=='icon' and l-3<=pos.x()<=r+3 and y-12<=pos.y()<=y+56),None)
+        gate.hot = not self.icon_target and abs(dest.x()+72-gate.x()-98)<=74 and gate.y()-62<=dest.y()+70<=gate.y()+100
         if gate.hot and dest.y()+108 < gate.y()+64:
             # A desktop file directly below the paws wins over a distant portal.
             gate.hot = not any(role=='icon' and l<=dest.x()+72<=r and dest.y()+83<=y<gate.y()+76
@@ -212,7 +222,13 @@ class Companion(QWidget):
             bounds = work_area(QApplication.screenAt(pos) or self.screen())
             self.move(max(bounds.left()-20, min(self.x(), bounds.right()-120)),
                       max(bounds.top()-12, min(self.y(), bounds.bottom()-108)))
-            self.gravity(self.last)
+            if self.icon_target:
+                left,top,right=self.icon_target
+                self.move((left+right)//2-72,top-108)
+                self.support='icon'
+                self.play("land")
+            else:
+                self.gravity(self.last)
             self.check_floor = self.last+.25
         else:
             self.play("inspect")
@@ -236,6 +252,40 @@ class Companion(QWidget):
             self.play("fall")
         elif self.state == "carry":
             self.play("land")
+
+    def follow_taskbar(self,now):
+        floor = work_area(self.screen()).bottom()-107
+        previous,self.floor_y = self.floor_y,floor
+        if self.anchor or self.drop or self.travel:
+            return
+        if self.falling:
+            y,dest,started = self.falling
+            if dest>floor or self.support=='floor':
+                self.falling = y,floor,started
+            return
+        if self.rising:
+            start=self.rising
+            if floor>previous:
+                self.rising=None
+                self.falling=self.y(),floor,now
+                self.play('fall')
+                return
+            progress=min(1,(now-start)/.3)
+            # A short arc clears the moving edge before the paws settle.
+            self.move(self.x(),floor-round(10*math.sin(math.pi*progress)))
+            if progress>=1:
+                self.rising=None
+                self.play('land')
+            return
+        if self.y()>floor+1:
+            self.support='floor'
+            self.rising=now
+            self.move(self.x(),floor-2)
+            self.play('climb')
+        elif (previous is not None and floor>previous and abs(self.y()-previous)<=3
+              and self.support=='floor'):
+            self.falling=self.y(),floor,now
+            self.play('fall')
 
     def cancel_drop(self):
         if self.drop:
@@ -262,6 +312,7 @@ class Companion(QWidget):
             self.last = now
         elif kind == "/overlay":
             self.falling = False
+            self.rising = None
             self.clear_drag()
             self.cancel_drop()
             self.travel = None
@@ -273,7 +324,9 @@ class Companion(QWidget):
             self.last = now
             if self.enabled:
                 area = work_area(QApplication.screenAt(QCursor.pos()) or self.screen())
-                self.move(area.right()-180, area.bottom()-107)
+                self.support="floor"
+                self.floor_y=area.bottom()-107
+                self.move(area.right()-180,self.floor_y)
                 self.play("idle")
             else:
                 self.play('hidden')
@@ -282,6 +335,7 @@ class Companion(QWidget):
             self.cancel_drop()
             self.last = now
             self.travel = None
+            self.rising = None
             if key in ('search','message','preview','video','channel','icon','climb'):
                 self.falling = False
                 self.manual = True
@@ -315,15 +369,13 @@ class Companion(QWidget):
             self.hide()
             return
         self.surfaces.refresh()
-        if now>=self.check_taskbar and not (self.anchor or self.drop or self.travel):
-            self.check_taskbar = now+.35
-            limit = work_area(self.screen()).bottom()-107
-            if self.y()>limit:
-                self.move(self.x(),limit)
-                self.falling = False
-                if self.state=='fall':
-                    self.play('land')
-        self.timer.setInterval(16 if self.drop or self.falling or self.travel or self.state=="run" else 80 if self.state=="idle" else 32)
+        if now>=self.check_taskbar or self.rising or self.falling:
+            self.check_taskbar=now+.04
+            self.follow_taskbar(now)
+        moving=self.drop or self.falling or self.rising or self.travel or self.state=="run"
+        delay=16 if moving else 40 if self.state=="idle" else 32
+        if self.timer.interval()!=delay:
+            self.timer.setInterval(delay)
         if self.drop:
             gate, origin, started = self.drop
             distance = gate.y()+87-origin.y()
@@ -340,6 +392,8 @@ class Companion(QWidget):
             return
         if self.dragging:
             self.gate.update()
+        elif self.rising:
+            pass
         elif self.travel:
             origin,dest,started,duration,role = self.travel
             f = min(1,(now-started)/duration)
@@ -397,4 +451,10 @@ class Companion(QWidget):
         if self.state=="run" and self.direction<0:
             painter.translate(self.width(),0)
             painter.scale(-1,1)
+        # Near the top of the display fit the hat without moving the feet into the field.
+        room = self.y()+108-self.screen().geometry().top()
+        if 0<room<104:
+            painter.translate(72,108)
+            painter.scale(room/104,room/104)
+            painter.translate(-72,-108)
         painter.drawPixmap(0, 0, self.frames[self.state][self.frame])

@@ -1,4 +1,5 @@
 """Local wake listening while the companion page is open. No recording is written to disk."""
+import os
 import threading
 import queue
 import time
@@ -36,20 +37,32 @@ class Listener:
             import sounddevice as sd
             import numpy as np
             from faster_whisper import WhisperModel
-            model = WhisperModel('tiny.en', device='cpu', compute_type='int8',
-                                 cpu_threads=2,local_files_only=True)
+            model_name = os.getenv('MOCHI_WHISPER_MODEL','tiny.en')
+            model = WhisperModel(model_name,device='cpu', compute_type='int8',
+                                 cpu_threads=3,local_files_only=True)
             if time.monotonic() >= self.until:
                 return
-            with sd.InputStream(samplerate=16000,channels=1,dtype='float32') as stream:
+            # Keep capturing short follow-ups while the previous phrase transcribes.
+            audio = queue.Queue(maxsize=200)
+            def capture(data, frames, timing, status):
+                if time.monotonic()<self.silent_until or audio.full():
+                    return
+                audio.put_nowait(data[:,0].copy())
+            with sd.InputStream(samplerate=16000,channels=1,dtype='float32',blocksize=800,callback=capture):
                 self.status = 'Listening locally'
                 noise = .0015
                 buf,quiet,active = [],0,0
                 while time.monotonic() < self.until:
-                    chunk, overflow = stream.read(800)
-                    if time.monotonic()<self.silent_until or overflow:
+                    try:
+                        chunk=audio.get(timeout=.2)
+                    except queue.Empty:
+                        if time.monotonic()<self.silent_until:
+                            buf,quiet,active=[],0,0
+                        continue
+                    if time.monotonic()<self.silent_until:
                         buf,quiet,active = [],0,0
                         continue
-                    buf.append(chunk[:,0].copy())
+                    buf.append(chunk)
                     level = float(np.sqrt(np.mean(chunk**2)))
                     if not active or level<noise:
                         noise = .95*noise+.05*min(level,.012)
@@ -60,11 +73,11 @@ class Listener:
                         quiet += 1
                     if not active:
                         buf = buf[-4:]
-                    elif quiet>=9 or len(buf)>=120:
+                    elif quiet>=12 or len(buf)>=240:
                         if active>=3:
                             segments,_ = model.transcribe(np.concatenate(buf),language='en',
-                                beam_size=1,condition_on_previous_text=False,
-                                hotwords='Mochi, Hey Mochi, Jarvis, inspect, walk, wave, jump, dance, sleep, portal')
+                                beam_size=2,condition_on_previous_text=False,
+                                hotwords='Mochi, Jarvis')
                             text = ' '.join(seg.text.strip() for seg in segments if seg.no_speech_prob<.65)
                             if text and time.monotonic()>self.silent_until and not self.results.full() and time.monotonic()<self.until:
                                 self.results.put_nowait(text)

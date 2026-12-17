@@ -3,7 +3,7 @@ import unittest
 from unittest.mock import patch
 from PyQt6.QtCore import QRect
 from core.mochi_chat import SmallTalk
-from surfaces import Surfaces, work_area
+from surfaces import Surfaces, work_area, field_top
 
 
 class Screen:
@@ -56,10 +56,34 @@ class CompanionChecks(unittest.TestCase):
         self.assertEqual(cat.start,start)
 
     def test_taskbar(self):
-        with patch('win32gui.EnumWindows',lambda visit,arg:visit(1,arg)), patch('win32gui.GetClassName',return_value='Shell_TrayWnd'):
-            for y in [1078,1020]:
+        with patch('win32gui.FindWindow',return_value=1):
+            for y,floor in [(1078,862),(1050,838),(1020,814)]:
                 with patch('win32gui.GetWindowRect',return_value=(0,y,1920,y+60)):
-                    self.assertEqual(work_area(Screen()).bottom()+1,813)
+                    self.assertEqual(work_area(Screen()).bottom()+1,floor)
+
+    def test_taskbar_motion(self):
+        from companion import Companion
+        from unittest.mock import Mock
+        cat=Mock(anchor=None,drop=None,travel=None,falling=False,rising=None,
+                 floor_y=754,support='floor')
+        cat.y.return_value=754
+        cat.move.side_effect=lambda x,y:setattr(cat.y,'return_value',y)
+        with patch('companion.work_area') as area:
+            area.return_value=QRect(0,0,1536,838)
+            Companion.follow_taskbar(cat,1)
+            cat.play.assert_called_with('climb')
+            self.assertLessEqual(cat.y()+108,838)
+            area.return_value=QRect(0,0,1536,814)
+            Companion.follow_taskbar(cat,1.31)
+            self.assertEqual(cat.y()+108,814)
+            area.return_value=QRect(0,0,1536,862)
+            Companion.follow_taskbar(cat,2)
+            cat.play.assert_called_with('fall')
+            self.assertEqual(cat.falling,(706,754,2))
+
+    def test_search_outer_edge(self):
+        self.assertEqual(field_top(574,129,1188,159,
+            [(508,119,1308,169),(0,0,1920,1080)]),117)
 
     def test_icons_and_occlusion(self):
         scene=Surfaces()

@@ -9,29 +9,36 @@ import win32process
 
 
 def work_area(screen):
-    """Reserve the entire taskbar, including its offscreen auto-hide portion."""
+    """Follow the visible top edge of an auto-hiding bottom taskbar."""
     area = screen.availableGeometry()
     bounds = screen.geometry()
     ratio = screen.devicePixelRatio()
-    def visit(hwnd, _):
-        try:
-            if win32gui.GetClassName(hwnd) not in ('Shell_TrayWnd','Shell_SecondaryTrayWnd'):
-                return True
-            left,top,right,bottom = win32gui.GetWindowRect(hwnd)
+    try:
+        tray = win32gui.FindWindow('Shell_TrayWnd',None)
+        secondary = 0
+        while tray:
+            left,top,right,bottom = win32gui.GetWindowRect(tray)
             center = (left+right)/2
-            if not bounds.left() <= center < bounds.left()+bounds.width()*ratio:
-                return True
-            height = round((bottom-top)/ratio)
-            if right-left <= bottom-top or not 2<=height<=bounds.height()//3:
-                return True
             edge = bounds.top()+bounds.height()*ratio
-            if top <= edge+2 and bottom>=edge-2:
-                area.setBottom(min(area.bottom(),bounds.bottom()-height-3))
-        except (OSError,win32gui.error):
-            pass
-        return True
-    win32gui.EnumWindows(visit,None)
+            if (bounds.left()<=center<bounds.left()+bounds.width()*ratio
+                    and 2<=bottom-top<=bounds.height()*ratio/3 and top<=edge+2 and bottom>=edge):
+                visible = max(0, round((edge-top)/ratio))
+                area.setBottom(bounds.bottom()-visible-(2 if visible>3 else 0))
+                break
+            secondary = win32gui.FindWindowEx(0,secondary,'Shell_SecondaryTrayWnd',None)
+            tray = secondary
+    except (OSError,win32gui.error):
+        pass
     return area
+
+
+def field_top(left,top,right,bottom,containers):
+    # Browser edit bounds often describe just the line of text inside a pill.
+    matches=[y for x,y,r,b in containers
+             if x<=left and right<=r and y<=top and b>=bottom
+             and r-x<=right-left+360 and top-y<=32 and b-bottom<=32
+             and abs((top-y)-(b-bottom))<=5]
+    return min(matches,default=top)-2
 
 
 def desktop_list():
@@ -55,6 +62,10 @@ def windows():
             if win32process.GetWindowThreadProcessId(hwnd)[1] == os.getpid():
                 return True
             if win32gui.GetClassName(hwnd) in ('Progman','WorkerW','Shell_TrayWnd','Shell_SecondaryTrayWnd'):
+                return True
+            style = win32gui.GetWindowLong(hwnd,-20)
+            if style & 0x80000 and (style & 0x20 or win32gui.GetClassName(hwnd)=='CEF-OSC-WIDGET'):
+                # Click-through layers and the NVIDIA HUD have no desktop surface.
                 return True
             dwm = ctypes.windll.dwmapi.DwmGetWindowAttribute
             hidden = DWORD()
@@ -97,6 +108,8 @@ class Reader:
         frame = root.CurrentBoundingRectangle
         elements = root.FindAllBuildCache(4,self.conditions[desktop],self.cache)
         result = []
+        containers = []
+        fields = []
         explorer = win32gui.GetClassName(hwnd) in ('CabinetWClass','ExploreWClass')
         youtube = 'youtube' in (win32gui.GetWindowText(hwnd) or '').lower()
         for i in range(min(1500,elements.Length)):
@@ -109,6 +122,8 @@ class Reader:
                 continue
             kind = el.CachedControlType
             label = '' if desktop else ((el.CachedName or '')[:90]+' '+(el.CachedAutomationId or '')).lower()
+            if not desktop and kind in (50026,50033,50003) and 24<=b-t<=140:
+                containers.append((l,t,r,b))
             if not desktop and not explorer and r-l >= .94*(frame.right-frame.left) and kind not in (50004,50003):
                 continue
             if desktop or (explorer and kind==50007):
@@ -133,7 +148,12 @@ class Reader:
                 role = 'panel'
             else:
                 continue
-            result.append((0 if desktop else hwnd,l,t,r,role))
+            if role in ('search','message'):
+                fields.append((l,t,r,b,role))
+            else:
+                result.append((0 if desktop else hwnd,l,t,r,role))
+        for l,t,r,b,role in fields:
+            result.append((hwnd,l,field_top(l,t,r,b,containers),r,role))
         # Nested panels around a composer or player aren't separate ledges.
         targets = [(l,t,r) for _,l,t,r,role in result if role in ('message','video','search','preview')]
         return [item for item in result if item[4]!='panel' or not any(
@@ -165,7 +185,7 @@ class Surfaces:
                 comtypes.CoInitializeEx(0)
                 try:
                     reader = Reader()
-                    if now>=self.next_icons or force:
+                    if now>=self.next_icons or force or (hwnd and win32gui.GetClassName(hwnd) in ('WorkerW','Progman')):
                         self.icons = reader.scan(desktop_list(),True)
                         self.next_icons = now+12
                     self.entries = reader.scan(hwnd) if hwnd and win32gui.GetClassName(hwnd) not in ('Progman','WorkerW') else []
@@ -190,7 +210,7 @@ class Surfaces:
         stack = windows()
         entries = self.entries if self.focus==win32gui.GetForegroundWindow() else []
         for owner,l,t,r,role in entries+self.icons+[(h,l,t,r,'window') for h,l,t,r,b in stack]:
-            if not area.top()+96 <= y(t) <= area.bottom():
+            if not area.top()+(86 if role in ("message","search") else 96) <= y(t) <= area.bottom():
                 continue
             segments = [(max(area.left(),x(l)),min(area.right(),x(r)))]
             for hwnd,left,top,right,bottom in stack:

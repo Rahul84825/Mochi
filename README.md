@@ -19,7 +19,30 @@ or “Knock knock”. The companion uses the original SocialEngine and short-liv
 conversation context. It does not execute arbitrary system commands. The full
 assistant still starts with main.py.
 
+For optional offline conversation on Windows x64, run
+`python scripts/setup_mochi_chat.py` once to download llama.cpp and the quantized
+Qwen2.5 1.5B model (about 1.1 GB) into %LOCALAPPDATA%\Mochi\chat.
+Try "Hey Mochi, suggest a ten-minute study break" followed by "Something outside?"
+within 30 seconds. Short commands and common greetings use local rules.
+The text model starts on demand, keeps up to three exchanges in memory and
+unloads after three minutes of model inactivity. Its replies cannot run commands.
+
+In desktop mode, release the pointer on a visible shortcut or folder with room
+above it. Covered icons and the top row without headroom are skipped. Mochi tracks
+the bottom taskbar as it slides in and out.
+
 ---
+
+### Play a practice game
+
+Say "Mochi, play chess with me" or "play chess as black". Use a physical board
+or a blank analysis board and move both sides yourself. Say "pawn to e4", "knight
+to f3", "castle kingside" or "pawn to e8 promote to queen". Turn sound on to hear
+the reply. "Repeat your move", "undo move" (one turn including the reply), "new
+chess game" and "stop chess" work in the same tab. Reloading resets the game.
+Mochi does not read or click another board. The opponent is unrated and uses a
+two-ply search. Legal moves come from [chess.js 1.4.0](https://github.com/jhlywa/chess.js)
+(BSD-2-Clause, see vendor/chess.LICENSE). Run `node --test tests/chess.test.mjs` to test.
 
 ## 1. ARCHITECTURE AT A GLANCE
 

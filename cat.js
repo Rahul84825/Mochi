@@ -55,7 +55,7 @@ function drawCat(c,a,t,p=0,flip=false){
   case 'jump':tile=6;dy=-Math.round(4*Math.sin(Math.PI*p));break;
   case 'hang':case 'fall':tile=6;break;
   case 'nap':tile=7;break;
-  case 'land':tile=p<.58?7:0;break;
+  case 'land':tile=0;break;
   case 'listen':case 'scratch':case 'love':tile=8;break;
   case 'inspect':tile=2;break;
   case 'wave':case 'point':case 'speak':tile=1;break;
@@ -64,6 +64,11 @@ function drawCat(c,a,t,p=0,flip=false){
   case 'dance':tile=beat%2?1:5;flip=beat>=2;dx=beat>=2?4:-4;break
  }
  c.save();
+ if(a==='land'){
+  // Cushion the landing while keeping the paws planted.
+  const squash=.055*Math.sin(Math.PI*p);
+  c.translate(56,84);c.scale(1+squash/2,1-squash);c.translate(-56,-84)
+ }
  if(transit){
   c.beginPath();c.rect(0,0,112,85);c.clip();
   const depth=a==='wake'?(1-p)**2:a==='hide'?p*p:Math.sin(p*Math.PI)**2;
