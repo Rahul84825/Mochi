@@ -1,5 +1,11 @@
 """Companion workspaces use the installed Windows apps without power-plan changes."""
+from contextlib import closing
+import json
+import os
 from pathlib import Path
+import sqlite3
+import subprocess
+from urllib.parse import unquote, urlsplit
 import re
 import time
 
@@ -10,12 +16,69 @@ def explorer_project():
     hwnd = win32gui.GetForegroundWindow()
     if win32gui.GetClassName(hwnd) != "CabinetWClass":
         return None
+    matches = []
     for window in Dispatch("Shell.Application").Windows():
         if window.HWND == hwnd:
-            selected = window.Document.SelectedItems()
-            item = selected.Item(0) if selected.Count == 1 else None
-            return Path(item.Path if item and item.IsFolder else window.Document.Folder.Self.Path)
+            document = window.Document
+            selected = document.SelectedItems()
+            if selected.Count == 1:
+                item = selected.Item(0)
+                if not item.IsFolder:
+                    return None
+                matches.append(Path(item.Path))
+            elif not selected.Count:
+                matches.append(Path(document.Folder.Self.Path))
+            else:
+                return None
+    return matches[0] if len(matches) == 1 else None
+
+
+def recent_project():
+    # Read the IDE's own history, including projects opened outside Mochi.
+    base = Path(os.environ["APPDATA"])
+    for app in ("Antigravity IDE", "Antigravity"):
+        db = base / app / "User/globalStorage/state.vscdb"
+        if not db.is_file():
+            continue
+        try:
+            with closing(sqlite3.connect(db.as_uri()+"?mode=ro", uri=True, timeout=.3)) as conn:
+                row = conn.execute("SELECT value FROM ItemTable WHERE key='history.recentlyOpenedPathsList'").fetchone()
+            if row:
+                for entry in json.loads(row[0])["entries"]:
+                    if "folderUri" not in entry:
+                        continue
+                    uri = urlsplit(entry["folderUri"])
+                    path = unquote(uri.path)
+                    if uri.scheme == "file" and not uri.netloc and re.match(r"^/[a-zA-Z]:/", path):
+                        return Path(path[1:])
+                    return None
+        except (sqlite3.Error, ValueError, KeyError, TypeError, OSError):
+            continue
     return None
+
+
+def open_discord(manager, executor):
+    def visible():
+        return next((w for w in manager.get_application_windows("discord")
+                     if w["process_name"].lower() == "discord.exe" and w["title"].strip()), None)
+
+    window = visible()
+    if not window:
+        # A tray process alone is not an open Discord window.
+        exe = Path(os.environ["LOCALAPPDATA"]) / "Discord/Discord.exe"
+        if exe.is_file():
+            subprocess.Popen([str(exe)])
+        else:
+            executor.execute({"intent":"open_app", "action":"open", "target":"discord"}, confirm=False)
+        deadline = time.monotonic()+10
+        while not window and time.monotonic() < deadline:
+            time.sleep(.25)
+            window = visible()
+    if not window:
+        return "I couldn't verify a Discord window."
+    if not manager.activate_window(window["hwnd"]):
+        return "Discord is open, but I couldn't bring it forward."
+    return "Discord is open."
 
 
 def wait_for_ide(manager, folder=None):
@@ -35,8 +98,12 @@ def wait_for_ide(manager, folder=None):
 def open_project(name):
     from core.workspace_interaction import application_manager, workspace_manager
     name = name.strip(" '\"")
-    if name in ("this", "that", "my", "current", "this project", "this folder", "current project"):
-        path = explorer_project() or workspace_manager.get_last_active_folder()
+    if name in ("last", "previous", "most recent", "recent"):
+        path = recent_project()
+        if not path or not path.is_dir():
+            return "I couldn't find the last local project in Antigravity. Select it in Explorer."
+    elif name in ("this", "that", "my", "current", "this project", "this folder", "current project"):
+        path = explorer_project()
         if not path:
             return "Which project? Say open Mochi in Antigravity, or select a folder in Explorer."
     else:
@@ -66,8 +133,8 @@ class Modes:
     def handle(self, phrase, executor):
         from core.workspace_interaction import application_manager, browser_interaction_manager
         s = re.sub(r"\banti[ -]gravity\b","antigravity",phrase)
-        project = re.fullmatch(r"(?:open|load|launch) (?:the |my )?(.+?) (?:in|into|with|using|on) "
-                               r"(?:the )?antigravity(?: i ?d ?e?)?",s)
+        project = re.fullmatch(r"(?:open|load|launch|reopen) (?:the |my )?(.+?) (?:in|into|with|using|on) "
+                               r"(?:the )?antigravity(?: i ?d ?e?)?(?: please)?",s)
         if project and not re.search(r"\b(?:type|write|chat|panel|and)\b",project[1]):
             name = re.sub(r"^(?:project|folder) | (?:project|folder)$","",project[1])
             return open_project(name)
@@ -76,6 +143,8 @@ class Modes:
             self.game_until = 0
             if s in ("cancel", "cancel preview", "no"):
                 return "Gaming mode cancelled."
+            if s in ("yes", "yes apply", "yes apply it", "discord", "both", "open both"):
+                s = "with discord"
             if s in ("game only", "with discord"):
                 if not active:
                     return "Please ask for gaming mode again."
@@ -84,7 +153,9 @@ class Modes:
                 steps = profile["steps"] + (profile["optional_actions"] if s=="with discord" else [])
                 replies = []
                 for step in steps:
-                    if step["tool"] == "open_app":
+                    if step["tool"] == "open_app" and step["args"]["target"] == "discord":
+                        replies.append(open_discord(application_manager, executor))
+                    elif step["tool"] == "open_app":
                         result = executor.execute({"intent":"open_app","action":"open",
                                                    "target":step["args"]["target"]},confirm=False)
                         replies.append(result["message"])
@@ -95,7 +166,7 @@ class Modes:
             return None
         if mode[1] in ("game","gaming"):
             self.game_until = time.monotonic()+90
-            return {"gaming":True, "text":"Start Valorant? Say game only, with Discord, or cancel."}
+            return {"gaming":True, "text":"Start Valorant and Discord? Say yes, game only, or cancel."}
         windows = [w for w in application_manager.get_application_windows("antigravity")
                    if "antigravity" in w["title"].lower()]
         if windows:
@@ -106,5 +177,5 @@ class Modes:
                 ide = {"success":False, "message":"I couldn't verify the Antigravity window."}
         browser = browser_interaction_manager.open_or_focus_chatgpt()
         if browser.get("success") and ide.get("success"):
-            return "Study mode is ready. ChatGPT in Chrome and Antigravity."
+            return "Your study session is ready. ChatGPT and Antigravity are open."
         return ide["message"]+" "+browser["message"]

@@ -95,7 +95,7 @@ class Assistant:
     def route(self, text):
         text = re.sub(r"^(?:(?:please|can you|could you|would you|just)\s+)+","",text.strip(),flags=re.I)
         s = re.sub(r"[\s,.!?;:]+", " ", text.lower()).strip()
-        s = re.sub(r"\bwall paper\b", "wallpaper", s)
+        s = re.sub(r"\bwall ?papers?\b", "wallpaper", s)
         s = re.sub(r"^(?:i want (?:you )?to|i need (?:you )?to|let['\u2019]?s|go ahead and) ", "", s)
         s = re.sub(r"^(?:get ready (?:to|for) |time to )?(study|play games|game|gaming)$",
                    lambda m:"study mode" if m[1]=="study" else "gaming mode",s)
@@ -110,6 +110,7 @@ class Assistant:
             return None
         if re.match(r"^(?:do not|don't|never|dont)\b",s):
             return "Okay, nothing changed."
+        s = re.sub(r"\b(?:attentic|authentic|anti|antique)[ -]gravity\b", "antigravity", s)
         if self.modes.game_until or re.search(r"\b(mode|workspace|setup|anti[ -]?gravity)\b", s):
             self.warm()
             result = self.modes.handle(s, self.executor)

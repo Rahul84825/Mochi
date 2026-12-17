@@ -107,7 +107,7 @@ async function reason(question,id){
 function desktopRequest(s){
  if(/^(?:i want to|i need to|let['\u2019]?s|time to|get ready to) (?:study|play games|game)$/.test(s))return true;
  if(/^(?:stand|sit|land|hang|climb|jump|walk|dance|go to sleep|nap|wave|portal)\b/.test(s))return false;
- return /^(?:openchat|open|launch|switch|start|snap|slide|split|minimize|maximize|restore|revert|sort|arrange|organize|organise|clean|tidy|apply|undo|cancel|no$|first$|second$|third$|show|list|read|analy[sz]e|describe|scan|search|find|google|calculate|solve|type|write|chat ?gpt|antigravity|notepad|change|edit|replace|clear|delete|erase|send|yes send|play|pause|next|previous|skip|volume|battery|system|cpu|memory|close|hide chat|help|what can you do|how much is|what is \d+)\b/.test(s)
+ return /^(?:openchat|open|reopen|load|launch|switch|start|snap|slide|split|minimize|maximize|restore|revert|sort|arrange|organize|organise|clean|tidy|apply|undo|cancel|no$|first$|second$|third$|show|list|read|analy[sz]e|describe|scan|search|find|google|calculate|solve|type|write|chat ?gpt|antigravity|notepad|change|edit|replace|clear|delete|erase|send|yes send|play|pause|next|previous|skip|volume|battery|system|cpu|memory|close|hide chat|help|what can you do|how much is|what is \d+)\b/.test(s)
   || /\b(?:(?:study|studying|gaming|game) (?:mode|workspace|setup)|wallpaper|desktop|screen|active window|open apps|apps are open|windows are open|capabilities|battery|chatbox|chat box)\b/.test(s)
 }
 let undoUntil=0;
@@ -143,7 +143,7 @@ function dismissDesktop(cancel=true){
 }
 dialog.addEventListener('cancel',()=>dismissDesktop());
 async function command(raw,voice=false){
- let s=raw.toLowerCase().replace(/\bwall paper\b/g,'wallpaper').replace(/[.,!?;:]+/g,' ').replace(/\s+/g,' ').trim();
+ let s=raw.toLowerCase().replace(/\bwall ?papers?\b/g,'wallpaper').replace(/[.,!?;:]+/g,' ').replace(/\s+/g,' ').trim();
  if(!s)return;
  s=s.replace(/^(?:(?:uh+|um+|erm+|so|well|okay|ok|actually|basically|you know|i mean)\s+)+/,'');
  const now=performance.now();
@@ -170,8 +170,14 @@ async function command(raw,voice=false){
   return act(sleepRequest?'nap':'wake')
  }
  const confirmation=dialog.open&&previewReply(s,dialog.dataset.desktop);
+ if(dialog.open&&dialog.dataset.desktop==='styles'&&!confirmation&&s&&!desktopRequest(s)){
+  say('Choose anime, northern lights, spring, sunset or rainy office.');
+  return
+ }
  const restoring=/^(?:undo|restore|revert)(?: it| (?:my |the |previous |old )*wallpaper)?$/.test(s);
  if(dialog.open&&dialog.dataset.desktop){
+  // A separate wake word must not consume the pending question.
+  if(!s&&directed)return;
   if(voice&&!desktopWake&&!confirmation&&!restoring)return;
   // The next desktop request consumes or replaces the server preview.
   dismissDesktop(false)

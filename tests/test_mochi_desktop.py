@@ -127,9 +127,13 @@ class DesktopChecks(unittest.TestCase):
         a.route("cancel")
         a.executor.execute.assert_not_called()
         a.route("open game mode")
-        a.route("with discord")
-        self.assertEqual([call.args[0]["target"] for call in a.executor.execute.call_args_list],
-                         ["valorant","discord"])
+        with patch("core.mochi_modes.open_discord", return_value="Discord is open.") as discord:
+            self.assertIn("Discord is open", a.route("Yes, apply."))
+            discord.assert_called_once()
+            self.assertEqual(a.executor.execute.call_args.args[0]["target"], "valorant")
+            a.route("open gaming mode")
+            a.route("with discord")
+            self.assertEqual(discord.call_count, 2)
 
     @patch("core.mochi_modes.wait_for_ide",return_value=True)
     def test_current_project(self, wait):
@@ -156,3 +160,31 @@ class DesktopChecks(unittest.TestCase):
         button.CurrentName="Exit full screen (f)"
         self.assertTrue(ChromeWindow.leave_fullscreen_video(chrome))
         button.GetCurrentPattern.return_value.QueryInterface.return_value.Invoke.assert_called_once()
+
+    @patch("core.mochi_desktop.wallpaper", return_value=__file__)
+    def test_short_style_answers(self, current):
+        a = Assistant()
+        for answer in ("Northern lights.", "Northern lightings", "the northern lights"):
+            self.assertTrue(a.route("Change my wallpapers.")["styles"])
+            self.assertEqual(a.route(answer)["preview"], "aurora.png")
+            a.route("cancel")
+        a.route("change my wallpaper")
+        a.route("cancel")
+        self.assertIsNone(a.changes.request("northern lights"))
+
+    @patch("core.mochi_modes.wait_for_ide", return_value=True)
+    def test_this_and_last_are_distinct(self, wait):
+        from pathlib import Path
+        from core.workspace_interaction import application_manager, workspace_manager
+        a = Assistant()
+        with patch("core.mochi_modes.explorer_project", return_value=None) as selected, \
+             patch("core.mochi_modes.recent_project", return_value=Path.cwd()) as recent, \
+             patch.object(application_manager, "open_workspace_in_antigravity",
+                          return_value={"success":True,"message":"ok"}) as launch, \
+             patch.object(workspace_manager,"track_workspace"):
+            self.assertIn("Explorer", a.route("Open this project in Attentic Gravity."))
+            launch.assert_not_called()
+            recent.assert_not_called()
+            self.assertEqual(a.route("Open the last project in Antigravity."), "ok")
+            launch.assert_called_once_with(Path.cwd())
+            selected.assert_called_once()

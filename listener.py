@@ -80,7 +80,7 @@ class Listener:
                         if active>=3:
                             segments,_ = model.transcribe(np.concatenate(buf),language='en',
                                 beam_size=2,condition_on_previous_text=False,
-                                hotwords='Mochi, ChatGPT, Chrome, Antigravity IDE, gaming mode, study mode, wallpaper, apply, undo, cancel')
+                                hotwords='Mochi, ChatGPT, Chrome, Antigravity IDE, this project, last project, Discord, Northern Lights, gaming mode, study mode, wallpaper, apply, undo, cancel')
                             text = ' '.join(seg.text.strip() for seg in segments if seg.no_speech_prob<.65)
                             if text and time.monotonic()>self.silent_until and not self.results.full() and time.monotonic()<self.until:
                                 self.results.put_nowait(text)

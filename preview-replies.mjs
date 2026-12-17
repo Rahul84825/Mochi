@@ -5,12 +5,12 @@ export function previewReply(s, pending){
  if(/^(?:no|no thanks|never mind|nevermind|cancel(?: it| that| preview| the changes| wallpaper)?|don't apply it)$/.test(phrase))return 'cancel';
  if(pending==='gaming'){
   if(/^(?:game only|just the game|only the game|without discord)$/.test(phrase))return 'game only';
-  if(/^(?:with discord|open both|both)$/.test(phrase))return 'with discord';
+  if(/^(?:yes(?: apply(?: it)?)?|discord|with discord|open both|both)$/.test(phrase))return 'with discord';
   return null
  }
  if(pending!=='apply layout'){
   if(/^(?:another(?: one| wallpaper)?|next(?: one| wallpaper)?|something else|show me another one|try another|different one)$/.test(phrase))return 'another anime wallpaper';
-  const style=phrase.match(/^(?:i want |give me |show me |something )?(?:an? )?(anime|northern lights|aurora|spring|train|sunset|rainy(?: office)?|dark|bright|lake|surprise me)(?: wallpaper)?$/);
+  const style=phrase.match(/^(?:i want |give me |show me |something |if |maybe )?(?:an? |the )?(anime|northern light(?:ing)?s?|aurora|spring|train|sunset|rainy(?: office)?|dark|bright|lake|surprise me)(?: wallpaper)?$/);
   if(style)return style[1]+' wallpaper';
  }
  if(pending==='styles')return null;

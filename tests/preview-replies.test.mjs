@@ -26,3 +26,13 @@ test('spoken voice changes and gaming prompts',()=>{
  assert.equal(previewReply('apply','gaming'),null);
  assert.equal(previewReply('with discord','apply wallpaper'),null)
 });
+
+test('short answers depend on the active prompt',()=>{
+ for(const answer of ['northern lights','the northern lights','northern lightings']){
+  assert.match(previewReply(answer,'styles'),/wallpaper$/);
+  assert.equal(previewReply(answer,'gaming'),null);
+ }
+ assert.equal(previewReply('yes apply','gaming'),'with discord');
+ assert.equal(previewReply('yes apply','styles'),null);
+ assert.equal(previewReply('yes apply',undefined),null);
+});

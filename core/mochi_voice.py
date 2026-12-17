@@ -39,13 +39,19 @@ def spoken_text(text):
     return re.sub(r"\bChatGPT\b", "Chat G P T", text, flags=re.I)
 
 
+def piper_text(text):
+    # eSpeak joins "I am" into a single reduced vowel sequence. Give each
+    # word its own stress and an open vowel for the two bundled US voices.
+    return re.sub(r"\bi\s+am\b", "[[\u02c8\u0251\u026a \u02c8\u00e6m]]", text, flags=re.I)
+
+
 def render_voice(model, mode, text):
     import numpy as np
     from piper.config import SynthesisConfig
 
     settings = SynthesisConfig(length_scale=1.04 if mode == "female" else 1.12,
                                noise_scale=.52, noise_w_scale=.55)
-    for chunk in model.synthesize(text, syn_config=settings):
+    for chunk in model.synthesize(piper_text(text), syn_config=settings):
         audio = chunk.audio_float_array * GAIN[mode]
         if mode == "male":
             # Retain the slight pitch lift, with a slower underlying cadence.
@@ -127,6 +133,7 @@ class CompanionVoice(QObject):
                 return
             try:
                 import sounddevice as sd
+                import numpy as np
                 from itertools import chain
                 self._ensure_model()
                 chunks = render_voice(self.model, self.loaded, text)
@@ -135,7 +142,9 @@ class CompanionVoice(QObject):
                     return
                 with sd.OutputStream(samplerate=self.model.config.sample_rate, channels=1,
                                      dtype="float32") as stream:
-                    for audio in chain((first,), chunks):
+                    # Give sleeping audio devices a short runway before the first consonant.
+                    pad = np.zeros(self.model.config.sample_rate // 10, dtype="float32")
+                    for audio in chain((pad, first), chunks, (pad,)):
                         for i in range(0, len(audio), 1024):
                             if generation != self.generation:
                                 stream.abort()

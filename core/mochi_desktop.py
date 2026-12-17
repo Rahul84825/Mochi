@@ -104,8 +104,17 @@ class DesktopChanges:
         self.last_preview = None
         self.last_change = None
         self.restored = False
+        self.style_until = 0
 
     def request(self, s):
+        if self.style_until:
+            active = time.monotonic() < self.style_until
+            self.style_until = 0
+            if s in ("cancel", "cancel preview", "no"):
+                return "Cancelled. Your desktop is unchanged."
+            if active and re.fullmatch(r"(?:i want |show me |give me )?(?:the )?(?:northern light(?:ing)?s?|"
+                                       r"aurora|spring|rainy office|sunset|anime|dark|bright|lake|surprise me)", s):
+                s += " wallpaper"
         if s in ("undo", "restore", "undo it", "restore it", "go back"):
             s = "undo " + (self.last_change or "wallpaper")
         if s in ("apply", "apply it", "apply the out", "apply changes", "apply the changes", "apply this"):
@@ -165,13 +174,14 @@ class DesktopChanges:
             if re.search(r"\b(current|using)\b", s):
                 return "Your wallpaper is " + (Path(wallpaper()).name or "managed by Windows") + "."
             styles = [(r"office|rainy|rain|detective|pixel","office.png"),
-                      (r"aurora|night|lake|northern lights|dark","aurora.png"),
+                      (r"aurora|night|lake|northern light(?:ing)?s?|dark","aurora.png"),
                       (r"spring|train|green|daytime|bright","spring.png"),
                       (r"sunset|bay|rooftop","anime.png")]
             file = next((name for pattern,name in styles if re.search(r"\b(?:"+pattern+r")\b",s)),None)
             before = wallpaper()
             if not file:
                 if not re.search(r"\b(anime|another|next|different|random|surprise|new|unique)\b",s):
+                    self.style_until = time.monotonic()+90
                     return {"text":"What style? Anime, northern lights, spring, sunset or rainy office?", "styles":True}
                 choices = list(WALLPAPERS)[:3]
                 start = self.last_preview if self.last_preview in choices else Path(before).name

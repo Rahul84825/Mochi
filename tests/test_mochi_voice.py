@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 import numpy as np
 
-from core.mochi_voice import render_voice, spoken_text
+from core.mochi_voice import render_voice, spoken_text, piper_text
 
 
 class VoiceTest(unittest.TestCase):
@@ -26,3 +26,8 @@ class VoiceTest(unittest.TestCase):
         self.assertEqual(len(female), 1000)
         self.assertLessEqual(male.max(), .33)
         self.assertLess(male.max(), female.max())
+
+    def test_stressed_vowels_only_in_speech(self):
+        for text in ("I am listening.", "I\u2019m listening."):
+            self.assertEqual(piper_text(spoken_text(text)), "[[\u02c8\u0251\u026a \u02c8\u00e6m]] listening.")
+        self.assertEqual(piper_text("I admire this study."), "I admire this study.")
