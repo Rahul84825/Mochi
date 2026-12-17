@@ -30,13 +30,38 @@ def load_voice(mode="female"):
     return PiperVoice(session=session, config=config)
 
 
+GAIN = {"female": .52, "male": .31}
+
+
+def spoken_text(text):
+    # Keep the UI wording intact but give the vowel in "am" room to sound.
+    text = re.sub(r"\bi['\u2019]m\b", "I am", text, flags=re.I)
+    return re.sub(r"\bChatGPT\b", "Chat G P T", text, flags=re.I)
+
+
+def render_voice(model, mode, text):
+    import numpy as np
+    from piper.config import SynthesisConfig
+
+    settings = SynthesisConfig(length_scale=1.04 if mode == "female" else 1.12,
+                               noise_scale=.52, noise_w_scale=.55)
+    for chunk in model.synthesize(text, syn_config=settings):
+        audio = chunk.audio_float_array * GAIN[mode]
+        if mode == "male":
+            # Retain the slight pitch lift, with a slower underlying cadence.
+            audio = np.interp(np.arange(0, len(audio), 1.04),
+                              np.arange(len(audio)), audio).astype("float32")
+        yield audio
+
+
 class CompanionVoice(QObject):
     fallback = pyqtSignal(int, str)
 
     def __init__(self, parent):
         super().__init__(parent)
         self.system = QTextToSpeech("sapi", self)
-        self.system.setVolume(.65)
+        self.system.setVolume(GAIN["female"])
+        self.system.setRate(-.04)
         self.fallback.connect(self._fallback)
         self.generation = 0
         self.busy = False
@@ -52,7 +77,9 @@ class CompanionVoice(QObject):
     def select(self, mode):
         self.stop()
         self.mode = mode
-        self.enabled = MODELS[mode].exists()
+        self.system.setVolume(GAIN[mode])
+        self.system.setRate(-.08 if mode == "male" else -.04)
+        self.enabled = MODELS[mode].exists() and os.getenv("MOCHI_VOICE") != "system"
         if not self.enabled:
             from PyQt6.QtTextToSpeech import QVoice
             gender = QVoice.Gender.Female if mode == "female" else QVoice.Gender.Male
@@ -87,7 +114,7 @@ class CompanionVoice(QObject):
         self.busy = False
 
     def say(self, text):
-        text = re.sub(r"\bChatGPT\b", "Chat G P T", text, flags=re.I)
+        text = spoken_text(text)
         if not self.enabled:
             self.system.say(text)
             return
@@ -100,15 +127,15 @@ class CompanionVoice(QObject):
                 return
             try:
                 import sounddevice as sd
-                import numpy as np
+                from itertools import chain
                 self._ensure_model()
+                chunks = render_voice(self.model, self.loaded, text)
+                first = next(chunks, None)
+                if first is None or generation != self.generation:
+                    return
                 with sd.OutputStream(samplerate=self.model.config.sample_rate, channels=1,
-                                     dtype="float32", latency="low") as stream:
-                    for chunk in self.model.synthesize(text):
-                        audio = chunk.audio_float_array * .65
-                        # Slight pitch lift at the device's supported sample rate.
-                        step = 1.055 if self.loaded == "female" else 1.04
-                        audio = np.interp(np.arange(0,len(audio),step),np.arange(len(audio)),audio).astype("float32")
+                                     dtype="float32") as stream:
+                    for audio in chain((first,), chunks):
                         for i in range(0, len(audio), 1024):
                             if generation != self.generation:
                                 stream.abort()
