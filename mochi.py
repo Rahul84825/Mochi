@@ -21,7 +21,7 @@ from companion import Companion
 ROOT = Path(__file__).resolve().parent
 URL = "http://127.0.0.1:8765"
 FILES = {"/": "index.html", **{"/" + f: f for f in ("style.css", "app.js", "cat.js", *WALLPAPERS,"detective.png","chess-practice.mjs","preview-replies.mjs","vendor/chess.mjs")}}
-TIMES = {"climb":0,"scratch":1.8,"idle": 0, "nap": 0, "wave": 2.2, "love": 2, "run": 2, "land": .24, "fall": 0, "point": 2, "dance": 4,
+TIMES = {"sleepCarry":0,"climb":0,"scratch":1.8,"idle": 0, "nap": 0, "wave": 2.2, "love": 2, "run": 2, "land": .24, "fall": 0, "point": 2, "dance": 4,
          "jump": .85, "wake": 1.1, "hide": 1.1, "portal": 2.1, "hang": 6,
          "listen": 8, "speak": 2.4, "carry": 0, "inspect": 2.6}
 events = queue.Queue(maxsize=64)
@@ -66,8 +66,14 @@ class Preview(BaseHTTPRequestHandler):
                 events.put_nowait(("sprite", self.path[8:], body))
             else:
                 value = body.decode("utf8")
-                if self.path in ("/chat","/reason","/assistant") and 0 < len(value) <= 240:
-                    if self.path == "/assistant":
+                if self.path in ("/chat","/reason","/assistant","/approve") and 0 < len(value) <= 240:
+                    if self.path == "/approve":
+                        try:
+                            result = {"text":assistant.approve(value)}
+                        except Exception:
+                            logging.exception("Reviewed command failed")
+                            result = {"text":"I couldn't verify that action. Check the Mochi log."}
+                    elif self.path == "/assistant":
                         result = assistant.handle(value)
                     else:
                         reply = chat.reply(value) if self.path == "/chat" else reasoner.answer(value)

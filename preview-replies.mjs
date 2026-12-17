@@ -3,6 +3,7 @@ export function previewReply(s, pending){
  const phrase=s.replace(/^please /,'').replace(/ please$/,'').replace(/\bwall paper\b/g,'wallpaper');
  if(!pending||pending==='details')return null;
  if(/^(?:no|no thanks|never mind|nevermind|cancel(?: it| that| preview| the changes| wallpaper)?|don't apply it)$/.test(phrase))return 'cancel';
+ if(pending==='review')return null;
  if(pending==='gaming'){
   if(/^(?:game only|just the game|only the game|without discord)$/.test(phrase))return 'game only';
   if(/^(?:yes(?: apply(?: it)?)?|discord|with discord|open both|both)$/.test(phrase))return 'with discord';
@@ -24,4 +25,17 @@ export function voiceChoice(s){
  const match=phrase.match(/^(?:(?:change|switch|set|use|try|make|select|turn on) )?(?:(?:your|the|my) )?(?:voice )?(?:(?:to|into) )?(?:a |the )?(male|mail|female|female's|woman|man|girl|boy|feminine|masculine)(?: voice| mode| voice mode)?$/);
  if(!match||phrase==='mail'||phrase==='man'||phrase==='woman')return null;
  return /^(?:male|mail|man|boy|masculine)$/.test(match[1])?'male':'female'
+}
+
+// Spoken punctuation is opt-in via "dictate". Typed and quoted drafts stay literal.
+export function spokenDraft(text){
+ const prefix=text.match(/^dictate\s+/i);
+ if(!prefix)return text;
+ let body=text.slice(prefix[0].length);
+ if(/^["'\u2018\u201c]/.test(body))return text;
+ const marks={'full stop':'.','comma':',','question mark':'?','new line':'\n','exclamation mark':'!'};
+ body=body.replace(/\s*\b(full stop|comma|question mark|new line|exclamation mark)\b[.,!?]?\s*/gi,
+  (_,word)=>marks[word.toLowerCase()]+(word.toLowerCase()==='new line'?'':' ')).trim();
+ body=body.replace(/(^|[.!?]\s+|\n)([a-z])/g,(_,space,c)=>space+c.toUpperCase());
+ return prefix[0]+body
 }

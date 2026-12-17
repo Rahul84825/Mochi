@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import sqlite3
 import subprocess
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlencode, urlsplit
 import re
 import time
 
@@ -102,7 +102,7 @@ def open_project(name):
         path = recent_project()
         if not path or not path.is_dir():
             return "I couldn't find the last local project in Antigravity. Select it in Explorer."
-    elif name in ("this", "that", "my", "current", "this project", "this folder", "current project"):
+    elif name in ("this", "that", "it", "selected", "this selected", "my", "current", "this project", "this folder", "current project"):
         path = explorer_project()
         if not path:
             return "Which project? Say open Mochi in Antigravity, or select a folder in Explorer."
@@ -116,6 +116,11 @@ def open_project(name):
             return ("I found several matches." if matches else "I couldn't find that project.") + \
                    " Select the folder in Explorer and say open this project in Antigravity."
         path = matches[0]
+    return launch_project(path)
+
+
+def launch_project(path):
+    from core.workspace_interaction import application_manager, workspace_manager
     if not path.is_dir() or not workspace_manager.is_safe_path(path)[0]:
         return "Please select a local project folder."
     result = application_manager.open_workspace_in_antigravity(path)
@@ -130,14 +135,20 @@ class Modes:
     def __init__(self):
         self.game_until = 0
 
-    def handle(self, phrase, executor):
+    def handle(self, phrase, executor, drafts=None):
         from core.workspace_interaction import application_manager, browser_interaction_manager
         s = re.sub(r"\banti[ -]gravity\b","antigravity",phrase)
-        project = re.fullmatch(r"(?:open|load|launch|reopen) (?:the |my )?(.+?) (?:in|into|with|using|on) "
-                               r"(?:the )?antigravity(?: i ?d ?e?)?(?: please)?",s)
-        if project and not re.search(r"\b(?:type|write|chat|panel|and)\b",project[1]):
-            name = re.sub(r"^(?:project|folder) | (?:project|folder)$","",project[1])
-            return open_project(name)
+        project = re.fullmatch(r"(?:open|load|launch|reopen) (?:the |my )?(.+?) (?:in|into|with|using|on|through) "
+                               r"(?:(?:the|my) )?antigravity(?: i ?d ?e?)?(?: please)?",s)
+        if project and not re.search(r"\b(?:study|steady|studying) (?:mode|setup|workspace)\b",s) and not re.search(r"\b(?:type|write|chat|panel|and)\b",project[1]):
+            name = re.sub(r"^(?:project|folder|workspace) | (?:project|folder|workspace)$","",project[1])
+            result = open_project(name)
+            if drafts and result.startswith(("I couldn't find that project", "I found several matches")):
+                from core.mochi_language import suggest
+                return suggest(name, "project", drafts) or result
+            return result
+        if re.fullmatch(r"(?:open|load|launch|reopen) (?:the |my )?(?:this|that|selected|current|last|previous) (?:folder|project|workspace) (?:in|into|with|using|on) .*(?:gravity|integrity).*", s):
+            return "Please say open this folder in Antigravity, or open the last project in Antigravity."
         if self.game_until:
             active = time.monotonic() < self.game_until
             self.game_until = 0
@@ -161,21 +172,124 @@ class Modes:
                         replies.append(result["message"])
                 return " ".join(replies) or "No gaming apps configured."
         mode = re.fullmatch(r"(?:(?:open|launch|activate|start|enable|switch to|go into|turn on|enter|put me in) )?"
-                            r"(?:(?:my|the) )?(study|studying|gaming|game) (?:mode|workspace|setup)(?: please)?",s)
+                            r"(?:(?:my|the) )?(study|steady|studying|gaming|game) (?:mode|workspace|setup)(?: (.*))?",s)
         if not mode:
             return None
         if mode[1] in ("game","gaming"):
+            if mode[2] not in (None, "please"):
+                return None
             self.game_until = time.monotonic()+90
             return {"gaming":True, "text":"Start Valorant and Discord? Say yes, game only, or cancel."}
-        windows = [w for w in application_manager.get_application_windows("antigravity")
-                   if "antigravity" in w["title"].lower()]
-        if windows:
-            ide = {"success":True,"message":"Antigravity is open."}
+        return start_study(mode[2] or "", executor, application_manager, browser_interaction_manager)
+
+
+# Only explicit app choices can change the default study workspace.
+APP_CHOICE = re.compile(
+    r"\b(?:(?P<skip>don'?t|do not|dont|never|without|skip|no|instead of) )?"
+    r"(?:(?:open|launch|start|use|include|add|opening|with) )?(?:the )?"
+    r"(?P<app>antigravity(?: i ?d ?e?)?|note ?pad|chat ?g ?p ?t|you ?tube|chrome)\b"
+)
+
+
+def study_plan(tail):
+    tail = tail.replace("\u2019", "'")
+    apps = {"antigravity", "chatgpt"}
+    excluded = set()
+    def choice(match):
+        app = match["app"].replace(" ", "")
+        if app.startswith("antigravity"):
+            app = "antigravity"
+        (excluded if match["skip"] else apps).add(app)
+        return " "
+
+    topic = " ".join(APP_CHOICE.sub(choice, tail).split())
+    topic = re.sub(r"^(?:(?:and|then|today|please|also|for|on|about|with|let's|lets|"
+                   r"(?:we|i)(?: will|'ll| are going to| want to| would like to| can)|"
+                   r"learn|study|practice|do|cover|explore|learning|studying|something like|"
+                   r"search for|look up|resources for|a tutorial on|the topic is)\b *)+", "", topic)
+    topic = re.sub(r"(?:\b(?:and|then|but|also|please|today|on|with|instead|in|resources|tutorials?) *)+$", "", topic).strip()
+    if "chrome" in excluded:
+        excluded.update(("chatgpt", "youtube"))
+    if "youtube" in apps and not topic and "youtube" not in excluded:
+        raise ValueError("What should I search for? Try study mode for Python.")
+    if "youtube" in excluded:
+        topic = ""
+    # Do not forward an unparsed command or private dictation to a search engine.
+    if topic and (len(topic)>100 or re.search(
+            r"\b(?:open|launch|start|close|delete|send|write|type|password|skip|without|don'?t|do not|no|never)\b|[@/\\]", topic)):
+        raise ValueError("Which topic or apps? Try study mode for Python with Notepad, without Antigravity.")
+    for pattern, name in ((r"\bpython\b", "Python"), (r"\bnum ?py\b", "NumPy"),
+                          (r"\bpandas\b", "pandas"), (r"\bnode ?j ?s\b", "Node.js")):
+        topic = re.sub(pattern, name, topic)
+    return apps - excluded, topic
+
+
+def study_search(manager, topic):
+    from comtypes import COMError
+    from core.workspace_interaction.chrome_accessibility import ChromeWindow
+    query = topic + " tutorial"
+    url = "https://www.youtube.com/results?" + urlencode({"search_query": query})
+    result = manager.open_chatgpt_in_chrome(url)
+    if not result.get("success"):
+        return False, "I couldn't launch YouTube in Chrome."
+    deadline = time.monotonic()+6
+    while time.monotonic() < deadline:
+        for window in manager.get_application_windows("chrome"):
+            try:
+                page = urlsplit(ChromeWindow(window["hwnd"]).selected_url())
+                if (page.hostname in ("youtube.com", "www.youtube.com") and page.path == "/results"
+                        and parse_qs(page.query).get("search_query") == [query]):
+                    return True, f"YouTube results for {topic} are open."
+            except (RuntimeError, OSError, ValueError, COMError):
+                continue
+        time.sleep(.3)
+    return False, "I couldn't verify the YouTube results tab."
+
+
+def start_study(tail, executor, manager, browser):
+    try:
+        apps, topic = study_plan(tail)
+    except ValueError as error:
+        return str(error)
+    opened, errors = [], []
+    for app, label in (("antigravity", "Antigravity"), ("notepad", "Notepad")):
+        if app not in apps:
+            continue
+        if not any(app in w["title"].lower() for w in manager.get_application_windows(app)):
+            result = executor.execute({"intent":"open_app","action":"open","target":app},confirm=False)
+            if not result.get("success"):
+                errors.append(result["message"])
+                continue
+            if app == "notepad":
+                deadline = time.monotonic()+5
+                while not any(w["title"] for w in manager.get_application_windows(app)):
+                    if time.monotonic() >= deadline:
+                        errors.append("I couldn't verify the Notepad window.")
+                        break
+                    time.sleep(.2)
+                else:
+                    opened.append(label)
+                continue
+            if app == "antigravity" and not wait_for_ide(manager):
+                errors.append("I couldn't verify the Antigravity window.")
+                continue
+        opened.append(label)
+    if "chatgpt" in apps:
+        result = browser.open_or_focus_chatgpt()
+        if result.get("success"):
+            opened.append("ChatGPT")
         else:
-            ide = executor.execute({"intent":"open_app","action":"open","target":"antigravity"},confirm=False)
-            if ide.get("success") and not wait_for_ide(application_manager):
-                ide = {"success":False, "message":"I couldn't verify the Antigravity window."}
-        browser = browser_interaction_manager.open_or_focus_chatgpt()
-        if browser.get("success") and ide.get("success"):
-            return "Your study session is ready. ChatGPT and Antigravity are open."
-        return ide["message"]+" "+browser["message"]
+            errors.append(result["message"])
+    search = ""
+    if topic:
+        ok, message = study_search(manager, topic)
+        if ok:
+            search = message
+        else:
+            errors.append(message)
+    if not opened and not errors and not search:
+        return "Which app should I open for study?"
+    lines = [] if errors else ["Your study session is ready."]
+    if opened:
+        lines.append(" and ".join(opened) + (" are open." if len(opened)>1 else " is open."))
+    return " ".join(lines + ([search] if search else []) + errors)

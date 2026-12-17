@@ -497,7 +497,9 @@ class Companion(QWidget):
             elapsed = 0
         if self.state not in self.frames:
             return
-        if self.state in ("idle","nap"):
+        if self.state == "nap" and self.dragging:
+            index = int(elapsed * 12) % 24
+        elif self.state in ("idle","nap"):
             index = 0
         elif self.state in ("land", "jump", "wake", "portal", "hide"):
             index = min(23, int(elapsed / duration * 24))
@@ -524,4 +526,5 @@ class Companion(QWidget):
             painter.translate(72,108)
             painter.scale(room/104,room/104)
             painter.translate(-72,-108)
-        painter.drawPixmap(0, 0, self.frames[self.state][self.frame])
+        key = "sleepCarry" if self.dragging and self.state == "nap" and "sleepCarry" in self.frames else self.state
+        painter.drawPixmap(0, 0, self.frames[key][self.frame])

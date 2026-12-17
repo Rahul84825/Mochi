@@ -41,7 +41,7 @@ def run_layout(intent, node, chosen=None):
     if intent == "desktop.agent_panel" and verb == "ask":
         return {"success": False, "message": "Open or close the Antigravity chat box?",
                 "choices": [(v, {"panel_verb": v}) for v in ("open", "close")]}
-    requests = ([("chrome", "left"), ("antigravity", "right")] if intent == "desktop.split"
+    requests = node.get("placements") or ([("chrome", "left"), ("antigravity", "right")] if intent == "desktop.split"
                 else [(node.get("target") or "antigravity", node.get("side"))])
     targets = []
     for name, side in requests:
@@ -51,6 +51,8 @@ def run_layout(intent, node, chosen=None):
                 result["choices"] = [(label, {**(chosen or {}), name.lower(): identity})
                                      for label, identity in result["choices"]]
             return result
+        if any(hwnd == result["hwnd"] for _, _, hwnd in targets):
+            return {"success":False, "message":"Those targets share one window. Choose two separate windows."}
         targets.append((name, side, result["hwnd"]))
     if intent == "desktop.agent_panel":
         return agent_panel(targets[0][2], verb in {"open", "show"})

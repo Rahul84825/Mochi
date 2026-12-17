@@ -58,7 +58,12 @@ class LocalChat:
     def _stop(self):
         if self.process and self.process.poll() is None:
             self.process.terminate()
-            self.process.wait(timeout=3)
+            try:
+                self.process.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                # TimeoutExpired embeds the full command (including the local API key).
+                self.process.kill()
+                self.process.wait()
         self.process = None
 
     def close(self):

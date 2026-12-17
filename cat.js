@@ -55,6 +55,21 @@ function drawCat(c,a,t,p=0,flip=false){
   case 'jump':tile=6;dy=-Math.round(4*Math.sin(Math.PI*p));break;
   case 'hang':case 'fall':tile=6;break;
   case 'nap':tile=7;break;
+  case 'sleepCarry':{
+   tile=7;
+   for(let i=0;i<2;i++){
+    const phase=(t/2+i/2)%1;
+    const x=77+Math.round(9*phase),y=48-Math.round(31*phase);
+    c.save();c.globalAlpha=Math.sin(phase*Math.PI);
+    for(const [color,offset] of [['#311952',1],['#f6ecff',0]]){
+     c.fillStyle=color;
+     for(const [u,v] of [[0,0],[1,0],[2,0],[3,0],[2,1],[1,2],[0,3],[1,3],[2,3],[3,3]])
+      c.fillRect(x+2*u,y+2*v+offset,2,2)
+    }
+    c.restore()
+   }
+   break
+  }
   case 'land':tile=0;break;
   case 'listen':case 'scratch':case 'love':tile=8;break;
   case 'inspect':tile=2;break;

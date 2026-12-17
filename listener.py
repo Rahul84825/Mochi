@@ -37,12 +37,17 @@ class Listener:
             import sounddevice as sd
             import numpy as np
             from faster_whisper import WhisperModel
-            model_name = os.getenv('MOCHI_WHISPER_MODEL','base')
+            import psutil
+            preferred = "small" if psutil.virtual_memory().available > 4 * 1024**3 else "base"
+            model_name = os.getenv("MOCHI_WHISPER_MODEL") or preferred
             options = dict(device='cpu',compute_type='int8',cpu_threads=3,local_files_only=True)
-            try:
-                model = WhisperModel(model_name,**options)
-            except (OSError,RuntimeError,ValueError):
-                model = WhisperModel('tiny.en',**options)
+            for name in dict.fromkeys((model_name, "base", "tiny.en")):
+                try:
+                    model = WhisperModel(name, **options)
+                    break
+                except (OSError, RuntimeError, ValueError):
+                    if name == "tiny.en":
+                        raise
             if time.monotonic() >= self.until:
                 return
             # Keep capturing short follow-ups while the previous phrase transcribes.
@@ -79,8 +84,8 @@ class Listener:
                     elif quiet>=12 or len(buf)>=240:
                         if active>=3:
                             segments,_ = model.transcribe(np.concatenate(buf),language='en',
-                                beam_size=2,condition_on_previous_text=False,
-                                hotwords='Mochi, ChatGPT, Chrome, Antigravity IDE, this project, last project, Discord, Northern Lights, gaming mode, study mode, wallpaper, apply, undo, cancel')
+                                beam_size=3,condition_on_previous_text=False,
+                                hotwords='Mochi, ChatGPT, Chrome, Brave browser, HiAnime, Antigravity IDE, Notepad, split screen, type here, WhatsApp, Instagram, this project, last project, Discord, Northern Lights, gaming mode, study mode, wallpaper, apply, undo, cancel')
                             text = ' '.join(seg.text.strip() for seg in segments if seg.no_speech_prob<.65)
                             if text and time.monotonic()>self.silent_until and not self.results.full() and time.monotonic()<self.until:
                                 self.results.put_nowait(text)

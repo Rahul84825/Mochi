@@ -1,4 +1,4 @@
-import {previewReply,voiceChoice} from '../preview-replies.mjs';
+import {previewReply,voiceChoice,spokenDraft} from '../preview-replies.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -35,4 +35,15 @@ test('short answers depend on the active prompt',()=>{
  assert.equal(previewReply('yes apply','gaming'),'with discord');
  assert.equal(previewReply('yes apply','styles'),null);
  assert.equal(previewReply('yes apply',undefined),null);
+});
+
+test('speech cannot authorize a desktop review',()=>{
+ for(const phrase of ['yes','apply','apply it','run once'])assert.equal(previewReply(phrase,'review'),null);
+ assert.equal(previewReply('cancel','review'),'cancel')
+});
+
+test('spoken punctuation is restricted to dictation',()=>{
+ assert.equal(spokenDraft('dictate hello comma Sam full stop see you question mark'),'dictate Hello, Sam. See you?');
+ assert.equal(spokenDraft('type here brief comma'),'type here brief comma');
+ assert.equal(spokenDraft('dictate "please say comma"'),'dictate "please say comma"')
 });

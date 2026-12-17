@@ -1,4 +1,4 @@
-import {previewReply,voiceChoice} from './preview-replies.mjs';
+import {previewReply,voiceChoice,spokenDraft} from './preview-replies.mjs';
 import {Practice} from './chess-practice.mjs';
 const practice=new Practice();
 const $=id=>document.getElementById(id);
@@ -106,15 +106,59 @@ async function reason(question,id){
 // Only typed requests and explicitly addressed speech can reach Windows.
 function desktopRequest(s){
  if(/^(?:i want to|i need to|let['\u2019]?s|time to|get ready to) (?:study|play games|game)$/.test(s))return true;
+ if(/^(?:remember|roast me|be professional|save file|create|patch project|rollback project|set .+ provider|forget cached|run terminal command|lock computer|shutdown|restart computer|put my computer to sleep|enter standby|draft an email|explain .+ on my screen)\b/.test(s))return true;
+ if(/^(?:dictate|prepare a message|approve sending|resume voice typing|stop voice typing|undo last insertion|take (?:a )?screenshot|check port|inspect (?:the |my |current )?project|explain (?:current project|your last action)|refresh installed apps|is .+ installed|what is my battery)\b/.test(s))return true;
  if(/^(?:stand|sit|land|hang|climb|jump|walk|dance|go to sleep|nap|wave|portal)\b/.test(s))return false;
- return /^(?:openchat|open|reopen|load|launch|switch|start|snap|slide|split|minimize|maximize|restore|revert|sort|arrange|organize|organise|clean|tidy|apply|undo|cancel|no$|first$|second$|third$|show|list|read|analy[sz]e|describe|scan|search|find|google|calculate|solve|type|write|chat ?gpt|antigravity|notepad|change|edit|replace|clear|delete|erase|send|yes send|play|pause|next|previous|skip|volume|battery|system|cpu|memory|close|hide chat|help|what can you do|how much is|what is \d+)\b/.test(s)
-  || /\b(?:(?:study|studying|gaming|game) (?:mode|workspace|setup)|wallpaper|desktop|screen|active window|open apps|apps are open|windows are open|capabilities|battery|chatbox|chat box)\b/.test(s)
+ return /^(?:message|email|dm|draft|compose|put|move|left|right|on the left|on the right|openchat|open|reopen|load|launch|switch|start|snap|slide|split|minimize|maximize|restore|revert|sort|arrange|organize|organise|clean|tidy|apply|undo|cancel|no$|first$|second$|third$|show|list|read|analy[sz]e|describe|scan|search|find|google|calculate|solve|type|write|chat ?gpt|antigravity|notepad|change|edit|replace|clear|delete|erase|send|yes send|play|pause|next|previous|skip|volume|battery|system|cpu|memory|close|hide chat|help|what can you do|how much is|what is \d+)\b/.test(s)
+  || /\b(?:(?:study|steady|studying|gaming|game) (?:mode|workspace|setup)|wallpaper|desktop|screen|active window|open apps|apps are open|windows are open|capabilities|battery|chatbox|chat box)\b/.test(s)
 }
 let undoUntil=0;
 function desktopResult(result){
  if(/^(Wallpaper applied|Icons sorted)/.test(result.text))undoUntil=performance.now()+90000;
  const text=result.text;
  act('idle',text);
+ if(result.service){
+  modal('Review '+result.service+' draft','');
+  dialog.dataset.desktop='details';
+  const body=dialog.querySelector('article');
+  const who=document.createElement('p'),editor=document.createElement('textarea');
+  who.textContent=result.recipient?'To '+result.recipient:'Choose the recipient in the app.';
+  editor.value=result.body;editor.rows=5;editor.style.width='100%';editor.setAttribute('aria-label','Unsent draft');
+  const copy=document.createElement('button');copy.textContent='Copy draft';
+  copy.onclick=async()=>{
+   try{await navigator.clipboard.writeText(editor.value);copy.textContent='Copied'}
+   catch{editor.select();copy.textContent='Press Ctrl+C to copy'}
+  };
+  const open=document.createElement('a');open.target='_blank';open.rel='noopener noreferrer';
+  open.textContent=' Open inbox';
+  if(result.service==='email'){
+   open.textContent=' Open email draft';
+   const address=/^[\w.+-]+@[\w.-]+\.[a-z]+$/i.test(result.recipient)?result.recipient:'';
+   const update=()=>{open.href='mailto:'+address+'?body='+encodeURIComponent(editor.value)};
+   editor.oninput=update;update()
+  }else open.href=result.service==='instagram'?'https://www.instagram.com/direct/inbox/':'https://web.whatsapp.com/';
+  body.append(who,editor,copy,open);return
+ }
+ if(result.review){
+  modal('Review desktop action','');
+  dialog.dataset.desktop='review';
+  const body=dialog.querySelector('article');
+  for(const value of [result.command,result.action.replaceAll('_',' '),result.target]){
+   const line=document.createElement('p');line.textContent=value;body.append(line)
+  }
+  const cancel=document.createElement('button'),approve=document.createElement('button');
+  cancel.textContent='Cancel';approve.textContent='Run once';
+  cancel.onclick=()=>dismissDesktop();
+  approve.onclick=async()=>{
+   approve.disabled=true;dismissDesktop(false);
+   const id=++turn;
+   try{
+    const response=await (await send('approve',result.review)).json();
+    if(id===turn)desktopResult(response)
+   }catch{if(id===turn)say('I lost contact. Check the action before retrying.')}
+  };
+  body.append(cancel,approve);cancel.focus();return
+ }
  if(!result.gaming&&!result.preview&&!result.styles&&!result.confirm&&text.length<=190)return;
  modal(result.gaming?'Gaming mode':result.styles?'Choose a wallpaper':result.preview?'Wallpaper preview':result.confirm?'Desktop layout':'Desktop assistant','');
  const body=dialog.querySelector('article');
@@ -157,6 +201,16 @@ async function command(raw,voice=false){
   if(state==='nap'&&!desktopWake)break;
   directed=true;s=tail.slice(name.length).trim()
  }
+ // A name at the end of a question addresses Mochi too. Never trim dictation.
+ if(/^(?:what|why|how|who|when|where|explain|tell me)\b/.test(s)){
+  const suffix=names.find(name=>s.endsWith(' '+name));
+  if(suffix&&state!=='nap'){
+   s=s.slice(0,-suffix.length).trim();
+   raw=raw.trim().replace(/[\s.,!?;:]+$/,'').slice(0,-suffix.length).replace(/[\s.,!?;:]+$/,'');
+   directed=true;
+   desktopWake ||= suffix===wake.toLowerCase()||suffix==='mochi'
+  }
+ }
  // Filter before chess, dialogue, model requests and command dispatch.
  const sleepRequest=/^(?:(?:please|can you|could you|time to|just) )*(?:nap|take (?:a )?(?:little |quick )?nap|go (?:back )?to sleep|sleep(?: mode)?|rest)(?: (?:now|please))?$/.test(s);
  const wakeRequest=/^(?:(?:please|can you|could you|time to|hey) )*(?:wake(?: up)?|awake|awaken|get up|rise and shine|stop (?:sleeping|napping)|end nap|come back)(?: (?:now|please))*$/.test(s.replace(/ (?:mochi|mo chi)$/,''));
@@ -183,6 +237,7 @@ async function command(raw,voice=false){
   dismissDesktop(false)
  }
  if(confirmation)s=confirmation;
+ if(s==='show your panel'&&(!voice||desktopWake))return $('guide').click();
  const selectedVoice=voiceChoice(s);
  if(selectedVoice&&(!voice||desktopWake||/\bvoice\b/.test(s)))return chooseVoice(selectedVoice);
  const playing=practice.active;
@@ -223,7 +278,7 @@ async function command(raw,voice=false){
  if(localRequest){
   const timer=setTimeout(()=>{if(id===turn)say('Checking...')},350);
   try{
-   const result=await (await send('assistant',question)).json();
+   const result=await (await send('assistant',voice?spokenDraft(question):question)).json();
    if(id!==turn)return;
    if(result.text)return desktopResult(result)
   }catch{
@@ -398,14 +453,14 @@ $('settings').onclick=()=>{
 };
 $('guide').onclick=()=>{
  modal('Try a command','<p>Click a phrase, type it, or say your wake name. Drag Mochi to move or click to pet.</p><div id="examples"></div><p>Drag the desktop cat over any app. Release it above the lower-left ring to hide it. Call it back here with your wake name.</p>');
- for(const phrase of ['Hey '+wake,'Switch to a female voice','Switch to a male voice','Start study mode','Start gaming mode','Open this project in Antigravity','What apps are open?','Read my screen','List my desktop icons','Suggest an anime wallpaper','Sort my desktop','Battery status','How are you doing?','How was your day?','I’m feeling bored','How is your day going so far?','Suggest a fun ten-minute study break','Play chess with me','Pawn to e4','Repeat your move','Undo move','Stop chess','Tell me a joke','Another one','Knock knock','Tell me a fun fact','Stand on a desktop folder','Inspect','Who are you?','What time is it?','Wave','Walk','Point','Climb','Stand on the search bar','Sit on the message box','Climb the channels','Stand on the video','Stand on a desktop icon','Hang from the search bar','Purr','Meow','Go to sleep','Disappear','Wake up','Sit']){
+ for(const phrase of ['Hey '+wake,'Switch to a female voice','Switch to a male voice','Start study mode','Start study mode and today we will learn Python',"Start study mode, open Notepad and don't open Antigravity",'Start gaming mode','Open this project in Antigravity','Open Chrome and search for photosynthesis',"What's photosynthesis?",'What apps are open?','Read my screen','List my desktop icons','Suggest an anime wallpaper','Sort my desktop','Battery status','How are you doing?','How was your day?','I’m feeling bored','How is your day going so far?','Suggest a fun ten-minute study break','Play chess with me','Pawn to e4','Repeat your move','Undo move','Stop chess','Tell me a joke','Another one','Knock knock','Tell me a fun fact','Stand on a desktop folder','Inspect','Who are you?','What time is it?','Wave','Walk','Point','Climb','Stand on the search bar','Sit on the message box','Climb the channels','Stand on the video','Stand on a desktop icon','Hang from the search bar','Purr','Meow','Go to sleep','Disappear','Wake up','Sit']){
   const btn=document.createElement('button');btn.textContent=phrase;btn.onclick=()=>{dialog.close();command(phrase)};$('examples').append(btn)
  }
 };
 let ready=false;
 async function sprites(){
  await artworkReady;
- for(const key of [...Object.keys(messages),"gate"]){
+ for(const key of [...Object.keys(messages),"gate","sleepCarry"]){
   const strip=document.createElement('canvas');strip.width=112*24;strip.height=100;
   const c=strip.getContext('2d');
   for(let i=0;i<24;i++){
@@ -461,7 +516,7 @@ function frame(now){
  if(!thinking&&state==='idle'&&elapsed>Math.max(7500,bubble.textContent.length*68)&&!bubble.hidden)say('');
  if((state==='idle'||state==='nap')&&elapsed>7600&&!drag&&previousIdleWidth===innerWidth&&previousIdleHeight===innerHeight)return;
  previousIdleWidth=innerWidth;previousIdleHeight=innerHeight;
- if(drag?.held){drawCat(ctx,state==='nap'?'nap':'carry',elapsed/1000);return}
+ if(drag?.held){drawCat(ctx,state==='nap'?'sleepCarry':'carry',elapsed/1000);return}
  if(state==='run')home.x=walkFrom+direction*Math.min(22,Math.max(0,(direction>0?81-walkFrom:walkFrom-19)))*progress;
  const x=home.x;
  stage.style.left=x+'%';

@@ -15,6 +15,22 @@ def parse_request(text):
     text = re.sub(r"^(?:hey\s+)?(?:mochi|jarvis)\b[, :]+", "", text.strip(), flags=re.I)
     if re.fullmatch(r"type (?:in|into) (?:the |this )?(?:input box|chat\s?box|text field)[.,!?]?", text, re.I):
         return "", ""
+    suffix_app = re.fullmatch(r"(?:type|write) (.+?) (?:into|in|on) (?:the )?(?:chat\s*g\s*p\s*t|chat gbt)[.!?]?",text,re.I|re.S)
+    if suffix_app and not re.match(r"(?:in|into|on) ",suffix_app[1],re.I):
+        return "chatgpt", unquote(suffix_app[1])
+    prefix = re.fullmatch(r"(?:type|write|draft)\s+(?:in|into|on)\s+(?:(?:the|my|open) )*"
+                          r"(chat\s*g\s*p\s*t|chat gbt|charge bitty|notepad|anti[ -]?gravity)"
+                          r"(?: (?:tab|chat ?box|input box))?(?: in chrome)?(?:[:,]?\s+(?:for |saying )?(.+)|[.!?]?)", text, re.I | re.S)
+    if prefix:
+        app = re.sub(r"[ -]", "", prefix[1].lower())
+        return (app if app in ("notepad", "antigravity") else "chatgpt"), unquote(prefix[2] or "")
+    here = re.fullmatch(r"(?:write|type)(?: (?:right )?here| (?:in|into) (?:the |this )?(?:focused field|input field|text ?box))"
+                        r"(?:[:,]?\s+(.+)|[.!?]?)", text, re.I | re.S)
+    if here:
+        return "", unquote(here[1] or "")
+    here = re.fullmatch(r"(?:write|type) (.+?) (?:right )?here[.!?]?", text, re.I | re.S)
+    if here:
+        return "", unquote(here[1])
     named = re.fullmatch(r"open ([\w .-]+?) and (?:write|type) (.+?) into its focused field[.!?]?", text, re.I | re.S)
     if named:
         return "field in " + named[1].lower().strip(), unquote(named[2])
@@ -53,6 +69,9 @@ def parse_request(text):
     app = re.sub(r"chat\s+gpt", "chatgpt", app)
     if app.startswith("chatgpt") and "chrome" in app:
         app = "chrome chatgpt"
+    if not app and re.match(r"type\s+(?:in|into)\s+",text,re.I) and not re.match(
+            r"type\s+(?:in|into)\s+(?:the |this )?(?:input box|chat\s?box|text field)\b", text,re.I):
+        return None
     if not app and not re.match(r"type\s+(?:in|into)\s+", text.strip(), re.I):
         return None
     body = match["body"].strip()
@@ -143,7 +162,7 @@ class InputBoxDrafts:
         if not hwnd or win32process.GetWindowThreadProcessId(hwnd)[1] == os.getpid():
             return None
         title = win32gui.GetWindowText(hwnd).lower()
-        if "mochi" in title and "holographic hud" in title:
+        if "mochi" in title and ("holographic hud" in title or "detective cat" in title):
             return None
         if app == "antigravity" and "antigravity" not in title:
             return None
@@ -182,7 +201,7 @@ class InputBoxDrafts:
                 if value and value.QueryInterface(module.IUIAutomationValuePattern).CurrentIsReadOnly:
                     continue
                 name = f"{element.CurrentName or ''} {element.CurrentAutomationId or ''}".lower()
-                if any(word in name for word in ignore_words):
+                if any(word in name for word in ignore_words) or name.strip() in {"command", "ask mochi anything"}:
                     continue
                 bounds = element.CurrentBoundingRectangle
                 el_h = bounds.bottom - bounds.top
@@ -206,6 +225,10 @@ class InputBoxDrafts:
                             (ctype == module.UIA_DocumentControlTypeId and element.CurrentFrameworkId != "Chrome")):
                         candidates.append(element)
                     continue
+                if not app and element.CurrentHasKeyboardFocus and ctype == module.UIA_DocumentControlTypeId and element.CurrentFrameworkId != "Chrome":
+                    if "notepad" in title and "text editor" in name:
+                        candidates.append(element)
+                        continue
                 # Skip Chrome/Electron outer RootWebArea document containers covering most of the window
                 if ctype == module.UIA_DocumentControlTypeId and el_h > win_height * 0.55 and "prompt-textarea" not in name:
                     continue
@@ -489,7 +512,15 @@ class InputBoxDrafts:
             app = "focused field"
         expected_hwnd = win32gui.GetForegroundWindow()
         expected_identity = None
-        if app and app != "focused field":
+        if not app and "chatgpt" in win32gui.GetWindowText(expected_hwnd).lower():
+            # Use only the already-selected ChatGPT page for a generic input-box request.
+            import win32process, psutil
+            if psutil.Process(win32process.GetWindowThreadProcessId(expected_hwnd)[1]).name().lower() == "chrome.exe":
+                from core.workspace_interaction.chrome_accessibility import ChromeWindow, is_chatgpt
+                expected_identity = ChromeWindow(expected_hwnd).identity()
+                if is_chatgpt(expected_identity[-1]) and "input box" in text.lower():
+                    app = "chatgpt"
+        if app and expected_identity is None and app != "focused field":
             if app in {"chatgpt", "chrome chatgpt"}:
                 from core.workspace_interaction import browser_interaction_manager
                 result = browser_interaction_manager.open_or_focus_chatgpt(choice)
