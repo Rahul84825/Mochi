@@ -73,7 +73,12 @@ function act(key,text,spoken=true,target=key){
   if(key==='nap'){conversationUntil=0;dismissDesktop()}
  }
  if(!text&&alternatives[key])text=choose(key,alternatives[key]);
- if(key==='wake'&&!['hidden','hide'].includes(state))key='idle';
+ if(key==='wake'){
+  if(['hidden','hide'].includes(state)){
+   home.x=19+Math.random()*62;
+   home.y=40+Math.random()*23
+  }else key='idle'
+ }
  nextFidget=performance.now()+42000;
  if(key==='run'){walkFrom=home.x;direction=home.x>50?-1:1}
  state=key;last=start=performance.now();say(text||messages[key]);
@@ -214,6 +219,22 @@ async function command(raw,voice=false){
  // Filter before chess, dialogue, model requests and command dispatch.
  const sleepRequest=/^(?:(?:please|can you|could you|time to|just) )*(?:nap|take (?:a )?(?:little |quick )?nap|go (?:back )?to sleep|sleep(?: mode)?|rest)(?: (?:now|please))?$/.test(s);
  const wakeRequest=/^(?:(?:please|can you|could you|time to|hey) )*(?:wake(?: up)?|awake|awaken|get up|rise and shine|stop (?:sleeping|napping)|end nap|come back)(?: (?:now|please))*$/.test(s.replace(/ (?:mochi|mo chi)$/,''));
+ const away=state==='hide'||state==='hidden';
+ const undergo=/^(?:(?:please|can you|could you|just) )*(?:under ?go|go under(?:ground|cover)?|go under ground|hide|hide yourself|disappear|vanish|go away)(?: (?:now|please))*$/.test(s);
+ if(undergo&&state!=='nap'){
+  if(away||(voice&&!desktopWake))return;
+  turn++;thinking=false;conversationUntil=0;
+  dismissDesktop();
+  return act('hide','',false)
+ }
+ if(away){
+  if(voice&&!desktopWake&&!wakeRequest)return;
+  if(!s||wakeRequest||/^(?:come out|appear|show yourself)$/.test(s)){
+   turn++;thinking=false;lastCall=now;conversationUntil=now+30000;
+   return act('wake')
+  }
+  act('wake','',false)
+ }
  if(state==='nap'){
   if(sleepRequest||(!wakeRequest&&!directed))return;
   turn++;thinking=false;lastCall=now;
@@ -453,7 +474,7 @@ $('settings').onclick=()=>{
 };
 $('guide').onclick=()=>{
  modal('Try a command','<p>Click a phrase, type it, or say your wake name. Drag Mochi to move or click to pet.</p><div id="examples"></div><p>Drag the desktop cat over any app. Release it above the lower-left ring to hide it. Call it back here with your wake name.</p>');
- for(const phrase of ['Hey '+wake,'Switch to a female voice','Switch to a male voice','Start study mode','Start study mode and today we will learn Python',"Start study mode, open Notepad and don't open Antigravity",'Start gaming mode','Open this project in Antigravity','Open Chrome and search for photosynthesis',"What's photosynthesis?",'What apps are open?','Read my screen','List my desktop icons','Suggest an anime wallpaper','Sort my desktop','Battery status','How are you doing?','How was your day?','I’m feeling bored','How is your day going so far?','Suggest a fun ten-minute study break','Play chess with me','Pawn to e4','Repeat your move','Undo move','Stop chess','Tell me a joke','Another one','Knock knock','Tell me a fun fact','Stand on a desktop folder','Inspect','Who are you?','What time is it?','Wave','Walk','Point','Climb','Stand on the search bar','Sit on the message box','Climb the channels','Stand on the video','Stand on a desktop icon','Hang from the search bar','Purr','Meow','Go to sleep','Disappear','Wake up','Sit']){
+ for(const phrase of ['Hey '+wake,wake+', undergo','Switch to a female voice','Switch to a male voice','Start study mode','Start study mode and today we will learn Python',"Start study mode, open Notepad and don't open Antigravity",'Start gaming mode','Open this project in Antigravity','Open Chrome and search for photosynthesis',"What's photosynthesis?",'What apps are open?','Read my screen','List my desktop icons','Suggest an anime wallpaper','Sort my desktop','Battery status','How are you doing?','How was your day?','I’m feeling bored','How is your day going so far?','Suggest a fun ten-minute study break','Play chess with me','Pawn to e4','Repeat your move','Undo move','Stop chess','Tell me a joke','Another one','Knock knock','Tell me a fun fact','Stand on a desktop folder','Inspect','Who are you?','What time is it?','Wave','Walk','Point','Climb','Stand on the search bar','Sit on the message box','Climb the channels','Stand on the video','Stand on a desktop icon','Hang from the search bar','Purr','Meow','Go to sleep','Disappear','Wake up','Sit']){
   const btn=document.createElement('button');btn.textContent=phrase;btn.onclick=()=>{dialog.close();command(phrase)};$('examples').append(btn)
  }
 };
@@ -484,7 +505,7 @@ $('desktop').onclick=async()=>{
  }catch{say('Start the local Windows app')}finally{button.disabled=false}
 };
 window.addEventListener('pagehide',()=>{if(desktop)fetch('/overlay',{method:'POST',headers:{'X-Mochi':'1'},body:'off',keepalive:true})});
-if(localStorage.mochiOverlay==='on')$('desktop').click();
+if(location.hash==='#desktop'||localStorage.mochiOverlay==='on')$('desktop').click();
 let previous=0,previousIdleWidth=0,previousIdleHeight=0;
 function frame(now){
  requestAnimationFrame(frame);

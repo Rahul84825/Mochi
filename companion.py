@@ -1,5 +1,6 @@
 """Small non-activating desktop sprite. Only the cat accepts mouse input."""
 import math
+import random
 import re
 from listener import listener
 import time
@@ -390,7 +391,25 @@ class Companion(QWidget):
             else:
                 self.play('hidden')
                 self.hide()
+        elif self.enabled and key == 'hide':
+            if self.state in ('nap', 'hide', 'hidden'):
+                return
+            self.clear_drag()
+            self.cancel_drop()
+            self.falling = False
+            self.travel = self.rising = self.pending = None
+            self.until = 0
+            self.play('hide')
         elif self.enabled and key in ('nap', 'wake'):
+            if key == 'wake' and self.state in ('hidden', 'hide'):
+                area = work_area(QApplication.screenAt(QCursor.pos()) or self.screen())
+                self.support = None
+                self.manual = self.falling = False
+                self.floor_y = area.bottom()-107
+                self.move(area.left()+random.randint(0, max(0, area.width()-self.width())),
+                          area.top()+random.randint(0, max(0, area.height()-self.height())))
+                self.check_floor = 0
+                self.next_idle = now+32
             self.cancel_drop()
             self.last = now
             self.travel = self.rising = self.pending = None
@@ -436,7 +455,7 @@ class Companion(QWidget):
             self.hide()
             return
         self.surfaces.refresh()
-        if now>=self.check_taskbar or self.rising or self.falling:
+        if self.state not in ("wake", "hide") and (now>=self.check_taskbar or self.rising or self.falling):
             self.check_taskbar=now+.04
             self.follow_taskbar(now)
         moving=self.drop or self.falling or self.rising or self.travel or self.state=="run"
