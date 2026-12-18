@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {Practice} from '../chess-practice.mjs';
-import * as replies from '../preview-replies.mjs';
+import * as replies from '../mochi-router.mjs';
 
 test('voice commands hide, ignore ambient speech, recall once and preserve nap',async()=>{
  const actions=[];

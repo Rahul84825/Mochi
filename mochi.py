@@ -20,7 +20,7 @@ from PyQt6.QtWidgets import QApplication
 from companion import Companion
 
 ROOT = Path(__file__).resolve().parent
-FILES = {"/": "index.html", **{"/" + f: f for f in ("style.css", "app.js", "cat.js", *WALLPAPERS,"detective.png","chess-practice.mjs","preview-replies.mjs","vendor/chess.mjs")}}
+FILES = {"/": "index.html", **{"/" + f: f for f in ("style.css", "app.js", "cat.js", *WALLPAPERS,"detective.png","chess-practice.mjs","preview-replies.mjs","mochi-router.mjs","vendor/chess.mjs")}}
 TIMES = {"sleepCarry":0,"climb":0,"scratch":1.8,"idle": 0, "nap": 0, "wave": 2.2, "love": 2, "run": 2, "land": .24, "fall": 0, "point": 2, "dance": 4,
          "jump": .85, "wake": 1.1, "hide": 1.1, "portal": 2.1, "hang": 6,
          "listen": 8, "speak": 2.4, "carry": 0, "inspect": 2.6}
@@ -28,6 +28,25 @@ events = queue.Queue(maxsize=64)
 chat = SmallTalk()
 reasoner = LocalChat()
 assistant = Assistant()
+
+
+def dispatch(path, value):
+    if path == "approve":
+        try:
+            return {"text": assistant.approve(value)}
+        except Exception:
+            logging.exception("Reviewed command failed")
+            return {"text": "I couldn't verify that action. Check the Mochi log."}
+    if path == "assistant":
+        return assistant.handle(value)
+    if path == "chat":
+        reply = chat.reply(value)
+        if reply:
+            reasoner.remember(value, reply)
+        return {"text": reply}
+    if path == "reason":
+        return {"text": reasoner.answer(value)}
+    raise ValueError("Unknown command route")
 
 
 class Preview(BaseHTTPRequestHandler):
@@ -68,19 +87,7 @@ class Preview(BaseHTTPRequestHandler):
             else:
                 value = body.decode("utf8")
                 if self.path in ("/chat","/reason","/assistant","/approve") and 0 < len(value) <= 240:
-                    if self.path == "/approve":
-                        try:
-                            result = {"text":assistant.approve(value)}
-                        except Exception:
-                            logging.exception("Reviewed command failed")
-                            result = {"text":"I couldn't verify that action. Check the Mochi log."}
-                    elif self.path == "/assistant":
-                        result = assistant.handle(value)
-                    else:
-                        reply = chat.reply(value) if self.path == "/chat" else reasoner.answer(value)
-                        if self.path=="/chat" and reply:
-                            reasoner.remember(value,reply)
-                        result = {"text":reply}
+                    result = dispatch(self.path[1:], value)
                     data = json.dumps(result).encode()
                     self.send_response(200)
                     self.send_header("Content-Type","application/json")
@@ -119,22 +126,34 @@ class Preview(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--port", type=int, default=None)
     parser.add_argument("--quiet", action="store_true")
     parser.add_argument("--desktop", action="store_true")
+    parser.add_argument("--web", action="store_true", help="Run the optional browser preview")
     args = parser.parse_args()
-    if not 0 <= args.port <= 65535:
+    if args.port is not None and not 0 <= args.port <= 65535:
         parser.error("Port must be between 0 and 65535")
     app = QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(False)
     import signal
     signal.signal(signal.SIGINT, lambda *_: app.quit())
+    standalone = not args.web and not args.quiet and args.port is None
+    if standalone:
+        from PyQt6.QtCore import QLockFile, QDir
+        from desktop_session import DesktopSession
+        lock = QLockFile(QDir.tempPath()+"/mochi-companion.lock")
+        lock.setStaleLockTime(0)
+        if not lock.tryLock():
+            sys.exit(0)
     pet = Companion(events, TIMES)
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), Preview)
-    server.pet = pet
-    threading.Thread(target=server.serve_forever, daemon=True).start()
     threading.Thread(target=assistant.handle, args=("prepare companion",), daemon=True).start()
-    if not args.quiet:
-        url = f"http://127.0.0.1:{server.server_port}/"
-        webbrowser.open(url + ("#desktop" if args.desktop else ""))
+    if standalone:
+        session = DesktopSession(pet, dispatch)
+    else:
+        server = ThreadingHTTPServer(("127.0.0.1", 8765 if args.port is None else args.port), Preview)
+        server.pet = pet
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        if not args.quiet:
+            url = f"http://127.0.0.1:{server.server_port}/"
+            webbrowser.open(url + ("#desktop" if args.desktop else ""))
     sys.exit(app.exec())

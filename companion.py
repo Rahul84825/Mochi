@@ -159,6 +159,7 @@ class Companion(QWidget):
             self.voice.say(text)
 
     def perch(self,now,requested=None):
+        self.surfaces.refresh()
         # Pick a real control in the foreground app, never a guessed screen position.
         ranks = {'search':1,'message':2,'preview':3,'video':4,'channel':5,'icon':6}
         candidates = []
@@ -454,7 +455,11 @@ class Companion(QWidget):
             self.timer.setInterval(70)
             self.hide()
             return
-        self.surfaces.refresh()
+        # The floor and taskbar don't need a continuous accessibility scan.
+        if (self.support != "floor" or self.dragging or self.state == "run"
+                or self.surfaces.focus != win32gui.GetForegroundWindow()
+                or self.next_idle-3 <= now <= self.next_idle):
+            self.surfaces.refresh()
         if self.state not in ("wake", "hide") and (now>=self.check_taskbar or self.rising or self.falling):
             self.check_taskbar=now+.04
             self.follow_taskbar(now)

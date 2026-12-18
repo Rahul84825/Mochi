@@ -4,15 +4,21 @@
 
 ## Desktop companion on Windows
 
-Run **Start Mochi.cmd** to open the local companion at http://127.0.0.1:8765/.
-The monitor button enables the Windows overlay. Drag Mochi above a visible desktop
-file, folder, or message box to land there. Drop him near the purple ring to hide him.
+Run **Start Mochi.cmd** or `python mochi.py` for the Windows desktop companion.
+It starts the microphone and a tray icon. Click the icon to recall Mochi or
+right-click to type a command, pause listening, or quit. Say “Mochi, undergo”
+to hide him and “Hey Mochi” to call him back. Hiding keeps the microphone on.
+Drag Mochi above a desktop file, folder or message box to land there.
 
-Listening starts when the page opens unless you switched the microphone off.
-The toggle remembers your choice. Speech recognition needs the cached
-Systran faster-whisper-base model or tiny.en fallback. Audio stays local. Keep the page open for
-voice commands. Close it to stop listening, or use the microphone switch.
-After an abnormal disconnect the listener expires within 100 seconds.
+The native app uses Node.js (tested with v24) for the shared command router,
+and Qt for the desktop overlay. It runs with no browser or preview server.
+Speech recognition uses the cached faster-whisper-base model with tiny.en as
+fallback. Set `MOCHI_WHISPER_MODEL=small` for the heavier model if available.
+Audio stays local. To rebuild the bundled animations after changing cat.js,
+run `python scripts/build_mochi_frames.py` with Chrome installed.
+
+For the optional web preview run `python mochi.py --web` after quitting the tray
+app. The preview uses http://127.0.0.1:8765/ and stops listening when closed.
 
 Try “Hey Mochi”, “How's your day?”, “Tell me a programming joke”, “Another one”
 or “Knock knock”. The companion uses the original SocialEngine and short-lived

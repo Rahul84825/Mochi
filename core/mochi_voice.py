@@ -134,22 +134,28 @@ class CompanionVoice(QObject):
             try:
                 import sounddevice as sd
                 import numpy as np
-                from itertools import chain
+                from concurrent.futures import ThreadPoolExecutor
                 self._ensure_model()
                 chunks = render_voice(self.model, self.loaded, text)
                 first = next(chunks, None)
                 if first is None or generation != self.generation:
                     return
-                with sd.OutputStream(samplerate=self.model.config.sample_rate, channels=1,
+                # Synthesize the next sentence while the device plays this one.
+                with ThreadPoolExecutor(max_workers=1) as producer, sd.OutputStream(samplerate=self.model.config.sample_rate, channels=1,
                                      dtype="float32") as stream:
                     # Give sleeping audio devices a short runway before the first consonant.
                     pad = np.zeros(self.model.config.sample_rate // 10, dtype="float32")
-                    for audio in chain((pad, first), chunks, (pad,)):
+                    stream.write(pad)
+                    audio = first
+                    while audio is not None:
+                        following = producer.submit(next, chunks, None)
                         for i in range(0, len(audio), 1024):
                             if generation != self.generation:
                                 stream.abort()
                                 return
                             stream.write(audio[i:i+1024])
+                        audio = following.result()
+                    stream.write(pad)
             except Exception:
                 logging.exception("Local voice unavailable, using Windows speech")
                 self.enabled = False
